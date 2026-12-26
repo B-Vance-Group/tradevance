@@ -49,5 +49,5 @@ This repo targets Firebase Hosting site **`tradevance`** (`https://tradevance.we
    npm run build
    firebase deploy --only hosting:tradevance --project tradevance-os
    ```
-2. Automated deploy on push to `main`: Add `FIREBASE_SERVICE_ACCOUNT` JSON to GitHub repository secrets. The workflow in `.github/workflows/deploy.yml` builds on every push/PR and deploys to `hosting:tradevance` once the secret is present.
+2. **Automated deploy on push to `main` (Keyless WIF):** Every push to `main` automatically builds and deploys to `hosting:tradevance` (`https://tradevance.web.app`) via Google Cloud Workload Identity Federation (`github-tradevance` pool → `tradevance-web-deployer@tradevance-os.iam.gserviceaccount.com`, scoped to `roles/firebasehosting.admin` — zero static JSON secrets stored in GitHub).
 3. Connect custom domain `tradevanc.com` inside **Firebase Console → Hosting (`tradevance` site) → Add custom domain**.
