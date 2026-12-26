@@ -47,17 +47,21 @@ export async function persistTradeInquiry(
   const storedChannels: ('firestore' | 'formspree' | 'local')[] = [];
   const errors: string[] = [];
 
-  // 1. Optional Firebase Firestore persistence (when NEXT_PUBLIC_FIREBASE_* env vars are provided)
+  // 1. Firebase Firestore persistence with a 6s timeout so strict corporate firewalls/proxies never stall submission
   if (isFirebaseConfigured()) {
     try {
       const db = getFirebaseDb();
       if (db) {
-        await addDoc(collection(db, 'inquiries'), {
+        const writePromise = addDoc(collection(db, 'inquiries'), {
           ...payload,
           status: 'new',
           source: 'tradevanc.com',
           serverCreatedAt: serverTimestamp(),
         });
+        const timeoutPromise = new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('firestore-timeout')), 6000)
+        );
+        await Promise.race([writePromise, timeoutPromise]);
         storedChannels.push('firestore');
       }
     } catch {
