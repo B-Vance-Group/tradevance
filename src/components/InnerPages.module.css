@@ -1,0 +1,377 @@
+/* Shared architectural styles for About, Divisions, Charcoal, Process pages */
+
+.twoCol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+.twoColAsym {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.cardGrid2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  margin-top: 2.25rem;
+}
+
+.cardGrid3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin-top: 2.25rem;
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+
+.panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  padding: clamp(1.6rem, 3vw, 2.4rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.borderedCell {
+  padding: clamp(1.5rem, 2.6vw, 2.2rem);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.cellLabel {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.cellTitle {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.65rem;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.cellBody {
+  font-size: 0.93rem;
+  color: var(--ink-secondary);
+  line-height: 1.68;
+}
+
+.cleanList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+
+.cleanList li {
+  position: relative;
+  padding-left: 1.25rem;
+  font-size: 0.94rem;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+}
+
+.cleanList li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62rem;
+  width: 6px;
+  height: 1px;
+  background-color: var(--gold);
+}
+
+/* Tables (Legal, KBLI, Charcoal Specs, Commercial Framework) */
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 2rem;
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
+}
+
+.table th {
+  text-align: left;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding: 1rem 1.1rem;
+  border-bottom: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+}
+
+.table td {
+  padding: 1.15rem 1.1rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+  vertical-align: top;
+  line-height: 1.55;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.monoStrong {
+  font-family: var(--font-mono), monospace;
+  color: var(--ink);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+/* Division filter tabs */
+.filterBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg-elevated);
+}
+
+.filterBtn {
+  padding: 0.58rem 1rem;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.filterBtn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.filterBtnActive,
+.filterBtnActive:hover {
+  background-color: var(--gold);
+  border-color: var(--gold);
+  color: #07080a;
+  font-weight: 600;
+}
+
+[data-theme='light'] .filterBtnActive,
+[data-theme='light'] .filterBtnActive:hover {
+  color: #ffffff;
+}
+
+/* Division showcase row */
+.divisionBlock {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: clamp(2rem, 4.5vw, 4rem);
+  align-items: start;
+  padding-block: clamp(3.5rem, 6vw, 5rem);
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 90px;
+}
+
+.divisionBlockAlt {
+  grid-template-columns: 1.15fr 1fr;
+}
+
+.divisionBlockAlt .divisionVisual {
+  order: 2;
+}
+
+.divisionVisual {
+  position: relative;
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  aspect-ratio: 4 / 3;
+}
+
+.divisionVisual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.subGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.subHeading {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.75rem;
+}
+
+/* Timeline steps on Charcoal / Process */
+.timelineRow {
+  display: grid;
+  grid-template-columns: 80px 1fr 220px;
+  gap: 1.5rem;
+  align-items: baseline;
+  padding-block: 1.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.timelineNum {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.85rem;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+}
+
+.timelineTitle {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.65rem;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 0.45rem;
+}
+
+.timelineDesc {
+  font-size: 0.94rem;
+  color: var(--ink-secondary);
+  line-height: 1.65;
+  max-width: 60ch;
+}
+
+.timelineGate {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-align: right;
+}
+
+.calloutWarn {
+  margin-top: 2.5rem;
+  background-color: var(--gold-soft);
+  border-left: 3px solid var(--gold);
+  padding: clamp(1.4rem, 2.6vw, 2rem);
+}
+
+.calloutTitle {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+
+.calloutText {
+  font-size: 0.94rem;
+  color: var(--ink);
+  line-height: 1.65;
+}
+
+.stageTag {
+  display: inline-block;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid var(--gold-line);
+  padding: 0.25rem 0.55rem;
+  white-space: nowrap;
+}
+
+/* Legal summary pair */
+.kvGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 1px solid var(--border-strong);
+  border-left: 1px solid var(--border);
+  margin-top: 2rem;
+}
+
+.kvItem {
+  padding: 1.25rem 1.4rem;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.kvKey {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.kvVal {
+  font-size: 0.98rem;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* Responsive */
+@media (max-width: 980px) {
+  .twoCol,
+  .twoColAsym,
+  .divisionBlock,
+  .divisionBlockAlt,
+  .cardGrid2,
+  .cardGrid3,
+  .subGrid,
+  .kvGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .divisionBlockAlt .divisionVisual {
+    order: 0;
+  }
+
+  .timelineRow {
+    grid-template-columns: 52px 1fr;
+  }
+
+  .timelineGate {
+    grid-column: 2;
+    text-align: left;
+  }
+}

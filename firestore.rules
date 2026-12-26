@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Public B2B Trade Inquiry / RFQ submissions (write-only from website)
+    match /inquiries/{inquiryId} {
+      allow create: if request.resource.data.keys().hasAll([
+          'referenceId',
+          'fullName',
+          'company',
+          'email',
+          'phone',
+          'country',
+          'message',
+          'status'
+        ])
+        && request.resource.data.status == 'new'
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 2
+        && request.resource.data.fullName.size() <= 160
+        && request.resource.data.company is string
+        && request.resource.data.company.size() >= 2
+        && request.resource.data.company.size() <= 200
+        && request.resource.data.email is string
+        && request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 5
+        && request.resource.data.message.size() <= 5000;
+
+      // Never allow public reads, edits, or deletions of submitted trade inquiries
+      allow read, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

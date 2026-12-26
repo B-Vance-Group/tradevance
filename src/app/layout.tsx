@@ -1,0 +1,157 @@
+import type { Metadata } from 'next';
+import { Cormorant_Garamond, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { PreferencesProvider } from '@/components/PreferencesProvider';
+import { Header } from '@/components/Header';
+import { Footer } from '@/components/Footer';
+import { SITE_CONFIG } from '@/lib/config';
+import './globals.css';
+
+const fontDisplay = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-display',
+  display: 'swap',
+});
+
+const fontSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans',
+  display: 'swap',
+});
+
+const fontMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-mono',
+  display: 'swap',
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_CONFIG.domain),
+  title: {
+    default: 'TRADEVANCE — PT Tradevance Global Resources | Global B2B Trading & Procurement',
+    template: '%s | TRADEVANCE Global Resources',
+  },
+  description:
+    'PT Tradevance Global Resources is an Indonesian B2B trading and procurement company specializing in energy, minerals, biofuels, agricultural commodities, charcoal products, and strategic industrial raw materials.',
+  keywords: [
+    'PT Tradevance Global Resources',
+    'Tradevance',
+    'Indonesia commodity trading',
+    'B2B procurement Indonesia',
+    'coconut shell charcoal briquettes export',
+    'industrial commodities Jakarta',
+    'oil and gas sourcing',
+    'minerals and metals procurement',
+    'UCO CPO biofuel feedstock',
+  ],
+  authors: [{ name: SITE_CONFIG.legalName, url: SITE_CONFIG.domain }],
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    alternateLocale: ['id_ID'],
+    url: SITE_CONFIG.domain,
+    siteName: 'TRADEVANCE',
+    title: 'TRADEVANCE — Global Trade. Built on Trust.',
+    description:
+      'International industrial and commodity procurement and supply from Jakarta, Indonesia to Southeast Asia and global markets.',
+    images: [
+      {
+        url: '/images/og-tradevance.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'PT Tradevance Global Resources — Global Commodity Trading & Procurement',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'TRADEVANCE — PT Tradevance Global Resources',
+    description:
+      'International industrial and commodity procurement and supply—connecting qualified sources with genuine global demand.',
+    images: ['/images/og-tradevance.jpg'],
+  },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
+  },
+  alternates: {
+    canonical: SITE_CONFIG.domain,
+  },
+};
+
+const themeInitScript = `
+(function(){
+  try {
+    var t = localStorage.getItem('tv_theme');
+    document.documentElement.setAttribute('data-theme', (t === 'light' || t === 'dark') ? t : 'dark');
+    var l = localStorage.getItem('tv_lang');
+    document.documentElement.setAttribute('lang', (l === 'id' || l === 'en') ? l : 'en');
+  } catch(e) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.documentElement.setAttribute('lang', 'en');
+  }
+})();
+`;
+
+const orgJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE_CONFIG.legalName,
+  alternateName: SITE_CONFIG.brand,
+  url: SITE_CONFIG.domain,
+  logo: `${SITE_CONFIG.domain}/images/tradevance-emblem.png`,
+  email: SITE_CONFIG.email,
+  telephone: SITE_CONFIG.phoneLandline,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: `${SITE_CONFIG.addressLine1}, ${SITE_CONFIG.addressLine2}`,
+    addressLocality: 'Jakarta Selatan',
+    addressRegion: 'DKI Jakarta',
+    postalCode: '12920',
+    addressCountry: 'ID',
+  },
+  sameAs: [SITE_CONFIG.linkedin, SITE_CONFIG.instagram],
+  contactPoint: [
+    {
+      '@type': 'ContactPoint',
+      telephone: '+62-819-1111-0339',
+      contactType: 'sales',
+      areaServed: 'Worldwide',
+      availableLanguage: ['English', 'Indonesian'],
+    },
+  ],
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html
+      lang="en"
+      data-theme="dark"
+      className={`${fontDisplay.variable} ${fontSans.variable} ${fontMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+        />
+      </head>
+      <body>
+        <PreferencesProvider>
+          <a href="#main-content" className="skip-link">
+            Skip to content
+          </a>
+          <Header />
+          <main id="main-content">{children}</main>
+          <Footer />
+        </PreferencesProvider>
+      </body>
+    </html>
+  );
+}

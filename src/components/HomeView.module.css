@@ -1,0 +1,709 @@
+/* ---------- HERO ---------- */
+.hero {
+  position: relative;
+  min-height: min(100vh, 920px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: 120px;
+  padding-bottom: clamp(3.5rem, 6vw, 5.25rem);
+  overflow: hidden;
+  background-color: #07080a;
+}
+
+.heroBg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.heroBg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+  transform: scale(1.02);
+}
+
+.heroScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--hero-scrim);
+}
+
+.heroScrimBottom {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--hero-scrim-bottom);
+}
+
+.heroContent {
+  position: relative;
+  z-index: 2;
+  max-width: 780px;
+  color: #f4f5f8;
+}
+
+.heroEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #e5b84b;
+  margin-bottom: 1.5rem;
+}
+
+.heroEyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 32px;
+  height: 1px;
+  background-color: #e5b84b;
+}
+
+.heroTitle {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(3rem, 7vw, 5.75rem);
+  font-weight: 500;
+  line-height: 1.01;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  margin-bottom: 1.5rem;
+}
+
+.heroSubtitle {
+  font-size: clamp(1rem, 1.5vw, 1.18rem);
+  line-height: 1.7;
+  color: rgba(235, 238, 243, 0.88);
+  max-width: 58ch;
+  margin-bottom: 2.25rem;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-bottom: 3rem;
+}
+
+.heroCorridor {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(229, 232, 238, 0.68);
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  display: inline-block;
+}
+
+/* ---------- SNAPSHOT STRIP ---------- */
+.statsStrip {
+  background-color: var(--bg-elevated);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.statCell {
+  padding: clamp(1.75rem, 3vw, 2.5rem) clamp(1rem, 2.5vw, 2rem);
+  border-right: 1px solid var(--border);
+}
+
+.statCell:last-child {
+  border-right: none;
+}
+
+.statValue {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--gold);
+  margin-bottom: 0.4rem;
+}
+
+.statLabel {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+/* ---------- 01 OVERVIEW ---------- */
+.overviewGrid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: clamp(2.5rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.overviewCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--gold-line);
+  width: fit-content;
+  transition: gap 0.2s ease, border-color 0.2s ease;
+}
+
+.textLink:hover {
+  gap: 0.8rem;
+  border-color: var(--gold);
+}
+
+.pillarList {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+
+.pillarItem {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 1rem;
+  padding-block: 1.6rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.pillarNum {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.5rem;
+  color: var(--gold);
+  line-height: 1.2;
+}
+
+.pillarTitle {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 0.35rem;
+}
+
+.pillarDesc {
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+  line-height: 1.65;
+}
+
+/* ---------- 02 DIVISIONS ---------- */
+.sectionHeadRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.divisionsNoteWrap {
+  margin-bottom: 3rem;
+}
+
+.divisionsGrid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1.25rem;
+}
+
+.divisionCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 360px;
+  overflow: hidden;
+  border-radius: 2px;
+  background-color: #0e1015;
+  border: 1px solid var(--border);
+  grid-column: span 2;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+
+.divisionCardWide {
+  grid-column: span 3;
+  min-height: 380px;
+}
+
+.divisionCard:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold-line);
+}
+
+.divisionImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.divisionCard:hover .divisionImg {
+  transform: scale(1.05);
+}
+
+.divisionScrim {
+  position: absolute;
+  inset: 0;
+  background: var(--card-scrim);
+  z-index: 1;
+}
+
+.divisionBody {
+  position: relative;
+  z-index: 2;
+  padding: 1.75rem;
+  color: #f4f5f8;
+}
+
+.divisionNum {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  color: #e5b84b;
+  margin-bottom: 0.55rem;
+  display: block;
+}
+
+.divisionTitle {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.12;
+  color: #ffffff;
+  margin-bottom: 0.5rem;
+}
+
+.divisionTagline {
+  font-size: 0.88rem;
+  color: rgba(235, 238, 243, 0.84);
+  line-height: 1.5;
+  margin-bottom: 1rem;
+  max-width: 38ch;
+}
+
+.divisionExplore {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e5b84b;
+}
+
+/* ---------- CHARCOAL SPOTLIGHT ---------- */
+.charcoalBand {
+  position: relative;
+  min-height: 460px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background-color: #0b0c0e;
+}
+
+.charcoalBg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center right;
+  z-index: 0;
+}
+
+.charcoalScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(7, 8, 10, 0.94) 0%,
+    rgba(7, 8, 10, 0.8) 46%,
+    rgba(7, 8, 10, 0.22) 100%
+  );
+  z-index: 1;
+}
+
+.charcoalContent {
+  position: relative;
+  z-index: 2;
+  max-width: 580px;
+  padding-block: clamp(4rem, 7vw, 5.5rem);
+  color: #f4f5f8;
+}
+
+.charcoalContent .section-title {
+  color: #ffffff;
+  margin-bottom: 1.15rem;
+}
+
+.charcoalBody {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: rgba(235, 238, 243, 0.86);
+  margin-bottom: 2rem;
+}
+
+/* ---------- 03 SOLUTIONS LEDGER ---------- */
+.ledger {
+  margin-top: 2.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.ledgerRow {
+  display: grid;
+  grid-template-columns: 72px 1fr 1.35fr;
+  gap: 1.5rem;
+  align-items: baseline;
+  padding-block: 1.75rem;
+  border-bottom: 1px solid var(--border);
+  transition: background-color 0.2s ease, padding-inline 0.25s ease;
+}
+
+.ledgerRow:hover {
+  background-color: var(--bg-surface);
+  padding-inline: 1rem;
+}
+
+.ledgerNum {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.78rem;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+}
+
+.ledgerTitle {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.65rem;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.ledgerDesc {
+  font-size: 0.94rem;
+  color: var(--ink-secondary);
+  line-height: 1.65;
+}
+
+/* ---------- 04 WORKFLOW ---------- */
+.workflowTabs {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.45rem;
+  margin-top: 2.5rem;
+}
+
+.workflowTab {
+  text-align: left;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 1rem 0.9rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.workflowTab:hover {
+  border-color: var(--gold-line);
+}
+
+.workflowTabActive {
+  background-color: var(--gold-soft);
+  border-color: var(--gold);
+}
+
+.workflowTabNum {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  color: var(--gold);
+}
+
+.workflowTabKey {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.workflowPanel {
+  margin-top: 1.25rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  padding: clamp(1.75rem, 3.5vw, 2.75rem);
+  display: grid;
+  grid-template-columns: 1.5fr 0.75fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.workflowPanelTitle {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 0.7rem;
+}
+
+.workflowPanelDesc {
+  font-size: 0.98rem;
+  color: var(--ink-secondary);
+  line-height: 1.7;
+  max-width: 60ch;
+}
+
+.workflowGateBox {
+  border-left: 1px solid var(--border-strong);
+  padding-left: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.workflowGateLabel {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.workflowGateValue {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.workflowFooter {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+/* ---------- 05 COMPLIANCE ---------- */
+.complianceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin-top: 2.75rem;
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+
+.complianceItem {
+  padding: clamp(1.6rem, 2.6vw, 2.25rem);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.complianceNum {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+}
+
+.complianceTitle {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.complianceDesc {
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  line-height: 1.65;
+}
+
+.complianceMotto {
+  margin-top: 2.25rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* ---------- 06 TRADEVANCE OS TEASER ---------- */
+.osBox {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: center;
+  padding: clamp(2rem, 4vw, 3.25rem);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+}
+
+.osMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  align-items: flex-start;
+}
+
+.osStatus {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border-bottom: 1px solid var(--gold-line);
+  padding-bottom: 0.35rem;
+}
+
+.osActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+/* ---------- 07 FINAL CTA ---------- */
+.ctaGrid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+.ctaButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 2rem;
+}
+
+.ctaCard {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  padding: clamp(1.75rem, 3vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.ctaDetailRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.ctaDetailRow:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.ctaDetailLabel {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.ctaDetailValue {
+  font-size: 0.95rem;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 1080px) {
+  .divisionsGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .divisionCard,
+  .divisionCardWide {
+    grid-column: span 1;
+  }
+
+  .workflowTabs {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .complianceGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .statCell:nth-child(2) {
+    border-right: none;
+  }
+
+  .statCell:nth-child(1),
+  .statCell:nth-child(2) {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .overviewGrid,
+  .workflowPanel,
+  .osBox,
+  .ctaGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .workflowGateBox {
+    border-left: none;
+    border-top: 1px solid var(--border-strong);
+    padding-left: 0;
+    padding-top: 1.25rem;
+  }
+
+  .ledgerRow {
+    grid-template-columns: 44px 1fr;
+  }
+
+  .ledgerDesc {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 600px) {
+  .divisionsGrid,
+  .complianceGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .workflowTabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
