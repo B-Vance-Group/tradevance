@@ -1,7 +1,11 @@
 rules_version = '2';
 service cloud.firestore {
+  // WARNING: Do NOT deploy this file directly to project "tradevance-os" by itself,
+  // because it would overwrite the existing rules in B-Vance-Group/tradevance-os
+  // (users, organizations, rfqs, quotes, trade_rooms).
+  // Merge the `match /inquiries/{inquiryId}` block below into tradevance-os/firestore.rules.
   match /databases/{database}/documents {
-    // Public B2B Trade Inquiry / RFQ submissions (write-only from website)
+    // Public B2B Trade Inquiry / RFQ submissions (write-only from tradevanc.com / tradevance.web.app)
     match /inquiries/{inquiryId} {
       allow create: if request.resource.data.keys().hasAll([
           'referenceId',
@@ -28,10 +32,6 @@ service cloud.firestore {
 
       // Never allow public reads, edits, or deletions of submitted trade inquiries
       allow read, update, delete: if false;
-    }
-
-    match /{document=**} {
-      allow read, write: if false;
     }
   }
 }

@@ -35,22 +35,19 @@ npm run build
 
 Copy `.env.example` to `.env.local` (or add GitHub Actions repository secrets) to enable server/cloud storage on form submission:
 
-1. **Firebase Firestore:** Set `NEXT_PUBLIC_FIREBASE_*` variables and deploy `firestore.rules`:
-   ```bash
-   firebase deploy --only firestore:rules
-   ```
-   Rules permit validated public `create` on `inquiries/{id}` while denying public `read`, `update`, and `delete`.
+1. **Firebase Firestore (shared `tradevance-os` project):** Set `NEXT_PUBLIC_FIREBASE_*` variables matching `tradevance-os` and **merge** the `match /inquiries/{inquiryId}` block from `firestore.rules` into `B-Vance-Group/tradevance-os/firestore.rules` before deploying rules (never overwrite `tradevance-os`'s existing rules for `users`, `organizations`, `rfqs`, `quotes`, and `trade_rooms`).
 2. **Formspree (optional):** Set `NEXT_PUBLIC_FORMSPREE_ENDPOINT`.
 
 When neither is configured, the form safely saves a local session record and routes visitors directly to pre-filled WhatsApp and Email dispatch buttons so no inquiry is ever lost.
 
-## Firebase Hosting Deployment
+## Firebase Hosting Deployment (Multi-Site on `tradevance-os`)
 
-1. Confirm `.firebaserc` matches the Firebase project ID owning `tradevance.web.app`.
-2. Manual deploy:
+This repo targets Firebase Hosting site **`tradevance`** (`https://tradevance.web.app`) inside Firebase project **`tradevance-os`** (multi-site hosting, leaving `tradevance-os.web.app` untouched).
+
+1. Manual deploy:
    ```bash
    npm run build
-   firebase deploy --only hosting
+   firebase deploy --only hosting:tradevance --project tradevance-os
    ```
-3. Automated deploy on push to `main`: Add `FIREBASE_SERVICE_ACCOUNT` JSON to GitHub repository secrets. The workflow in `.github/workflows/deploy.yml` builds on every push/PR and deploys automatically once the secret is present.
-4. Connect custom domain `tradevanc.com` inside **Firebase Console → Hosting → Add custom domain**.
+2. Automated deploy on push to `main`: Add `FIREBASE_SERVICE_ACCOUNT` JSON to GitHub repository secrets. The workflow in `.github/workflows/deploy.yml` builds on every push/PR and deploys to `hosting:tradevance` once the secret is present.
+3. Connect custom domain `tradevanc.com` inside **Firebase Console → Hosting (`tradevance` site) → Add custom domain**.

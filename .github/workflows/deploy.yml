@@ -48,5 +48,5 @@ jobs:
           fi
           echo "$FIREBASE_SERVICE_ACCOUNT" > /tmp/firebase-sa.json
           export GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json
-          npx --yes firebase-tools deploy --only hosting --project "${FIREBASE_PROJECT_ID:-tradevance}" --non-interactive
+          npx --yes firebase-tools deploy --only hosting:tradevance --project "${FIREBASE_PROJECT_ID:-tradevance-os}" --non-interactive
           rm -f /tmp/firebase-sa.json
