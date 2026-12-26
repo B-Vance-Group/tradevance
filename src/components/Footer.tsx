@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, Instagram, Linkedin } from 'lucide-react';
 import { usePreferences } from './PreferencesProvider';
+import { ThreadsIcon } from './ThreadsIcon';
 import { DIVISIONS, UI_COPY } from '@/lib/i18n/content';
 import { SITE_CONFIG } from '@/lib/config';
 import styles from './Footer.module.css';
@@ -57,6 +58,16 @@ export function Footer() {
                 aria-label="Tradevance on Instagram"
               >
                 <Instagram size={17} />
+              </a>
+              <a
+                href={SITE_CONFIG.threads}
+                target="_blank"
+                rel="noopener noreferrer"
+                id="footer-threads"
+                className={styles.socialLink}
+                aria-label="Tradevance on Threads"
+              >
+                <ThreadsIcon size={17} />
               </a>
             </div>
           </div>

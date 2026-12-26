@@ -118,7 +118,7 @@ const orgJsonLd = {
     postalCode: '12920',
     addressCountry: 'ID',
   },
-  sameAs: [SITE_CONFIG.linkedin, SITE_CONFIG.instagram],
+  sameAs: [SITE_CONFIG.linkedin, SITE_CONFIG.instagram, SITE_CONFIG.threads],
   contactPoint: [
     {
       '@type': 'ContactPoint',

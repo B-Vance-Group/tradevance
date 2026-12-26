@@ -17,6 +17,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { usePreferences } from './PreferencesProvider';
+import { ThreadsIcon } from './ThreadsIcon';
 import { DIVISIONS, UI_COPY } from '@/lib/i18n/content';
 import { SITE_CONFIG } from '@/lib/config';
 import {
@@ -623,6 +624,7 @@ export function ContactView() {
                     href={SITE_CONFIG.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
+                    id="contact-linkedin"
                     className="btn btn-secondary"
                   >
                     <Linkedin size={16} /> LinkedIn
@@ -631,9 +633,20 @@ export function ContactView() {
                     href={SITE_CONFIG.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
+                    id="contact-instagram"
                     className="btn btn-secondary"
                   >
                     <Instagram size={16} /> Instagram
+                  </a>
+                  <a
+                    href={SITE_CONFIG.threads}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    id="contact-threads"
+                    className="btn btn-secondary"
+                    style={{ gridColumn: '1 / -1' }}
+                  >
+                    <ThreadsIcon size={16} /> Threads (@tradevance.id)
                   </a>
                 </div>
               </div>
