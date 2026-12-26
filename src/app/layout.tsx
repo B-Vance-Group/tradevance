@@ -1,28 +1,31 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import { PreferencesProvider } from '@/components/PreferencesProvider';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { SITE_CONFIG } from '@/lib/config';
 import './globals.css';
 
-const fontDisplay = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const fontDisplay = localFont({
+  src: './fonts/cormorant-garamond.woff2',
+  weight: '400 700',
+  style: 'normal',
   variable: '--font-display',
   display: 'swap',
 });
 
-const fontSans = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const fontSans = localFont({
+  src: './fonts/plus-jakarta-sans.woff2',
+  weight: '400 700',
+  style: 'normal',
   variable: '--font-sans',
   display: 'swap',
 });
 
-const fontMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const fontMono = localFont({
+  src: './fonts/jetbrains-mono.woff2',
+  weight: '400 600',
+  style: 'normal',
   variable: '--font-mono',
   display: 'swap',
 });

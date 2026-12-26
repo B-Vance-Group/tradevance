@@ -1,37 +1,106 @@
 rules_version = '2';
-service cloud.firestore {
-  // WARNING: Do NOT deploy this file directly to project "tradevance-os" by itself,
-  // because it would overwrite the existing rules in B-Vance-Group/tradevance-os
-  // (users, organizations, rfqs, quotes, trade_rooms).
-  // Merge the `match /inquiries/{inquiryId}` block below into tradevance-os/firestore.rules.
-  match /databases/{database}/documents {
-    // Public B2B Trade Inquiry / RFQ submissions (write-only from tradevanc.com / tradevance.web.app)
-    match /inquiries/{inquiryId} {
-      allow create: if request.resource.data.keys().hasAll([
-          'referenceId',
-          'fullName',
-          'company',
-          'email',
-          'phone',
-          'country',
-          'message',
-          'status'
-        ])
-        && request.resource.data.status == 'new'
-        && request.resource.data.fullName is string
-        && request.resource.data.fullName.size() >= 2
-        && request.resource.data.fullName.size() <= 160
-        && request.resource.data.company is string
-        && request.resource.data.company.size() >= 2
-        && request.resource.data.company.size() <= 200
-        && request.resource.data.email is string
-        && request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
-        && request.resource.data.message is string
-        && request.resource.data.message.size() >= 5
-        && request.resource.data.message.size() <= 5000;
 
-      // Never allow public reads, edits, or deletions of submitted trade inquiries
+// Assumed Data Model (Dedicated project: helpful-provider-0tpdm, database: tradevance-inquiries-db):
+// Collection: inquiries/{inquiryId} (auto-generated document ID via addDoc)
+//   - referenceId: string (required, format TV-YYYYMMDD-XXXX)
+//   - role: string (required, enum: buyer | supplier | partner | os)
+//   - fullName: string (required, trimmed len 2..160)
+//   - company: string (required, trimmed len 2..200)
+//   - email: string (required, valid email format, len <= 320)
+//   - phone: string (required, trimmed len 5..50)
+//   - country: string (required, trimmed len 2..100)
+//   - division: string (required, len <= 120)
+//   - productSpec: string (required, len <= 400)
+//   - volume: string (required, len <= 160)
+//   - incoterms: string (required, len <= 60)
+//   - destination: string (required, len <= 200)
+//   - paymentTerm: string (required, len <= 120)
+//   - message: string (required, trimmed len 5..5000)
+//   - lang: string (required, enum: en | id)
+//   - createdAtIso: string (required, ISO-8601 UTC timestamp string, len <= 35)
+//   - status: string (required, immutable initial value 'new')
+//   - source: string (required, exact value 'tradevanc.com')
+//   - serverCreatedAt: timestamp (required, must equal request.time)
+//
+// Access Matrix:
+// - inquiries/{inquiryId}:
+//     create: public unauthenticated B2B website visitors (validated write-only dropbox)
+//     get, list, update, delete: denied publicly (Admin SDK / Firebase Console only)
+// - all other paths: denied
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() <= 320
+        && email.matches('^[a-zA-Z0-9_%+-]+([.][a-zA-Z0-9_%+-]+)*@[a-zA-Z0-9-]+([.][a-zA-Z0-9-]+)*[.][a-zA-Z]{2,}$');
+    }
+
+    function isValidIsoTimestamp(val) {
+      return val is string
+        && val.size() <= 35
+        && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,3})?Z$');
+    }
+
+    function isValidTradeInquiry(data) {
+      let allowed = [
+        'referenceId', 'role', 'fullName', 'company', 'email', 'phone',
+        'country', 'division', 'productSpec', 'volume', 'incoterms',
+        'destination', 'paymentTerm', 'message', 'lang', 'createdAtIso',
+        'status', 'source', 'serverCreatedAt'
+      ];
+      return hasRequiredFields(data, allowed)
+        && hasOnlyAllowedFields(data, allowed)
+        && data.referenceId is string
+        && data.referenceId.matches('^TV-[0-9]{8}-[A-Z0-9]{4}$')
+        && data.role is string
+        && data.role in ['buyer', 'supplier', 'partner', 'os']
+        && data.fullName is string
+        && data.fullName.trim().size() >= 2
+        && data.fullName.size() <= 160
+        && data.company is string
+        && data.company.trim().size() >= 2
+        && data.company.size() <= 200
+        && isValidEmail(data.email)
+        && data.phone is string
+        && data.phone.trim().size() >= 5
+        && data.phone.size() <= 50
+        && data.country is string
+        && data.country.trim().size() >= 2
+        && data.country.size() <= 100
+        && data.division is string && data.division.size() <= 120
+        && data.productSpec is string && data.productSpec.size() <= 400
+        && data.volume is string && data.volume.size() <= 160
+        && data.incoterms is string && data.incoterms.size() <= 60
+        && data.destination is string && data.destination.size() <= 200
+        && data.paymentTerm is string && data.paymentTerm.size() <= 120
+        && data.message is string
+        && data.message.trim().size() >= 5
+        && data.message.size() <= 5000
+        && data.lang is string
+        && data.lang in ['en', 'id']
+        && isValidIsoTimestamp(data.createdAtIso)
+        && data.status == 'new'
+        && data.source == 'tradevanc.com'
+        && data.serverCreatedAt == request.time;
+    }
+
+    match /inquiries/{inquiryId} {
+      allow create: if inquiryId.matches('^[A-Za-z0-9]{20}$')
+        && isValidTradeInquiry(request.resource.data);
       allow read, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

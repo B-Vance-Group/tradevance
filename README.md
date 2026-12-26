@@ -35,10 +35,10 @@ npm run build
 
 Copy `.env.example` to `.env.local` (or add GitHub Actions repository secrets) to enable server/cloud storage on form submission:
 
-1. **Firebase Firestore (shared `tradevance-os` project):** Set `NEXT_PUBLIC_FIREBASE_*` variables matching `tradevance-os` and **merge** the `match /inquiries/{inquiryId}` block from `firestore.rules` into `B-Vance-Group/tradevance-os/firestore.rules` before deploying rules (never overwrite `tradevance-os`'s existing rules for `users`, `organizations`, `rfqs`, `quotes`, and `trade_rooms`).
+1. **Firebase Firestore (dedicated isolated project `helpful-provider-0tpdm`):** Trade inquiries are stored in the isolated named database **`tradevance-inquiries-db`** (`asia-east1`), completely separate from `tradevance-os.web.app` and `tradevance-os`'s database/rules. Public Web SDK defaults live in `src/lib/firebase.ts` (overridable via `NEXT_PUBLIC_FIREBASE_*`), and `firestore.rules` enforces a strict write-only dropbox (`allow read, update, delete: if false`). View incoming inquiries in **Firebase Console → `helpful-provider-0tpdm` → Firestore Database → `tradevance-inquiries-db`**.
 2. **Formspree (optional):** Set `NEXT_PUBLIC_FORMSPREE_ENDPOINT`.
 
-When neither is configured, the form safely saves a local session record and routes visitors directly to pre-filled WhatsApp and Email dispatch buttons so no inquiry is ever lost.
+Every submission also generates a formatted local backup record and direct pre-filled **WhatsApp** (`+62 819-1111-0339`) and **Email** (`info@tradevance.id`) dispatch buttons.
 
 ## Firebase Hosting Deployment (Multi-Site on `tradevance-os`)
 
