@@ -15,7 +15,8 @@ Official B2B trading & procurement company profile website for **PT Tradevance G
 - `/divisions/` — Detailed scope, verification focus, and conditional notes across all 5 commodity divisions with interactive filter tabs
 - `/charcoal/` — Strategic focus on charcoal & carbon products (briquettes, natural charcoal, activated carbon, biochar) with critical technical distinction notice
 - `/process/` — 7-stage transaction workflow, procurement solutions, conditional commercial framework, and 6 compliance controls
-- `/contact/` — B2B Trade Inquiry / RFQ form generating a reference ID (`TV-YYYYMMDD-XXXX`), supporting optional Firebase Firestore / Formspree persistence plus instant one-click dispatch to WhatsApp (`+62 819-1111-0339`), Email (`info@tradevance.id`), copy summary, and `.txt` export
+- `/contact/` — B2B Trade Inquiry / RFQ form generating a reference ID (`TV-YYYYMMDD-XXXX`), saving in parallel to **Firestore** (`tradevance-os` / `tradevance-web-db`), optional **Formspree** auto-email (`info@tradevance.id`), and optional **Google Sheets + Email** Apps Script webhook, plus instant **WhatsApp** (`+62 819-1111-0339`) auto-open/dispatch, **Email**, copy summary, and `.txt` export
+- `/admin/` — Internal B2B Inquiry CRM Dashboard (non-indexed, Google Sign-In strictly restricted to `yusufbsitumorang@gmail.com`) with KPIs, search/filters, pipeline status/priority/notes editor, manual RFQ logging, WhatsApp/Email reply shortcuts, CSV export, and analytics/integration overview
 
 ## Local Development
 
@@ -31,14 +32,14 @@ npm run typecheck
 npm run build
 ```
 
-## Optional Cloud Persistence for Trade Inquiries
+## Integrations & Data Storage
 
-Copy `.env.example` to `.env.local` (or add GitHub Actions repository secrets) to enable server/cloud storage on form submission:
-
-1. **Firebase Firestore (dedicated isolated project `helpful-provider-0tpdm`):** Trade inquiries are stored in the isolated named database **`tradevance-inquiries-db`** (`asia-east1`), completely separate from `tradevance-os.web.app` and `tradevance-os`'s database/rules. Public Web SDK defaults live in `src/lib/firebase.ts` (overridable via `NEXT_PUBLIC_FIREBASE_*`), and `firestore.rules` enforces a strict write-only dropbox (`allow read, update, delete: if false`). View incoming inquiries in **Firebase Console → `helpful-provider-0tpdm` → Firestore Database → `tradevance-inquiries-db`**.
-2. **Formspree (optional):** Set `NEXT_PUBLIC_FORMSPREE_ENDPOINT`.
-
-Every submission also generates a formatted local backup record and direct pre-filled **WhatsApp** (`+62 819-1111-0339`) and **Email** (`info@tradevance.id`) dispatch buttons.
+1. **Firebase Firestore & Auth (`tradevance-os` / isolated database `tradevance-web-db`):**
+   - Lives inside the primary **Tradevance (`tradevance-os`)** Firebase project owned by `yusufbsitumorang@gmail.com`, using a dedicated named database **`tradevance-web-db`** (`asia-southeast2`, Jakarta) so `(default)` and `tradevance-os.web.app` remain 100% isolated and untouched.
+   - `firestore.rules` permits validated public `create` on `inquiries/{id}` and restricts all `get`, `list`, `update`, `delete`, and manual CRM `create` strictly to verified `yusufbsitumorang@gmail.com`.
+2. **Google Analytics 4:** Configured with Measurement ID **`G-TY3F8K4ZT3`** (overridable via `NEXT_PUBLIC_GA_MEASUREMENT_ID`) with `site_property: 'company_profile'` and custom lead events (`generate_lead`, `whatsapp_click`, `email_click`).
+3. **Formspree Auto-Email to `info@tradevance.id` (optional):** Create a free form at https://formspree.io pointing to `info@tradevance.id` and set `NEXT_PUBLIC_FORMSPREE_ENDPOINT` in GitHub Repository Variables/Secrets.
+4. **Google Sheets + Auto-Email Webhook (optional, 100% free):** Paste [`google-apps-script/Code.gs`](google-apps-script/Code.gs) into a Google Sheet (`Extensions → Apps Script`), deploy as Web App (`Anyone`), and set `NEXT_PUBLIC_SHEETS_WEBHOOK_URL` in GitHub Repository Variables/Secrets. Every inquiry logs a sheet row AND automatically emails `info@tradevance.id`.
 
 ## Firebase Hosting Deployment (Multi-Site on `tradevance-os`)
 

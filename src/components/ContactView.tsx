@@ -20,6 +20,7 @@ import { usePreferences } from './PreferencesProvider';
 import { ThreadsIcon } from './ThreadsIcon';
 import { DIVISIONS, UI_COPY } from '@/lib/i18n/content';
 import { SITE_CONFIG } from '@/lib/config';
+import { trackEvent } from '@/lib/analytics';
 import {
   buildMailtoUrl,
   buildWhatsAppUrl,
@@ -31,6 +32,9 @@ import {
   type TradeInquiryPayload,
 } from '@/lib/inquiry';
 import styles from './ContactView.module.css';
+
+const STRICT_EMAIL_RE =
+  /^[a-zA-Z0-9_%+-]+([.][a-zA-Z0-9_%+-]+)*@[a-zA-Z0-9-]+([.][a-zA-Z0-9-]+)*[.][a-zA-Z]{2,}$/;
 
 function ContactFormInner() {
   const { lang } = usePreferences();
@@ -50,6 +54,7 @@ function ContactFormInner() {
   const [paymentTerm, setPaymentTerm] = useState('Subject to Contract');
   const [message, setMessage] = useState('');
   const [consent, setConsent] = useState(false);
+  const [autoOpenWa, setAutoOpenWa] = useState(true);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -80,7 +85,14 @@ function ContactFormInner() {
     e.preventDefault();
     setError('');
 
-    if (!fullName.trim() || !company.trim() || !email.trim() || !phone.trim() || !country.trim() || !message.trim()) {
+    const fn = fullName.trim();
+    const co = company.trim();
+    const em = email.trim();
+    const ph = phone.trim();
+    const ct = country.trim();
+    const msg = message.trim();
+
+    if (!fn || !co || !em || !ph || !ct || !msg) {
       setError(
         lang === 'en'
           ? 'Please complete all required fields marked with *.'
@@ -88,11 +100,35 @@ function ContactFormInner() {
       );
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (fn.length < 2 || co.length < 2 || ct.length < 2) {
+      setError(
+        lang === 'en'
+          ? 'Full Name, Company, and Country must be at least 2 characters.'
+          : 'Nama Lengkap, Perusahaan, dan Negara minimal 2 karakter.'
+      );
+      return;
+    }
+    if (ph.length < 5) {
+      setError(
+        lang === 'en'
+          ? 'Please enter a valid phone / WhatsApp number (at least 5 characters).'
+          : 'Mohon masukkan nomor telepon / WhatsApp yang valid (minimal 5 karakter).'
+      );
+      return;
+    }
+    if (!STRICT_EMAIL_RE.test(em)) {
       setError(
         lang === 'en'
           ? 'Please enter a valid corporate email address.'
           : 'Mohon masukkan alamat email perusahaan yang valid.'
+      );
+      return;
+    }
+    if (msg.length < 5) {
+      setError(
+        lang === 'en'
+          ? 'Please include at least 5 characters in the details field.'
+          : 'Mohon tulis detail tambahan minimal 5 karakter.'
       );
       return;
     }
@@ -109,26 +145,43 @@ function ContactFormInner() {
     const payload: TradeInquiryPayload = {
       referenceId: generateInquiryRef(),
       role,
-      fullName: fullName.trim(),
-      company: company.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      country: country.trim(),
-      division,
-      productSpec: productSpec.trim(),
-      volume: volume.trim(),
-      incoterms,
-      destination: destination.trim(),
-      paymentTerm,
-      message: message.trim(),
+      fullName: fn.slice(0, 160),
+      company: co.slice(0, 200),
+      email: em.slice(0, 320),
+      phone: ph.slice(0, 50),
+      country: ct.slice(0, 100),
+      division: division.slice(0, 120),
+      productSpec: productSpec.trim().slice(0, 400),
+      volume: volume.trim().slice(0, 160),
+      incoterms: incoterms.slice(0, 60),
+      destination: destination.trim().slice(0, 200),
+      paymentTerm: paymentTerm.slice(0, 120),
+      message: msg.slice(0, 5000),
       lang,
       createdAtIso: new Date().toISOString(),
     };
 
     const result = await persistTradeInquiry(payload);
     const summary = formatInquirySummary(payload);
+    trackEvent('generate_lead', {
+      inquiry_role: payload.role,
+      division: payload.division,
+      country: payload.country,
+      lang: payload.lang,
+      firestore_saved: result.storedChannels.includes('firestore'),
+      formspree_saved: result.storedChannels.includes('formspree'),
+      sheets_saved: result.storedChannels.includes('sheets'),
+    });
     setSubmitted({ payload, summary, result });
     setSubmitting(false);
+
+    if (autoOpenWa) {
+      try {
+        window.open(buildWhatsAppUrl(summary), '_blank', 'noopener,noreferrer');
+      } catch {
+        // Popup blocker may intercept async open; prominent button remains visible below
+      }
+    }
   };
 
   const handleCopy = async () => {
@@ -153,9 +206,10 @@ function ContactFormInner() {
     URL.revokeObjectURL(url);
   };
 
-  const cloudStored =
-    submitted?.result.storedChannels.includes('firestore') ||
-    submitted?.result.storedChannels.includes('formspree');
+  const dbSaved = submitted?.result.storedChannels.includes('firestore');
+  const emailSaved = submitted?.result.storedChannels.includes('formspree');
+  const sheetSaved = submitted?.result.storedChannels.includes('sheets');
+  const cloudStored = Boolean(dbSaved || emailSaved || sheetSaved);
 
   return (
     <div className={styles.formPanel}>
@@ -408,6 +462,20 @@ function ContactFormInner() {
             <span>{UI_COPY.contact.fields.consent[lang]}</span>
           </label>
 
+          <label className={styles.consentRow} htmlFor="inq-auto-wa" style={{ marginTop: '0.85rem' }}>
+            <input
+              id="inq-auto-wa"
+              type="checkbox"
+              checked={autoOpenWa}
+              onChange={(e) => setAutoOpenWa(e.target.checked)}
+            />
+            <span>
+              {lang === 'en'
+                ? 'Automatically open WhatsApp (+62 819-1111-0339) after saving my inquiry.'
+                : 'Otomatis buka WhatsApp (+62 819-1111-0339) setelah permintaan tersimpan.'}
+            </span>
+          </label>
+
           {error && <div className={styles.errorBanner} role="alert">{error}</div>}
 
           <div className={styles.submitRow}>
@@ -439,11 +507,30 @@ function ContactFormInner() {
             {lang === 'en' ? 'Reference ID:' : 'Kode Referensi:'} {submitted.payload.referenceId}
           </span>
 
+          <div className={styles.channelGrid} aria-label="Delivery channels status">
+            <span className={`${styles.channelChip} ${dbSaved ? styles.channelOk : styles.channelWarn}`}>
+              {dbSaved ? '✓ CRM Database' : '• CRM Pending / Local'}
+            </span>
+            {SITE_CONFIG.formspreeEndpoint && (
+              <span className={`${styles.channelChip} ${emailSaved ? styles.channelOk : styles.channelWarn}`}>
+                {emailSaved ? '✓ Auto-Email Sent' : '• Auto-Email Fallback'}
+              </span>
+            )}
+            {SITE_CONFIG.sheetsWebhookUrl && (
+              <span className={`${styles.channelChip} ${sheetSaved ? styles.channelOk : styles.channelWarn}`}>
+                {sheetSaved ? '✓ Google Sheet Logged' : '• Sheet Pending'}
+              </span>
+            )}
+            <span className={`${styles.channelChip} ${styles.channelOk}`}>
+              ✓ Local Backup
+            </span>
+          </div>
+
           <div className={styles.storageNote}>
             {cloudStored
               ? lang === 'en'
-                ? 'Your inquiry has been logged in our database. Please also click WhatsApp or Email below for fastest commercial desk routing.'
-                : 'Permintaan Anda telah tercatat di sistem kami. Silakan tekan tombol WhatsApp atau Email di bawah untuk tindak lanjut tercepat.'
+                ? 'Your inquiry has been logged in our system. For the fastest commercial desk response, click Send via WhatsApp (+62 819-1111-0339) below.'
+                : 'Permintaan Anda telah tercatat di sistem kami. Untuk tindak lanjut tercepat dari tim komersial, klik Kirim via WhatsApp (+62 819-1111-0339) di bawah.'
               : lang === 'en'
                 ? 'A formatted RFQ record is saved in this browser session. To deliver it directly to our team, click Send via WhatsApp or Send via Email below.'
                 : 'Ringkasan RFQ telah tersimpan pada sesi browser ini. Untuk meneruskannya langsung ke tim kami, silakan klik Kirim via WhatsApp atau Kirim via Email di bawah.'}
@@ -456,6 +543,7 @@ function ContactFormInner() {
               rel="noopener noreferrer"
               id="dispatch-whatsapp-btn"
               className="btn btn-whatsapp"
+              onClick={() => trackEvent('whatsapp_click', { location: 'inquiry_confirmation', ref: submitted.payload.referenceId })}
             >
               <MessageCircle size={17} />
               {UI_COPY.contact.sendWhatsapp[lang]}
@@ -464,6 +552,7 @@ function ContactFormInner() {
               href={buildMailtoUrl(submitted.payload, submitted.summary)}
               id="dispatch-email-btn"
               className="btn btn-primary"
+              onClick={() => trackEvent('email_click', { location: 'inquiry_confirmation', ref: submitted.payload.referenceId })}
             >
               <Mail size={17} />
               {UI_COPY.contact.sendEmail[lang]}

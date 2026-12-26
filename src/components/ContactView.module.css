@@ -202,6 +202,38 @@
   line-height: 1.6;
 }
 
+.channelGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.channelChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.7rem;
+  border-radius: 2px;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--border-strong);
+  color: var(--ink-muted);
+  background-color: var(--bg-surface);
+}
+
+.channelOk {
+  border-color: rgba(74, 222, 128, 0.4);
+  background-color: var(--status-ok-bg);
+  color: var(--status-ok);
+}
+
+.channelWarn {
+  border-color: rgba(245, 158, 11, 0.35);
+  background-color: var(--status-warn-bg);
+  color: var(--status-warn);
+}
+
 .summaryPre {
   background-color: var(--bg-surface);
   border: 1px solid var(--border);

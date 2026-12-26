@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
+import Script from 'next/script';
 import { PreferencesProvider } from '@/components/PreferencesProvider';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -146,6 +147,23 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        {SITE_CONFIG.gaMeasurementId && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${SITE_CONFIG.gaMeasurementId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga4-init" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${SITE_CONFIG.gaMeasurementId}', {
+  site_property: 'company_profile',
+  send_page_view: true
+});`}
+            </Script>
+          </>
+        )}
         <PreferencesProvider>
           <a href="#main-content" className="skip-link">
             Skip to content
