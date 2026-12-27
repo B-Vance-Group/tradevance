@@ -1,13 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
   Download,
-  FileText,
   Mail,
   MessageCircle,
 } from 'lucide-react';
@@ -20,7 +19,6 @@ import { MotionReveal } from './MotionReveal';
 import { TiltCard } from './TiltCard';
 import { ProcessCarousel } from './ProcessCarousel';
 import { FaqAccordion } from './FaqAccordion';
-import { ProfileDeckModal } from './ProfileDeckModal';
 import {
   COMPLIANCE_CHECKS,
   DIVISIONS,
@@ -33,7 +31,6 @@ import styles from './HomeView.module.css';
 
 export function HomeView() {
   const { lang } = usePreferences();
-  const [deckOpen, setDeckOpen] = useState(false);
 
   const heroRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
@@ -93,19 +90,7 @@ export function HomeView() {
                 </Link>
               </div>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem 1.65rem', alignItems: 'center' }}>
-                <button
-                  type="button"
-                  id="hero-btn-deck"
-                  onClick={() => setDeckOpen(true)}
-                  className={styles.heroDeckLink}
-                >
-                  <FileText size={14} />
-                  {lang === 'en'
-                    ? 'Preview Profile Deck · 5 Slides'
-                    : 'Pratinjau Profil Deck · 5 Slide'}
-                  <ArrowRight size={13} />
-                </button>
+              <div>
                 <a
                   href={SITE_CONFIG.profilePdfUrl}
                   download="PT-Tradevance-Global-Resources-Company-Profile.pdf"
@@ -116,7 +101,10 @@ export function HomeView() {
                   onClick={() => trackEvent('profile_pdf_download', { location: 'hero' })}
                 >
                   <Download size={14} />
-                  {lang === 'en' ? 'Download PDF · 1.2 MB' : 'Unduh PDF · 1,2 MB'}
+                  {lang === 'en'
+                    ? 'Download Company Profile PDF · 1.2 MB'
+                    : 'Unduh Company Profile PDF · 1,2 MB'}
+                  <ArrowRight size={13} />
                 </a>
               </div>
 
@@ -187,15 +175,17 @@ export function HomeView() {
                   {UI_COPY.home.overviewLink[lang]}
                   <ArrowRight size={15} />
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => setDeckOpen(true)}
+                <a
+                  href={SITE_CONFIG.profilePdfUrl}
+                  download="PT-Tradevance-Global-Resources-Company-Profile.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className={styles.textLink}
-                  style={{ background: 'transparent', borderTop: 'none', borderLeft: 'none', borderRight: 'none', cursor: 'pointer' }}
+                  onClick={() => trackEvent('profile_pdf_download', { location: 'overview' })}
                 >
-                  {lang === 'en' ? 'Open Profile Deck' : 'Buka Profil Deck'}
-                  <FileText size={14} />
-                </button>
+                  {lang === 'en' ? 'Download Company Profile (PDF)' : 'Unduh Company Profile (PDF)'}
+                  <Download size={14} />
+                </a>
               </div>
             </MotionReveal>
 
@@ -442,25 +432,35 @@ export function HomeView() {
                   <MessageCircle size={16} />
                   WhatsApp
                 </a>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', width: '100%' }}>
+                <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: '0.7rem', width: '100%' }}>
                   <a
                     href={`mailto:${SITE_CONFIG.email}`}
                     id="home-footer-cta-info-email"
                     className="btn btn-secondary"
-                    style={{ alignSelf: 'flex-start', textTransform: 'none', letterSpacing: '0.02em' }}
+                    style={{
+                      textTransform: 'none',
+                      letterSpacing: '0.015em',
+                      padding: '0.68rem 1.2rem',
+                      fontSize: '0.78rem',
+                    }}
                     onClick={() => trackEvent('email_click', { location: 'home_cta_info' })}
                   >
-                    <Mail size={16} />
+                    <Mail size={15} />
                     {SITE_CONFIG.email}
                   </a>
                   <a
                     href={`mailto:${SITE_CONFIG.salesEmail}`}
                     id="home-footer-cta-email"
                     className="btn btn-secondary"
-                    style={{ alignSelf: 'flex-start', textTransform: 'none', letterSpacing: '0.02em' }}
+                    style={{
+                      textTransform: 'none',
+                      letterSpacing: '0.015em',
+                      padding: '0.68rem 1.2rem',
+                      fontSize: '0.78rem',
+                    }}
                     onClick={() => trackEvent('email_click', { location: 'home_cta_sales' })}
                   >
-                    <Mail size={16} />
+                    <Mail size={15} />
                     {SITE_CONFIG.salesEmail}
                   </a>
                 </div>
@@ -512,8 +512,6 @@ export function HomeView() {
           </div>
         </div>
       </section>
-
-      <ProfileDeckModal open={deckOpen} onClose={() => setDeckOpen(false)} />
     </>
   );
 }

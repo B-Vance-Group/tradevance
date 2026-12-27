@@ -209,12 +209,7 @@ export function Footer() {
           <span>
             © 2026 {SITE_CONFIG.legalName}. {UI_COPY.footer.rights[lang]}
           </span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '1.2rem' }}>
-            <Link href="/admin/" id="footer-admin-crm-link" className={styles.footerLink} style={{ fontSize: '0.74rem', opacity: 0.72 }}>
-              Admin CRM
-            </Link>
-            <span className="font-mono">{SITE_CONFIG.displayDomain}</span>
-          </span>
+          <span className="font-mono">{SITE_CONFIG.displayDomain}</span>
         </div>
       </div>
     </footer>
