@@ -116,7 +116,7 @@ export function HomeView() {
                   onClick={() => trackEvent('profile_pdf_download', { location: 'hero' })}
                 >
                   <Download size={14} />
-                  {lang === 'en' ? 'Download PDF · 612 KB' : 'Unduh PDF · 612 KB'}
+                  {lang === 'en' ? 'Download PDF · 1.2 MB' : 'Unduh PDF · 1,2 MB'}
                 </a>
               </div>
 
@@ -447,7 +447,7 @@ export function HomeView() {
                     href={`mailto:${SITE_CONFIG.email}`}
                     id="home-footer-cta-info-email"
                     className="btn btn-secondary"
-                    style={{ alignSelf: 'flex-start' }}
+                    style={{ alignSelf: 'flex-start', textTransform: 'none', letterSpacing: '0.02em' }}
                     onClick={() => trackEvent('email_click', { location: 'home_cta_info' })}
                   >
                     <Mail size={16} />
@@ -457,7 +457,7 @@ export function HomeView() {
                     href={`mailto:${SITE_CONFIG.salesEmail}`}
                     id="home-footer-cta-email"
                     className="btn btn-secondary"
-                    style={{ alignSelf: 'flex-start' }}
+                    style={{ alignSelf: 'flex-start', textTransform: 'none', letterSpacing: '0.02em' }}
                     onClick={() => trackEvent('email_click', { location: 'home_cta_sales' })}
                   >
                     <Mail size={16} />
