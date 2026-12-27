@@ -538,7 +538,15 @@
   color: #f4f5f8;
 }
 
-.charcoalContent .section-title {
+.charcoalContent :global(.section-index) {
+  color: #f2cf6f;
+}
+
+.charcoalContent :global(.section-index)::before {
+  background: linear-gradient(90deg, #f2cf6f, #d8a537);
+}
+
+.charcoalContent :global(.section-title) {
   color: #ffffff;
   margin-bottom: 1.15rem;
 }
