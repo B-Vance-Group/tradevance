@@ -442,15 +442,28 @@ export function HomeView() {
                   <MessageCircle size={16} />
                   WhatsApp
                 </a>
-                <a
-                  href={`mailto:${SITE_CONFIG.salesEmail}`}
-                  id="home-footer-cta-email"
-                  className="btn btn-secondary"
-                  onClick={() => trackEvent('email_click', { location: 'home_cta' })}
-                >
-                  <Mail size={16} />
-                  {SITE_CONFIG.salesEmail}
-                </a>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', width: '100%' }}>
+                  <a
+                    href={`mailto:${SITE_CONFIG.email}`}
+                    id="home-footer-cta-info-email"
+                    className="btn btn-secondary"
+                    style={{ alignSelf: 'flex-start' }}
+                    onClick={() => trackEvent('email_click', { location: 'home_cta_info' })}
+                  >
+                    <Mail size={16} />
+                    {SITE_CONFIG.email}
+                  </a>
+                  <a
+                    href={`mailto:${SITE_CONFIG.salesEmail}`}
+                    id="home-footer-cta-email"
+                    className="btn btn-secondary"
+                    style={{ alignSelf: 'flex-start' }}
+                    onClick={() => trackEvent('email_click', { location: 'home_cta_sales' })}
+                  >
+                    <Mail size={16} />
+                    {SITE_CONFIG.salesEmail}
+                  </a>
+                </div>
               </div>
             </MotionReveal>
 
@@ -465,8 +478,9 @@ export function HomeView() {
                 <span className={styles.ctaDetailLabel}>
                   {lang === 'en' ? 'General · Sales / RFQ Email' : 'Email Umum · Sales / RFQ'}
                 </span>
-                <span className={styles.ctaDetailValue}>
-                  {SITE_CONFIG.email} · {SITE_CONFIG.salesEmail}
+                <span className={styles.ctaDetailValue} style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
+                  <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>
+                  <a href={`mailto:${SITE_CONFIG.salesEmail}`}>{SITE_CONFIG.salesEmail}</a>
                 </span>
               </div>
               <div className={styles.ctaDetailRow}>

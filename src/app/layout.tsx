@@ -86,9 +86,6 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
   },
-  alternates: {
-    canonical: SITE_CONFIG.domain,
-  },
 };
 
 const themeInitScript = `

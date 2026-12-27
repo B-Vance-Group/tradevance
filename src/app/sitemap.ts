@@ -4,7 +4,7 @@ import { SITE_CONFIG } from '@/lib/config';
 export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = ['', '/about/', '/divisions/', '/charcoal/', '/process/', '/contact/'];
+  const routes = ['/', '/about/', '/divisions/', '/charcoal/', '/process/', '/contact/'];
   const now = new Date();
   return routes.map((route, idx) => ({
     url: `${SITE_CONFIG.domain}${route}`,
