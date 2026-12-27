@@ -22,7 +22,9 @@ export const SITE_CONFIG = {
   tradevanceOsUrl: process.env.NEXT_PUBLIC_TRADEVANCE_OS_URL || 'https://tradevance-os.web.app/',
   gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || 'G-TY3F8K4ZT3',
   formspreeEndpoint: process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT || '',
-  sheetsWebhookUrl: process.env.NEXT_PUBLIC_SHEETS_WEBHOOK_URL || '',
+  sheetsWebhookUrl:
+    process.env.NEXT_PUBLIC_SHEETS_WEBHOOK_URL ||
+    'https://script.google.com/macros/s/AKfycbzLHfnJFgOnsxs5wfYHFWHdPIptqJAiQeooYaBqncs07qqYiPUSOhGE_Vwj-YxJoQjwmg/exec',
   primaryAdminEmail: 'yusufbsitumorang@gmail.com',
   nib: '0701260053708',
   nibDateEn: '7 January 2026',
