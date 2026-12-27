@@ -142,16 +142,22 @@
 }
 
 .heroCorridor {
-  display: block;
+  display: inline-block;
   margin-top: 1.75rem;
   font-family: var(--font-mono), monospace;
   font-size: 0.68rem;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(224, 228, 236, 0.66);
+  color: rgba(224, 228, 236, 0.7);
   padding-top: 1.25rem;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
-  max-width: 48ch;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .heroCorridor {
+    white-space: normal;
+  }
 }
 
 /* 3D Globe Stage + Floating Glass Pills */

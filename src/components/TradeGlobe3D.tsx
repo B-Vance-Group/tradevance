@@ -114,8 +114,11 @@ export function TradeGlobe3D() {
     };
 
     let logicalSize = resize();
+    let drawNowRef = (_now: number) => {};
     const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(rafId);
       logicalSize = resize();
+      drawNowRef(performance.now());
     });
     if (canvas.parentElement) ro.observe(canvas.parentElement);
 
@@ -144,11 +147,11 @@ export function TradeGlobe3D() {
     };
 
     const drawFrame = (now: number) => {
-      const elapsed = (now - startTime) * 0.001;
+      const elapsed = Math.max(0, (now - startTime) * 0.001);
       const size = logicalSize;
       const cx = size / 2;
       const cy = size / 2;
-      const radius = size * 0.375;
+      const radius = size * 0.39;
 
       if (!dragging) {
         if (!reducedMotion) {
@@ -171,22 +174,22 @@ export function TradeGlobe3D() {
       ctx.clearRect(0, 0, size, size);
 
       // 1. Outer ambient golden atmospheric halo
-      const halo = ctx.createRadialGradient(cx, cy, radius * 0.72, cx, cy, radius * 1.32);
-      halo.addColorStop(0, 'rgba(216, 165, 55, 0.22)');
-      halo.addColorStop(0.45, 'rgba(216, 165, 55, 0.08)');
+      const halo = ctx.createRadialGradient(cx, cy, radius * 0.68, cx, cy, radius * 1.38);
+      halo.addColorStop(0, 'rgba(226, 178, 68, 0.30)');
+      halo.addColorStop(0.45, 'rgba(216, 165, 55, 0.12)');
       halo.addColorStop(1, 'rgba(216, 165, 55, 0)');
       ctx.fillStyle = halo;
       ctx.beginPath();
-      ctx.arc(cx, cy, radius * 1.32, 0, Math.PI * 2);
+      ctx.arc(cx, cy, radius * 1.38, 0, Math.PI * 2);
       ctx.fill();
 
       // 2. Subtle outer orbital ring
       ctx.save();
-      ctx.strokeStyle = 'rgba(216, 165, 55, 0.16)';
+      ctx.strokeStyle = 'rgba(242, 207, 111, 0.24)';
       ctx.lineWidth = 1;
       ctx.setLineDash([3, 7]);
       ctx.beginPath();
-      ctx.ellipse(cx, cy, radius * 1.13, radius * 1.13, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy, radius * 1.14, radius * 1.14, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
@@ -259,13 +262,13 @@ export function TradeGlobe3D() {
         const p = project(PRECOMP_DOTS[i], radius, cx, cy, cosLon, sinLon, cosLat, sinLat);
         if (p.z > -0.05) {
           const depth = Math.max(0, Math.min(1, (p.z + 0.05) / 1.05));
-          const dotSize = 1.05 + depth * 1.1;
-          const alpha = 0.14 + depth * 0.56;
-          // Warm gold tint along front face center, platinum along edges
-          const isWarm = depth > 0.52;
+          const dotSize = 1.25 + depth * 1.3;
+          const alpha = 0.22 + depth * 0.68;
+          // Warm molten gold across front continents, platinum along limbs
+          const isWarm = depth > 0.44;
           ctx.fillStyle = isWarm
-            ? `rgba(232, 195, 108, ${alpha.toFixed(3)})`
-            : `rgba(195, 203, 218, ${(alpha * 0.72).toFixed(3)})`;
+            ? `rgba(242, 204, 108, ${alpha.toFixed(3)})`
+            : `rgba(208, 214, 226, ${(alpha * 0.78).toFixed(3)})`;
           ctx.beginPath();
           ctx.arc(p.x, p.y, dotSize, 0, Math.PI * 2);
           ctx.fill();
@@ -289,24 +292,28 @@ export function TradeGlobe3D() {
             drawn = false;
           }
         }
-        ctx.strokeStyle = 'rgba(242, 207, 111, 0.42)';
-        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = 'rgba(244, 211, 118, 0.58)';
+        ctx.lineWidth = 1.45;
         ctx.stroke();
 
-        // Animated pulse traveling along the arc
-        if (!reducedMotion) {
-          const t = (elapsed * arc.speed + arc.phase) % 1;
-          const idx = Math.min(arc.pts.length - 1, Math.floor(t * (arc.pts.length - 1)));
-          const packet = project(arc.pts[idx], radius, cx, cy, cosLon, sinLon, cosLat, sinLat);
-          if (packet.z > 0) {
-            const glow = ctx.createRadialGradient(packet.x, packet.y, 0, packet.x, packet.y, 8);
-            glow.addColorStop(0, 'rgba(255, 244, 198, 1)');
-            glow.addColorStop(0.4, 'rgba(242, 207, 111, 0.75)');
-            glow.addColorStop(1, 'rgba(242, 207, 111, 0)');
-            ctx.fillStyle = glow;
-            ctx.beginPath();
-            ctx.arc(packet.x, packet.y, 8, 0, Math.PI * 2);
-            ctx.fill();
+        // Animated pulse traveling along the arc (positive modulo safe against rAF timestamp skew)
+        if (!reducedMotion && arc.pts.length > 1) {
+          const rawT = elapsed * arc.speed + arc.phase;
+          const t = ((rawT % 1) + 1) % 1;
+          const idx = Math.max(0, Math.min(arc.pts.length - 1, Math.floor(t * (arc.pts.length - 1))));
+          const pt = arc.pts[idx];
+          if (pt) {
+            const packet = project(pt, radius, cx, cy, cosLon, sinLon, cosLat, sinLat);
+            if (packet.z > 0) {
+              const glow = ctx.createRadialGradient(packet.x, packet.y, 0, packet.x, packet.y, 9);
+              glow.addColorStop(0, 'rgba(255, 246, 208, 1)');
+              glow.addColorStop(0.42, 'rgba(242, 207, 111, 0.85)');
+              glow.addColorStop(1, 'rgba(242, 207, 111, 0)');
+              ctx.fillStyle = glow;
+              ctx.beginPath();
+              ctx.arc(packet.x, packet.y, 9, 0, Math.PI * 2);
+              ctx.fill();
+            }
           }
         }
       }
@@ -315,33 +322,33 @@ export function TradeGlobe3D() {
       for (const hub of PRECOMP_HUBS) {
         const p = project(hub.v, radius, cx, cy, cosLon, sinLon, cosLat, sinLat);
         if (p.z <= 0.08) continue;
-        const alpha = Math.min(1, p.z * 1.4);
+        const alpha = Math.min(1, p.z * 1.45);
 
         if (hub.primary) {
-          const pulse = reducedMotion ? 0.4 : (elapsed * 0.9) % 1;
-          ctx.strokeStyle = `rgba(242, 207, 111, ${(1 - pulse) * 0.8})`;
-          ctx.lineWidth = 1.4;
+          const pulse = reducedMotion ? 0.4 : (((elapsed * 0.9) % 1) + 1) % 1;
+          ctx.strokeStyle = `rgba(242, 207, 111, ${(1 - pulse) * 0.9})`;
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 6 + pulse * 18, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, 6 + pulse * 20, 0, Math.PI * 2);
           ctx.stroke();
 
-          ctx.fillStyle = '#fff5cc';
+          ctx.fillStyle = '#fff7d6';
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 4.4, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, 4.8, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.font = '600 10px ui-monospace, SFMono-Regular, monospace';
-          ctx.fillStyle = `rgba(242, 207, 111, ${alpha.toFixed(2)})`;
-          ctx.fillText(hub.name, p.x + 10, p.y + 4);
+          ctx.font = '700 10.5px ui-monospace, SFMono-Regular, monospace';
+          ctx.fillStyle = `rgba(244, 214, 128, ${alpha.toFixed(2)})`;
+          ctx.fillText(hub.name, p.x + 11, p.y + 4);
         } else {
-          ctx.fillStyle = `rgba(242, 207, 111, ${(alpha * 0.92).toFixed(2)})`;
+          ctx.fillStyle = `rgba(242, 207, 111, ${(alpha * 0.96).toFixed(2)})`;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 2.7, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
           ctx.fill();
 
-          if (p.z > 0.45) {
-            ctx.font = '500 9px ui-monospace, SFMono-Regular, monospace';
-            ctx.fillStyle = `rgba(228, 231, 238, ${(alpha * 0.72).toFixed(2)})`;
+          if (p.z > 0.35) {
+            ctx.font = '600 9.5px ui-monospace, SFMono-Regular, monospace';
+            ctx.fillStyle = `rgba(235, 239, 246, ${(alpha * 0.85).toFixed(2)})`;
             ctx.fillText(hub.name, p.x + 7, p.y + 3);
           }
         }
@@ -381,7 +388,9 @@ export function TradeGlobe3D() {
     canvas.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('pointercancel', onPointerUp);
 
-    rafId = requestAnimationFrame(drawFrame);
+    drawNowRef = drawFrame;
+    // Render frame 1 synchronously so the globe is visible immediately on load
+    drawFrame(performance.now());
 
     return () => {
       cancelAnimationFrame(rafId);
