@@ -1,0 +1,192 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  background-color: rgba(4, 5, 7, 0.84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0.75rem, 3vw, 2rem);
+}
+
+.modal {
+  position: relative;
+  width: min(920px, 100%);
+  max-height: 92vh;
+  background-color: #07090d;
+  border: 1px solid rgba(216, 165, 55, 0.35);
+  box-shadow: 0 36px 90px rgba(0, 0, 0, 0.78);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #f4f5f8;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: #0c0f16;
+}
+
+.barBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f2cf6f;
+}
+
+.barActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.iconBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #f4f5f8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.iconBtn:hover {
+  border-color: #f2cf6f;
+  color: #f2cf6f;
+}
+
+.slideViewport {
+  position: relative;
+  flex: 1;
+  min-height: 410px;
+  overflow-y: auto;
+  background:
+    radial-gradient(ellipse 65% 55% at 88% 12%, rgba(216, 165, 55, 0.16), transparent 65%),
+    #07090d;
+}
+
+.slide {
+  padding: clamp(2rem, 5vw, 3.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.slideIndex {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f2cf6f;
+}
+
+.slideTitle {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 500;
+  line-height: 1.06;
+  color: #ffffff;
+}
+
+.slideBody {
+  font-size: 0.98rem;
+  line-height: 1.72;
+  color: #cfd5df;
+  max-width: 64ch;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+.miniCard {
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1.05rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.miniLabel {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f2cf6f;
+}
+
+.miniText {
+  font-size: 0.88rem;
+  color: #e4e7ee;
+  line-height: 1.5;
+}
+
+.bottomBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: #0c0f16;
+}
+
+.dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dot {
+  width: 24px;
+  height: 3px;
+  background-color: rgba(255, 255, 255, 0.18);
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, width 0.2s ease;
+}
+
+.dotActive {
+  width: 40px;
+  background-color: #f2cf6f;
+}
+
+.navGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+@media (max-width: 720px) {
+  .grid2,
+  .grid3 {
+    grid-template-columns: 1fr;
+  }
+}

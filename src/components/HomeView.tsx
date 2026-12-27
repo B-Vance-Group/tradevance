@@ -1,65 +1,144 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import { ArrowRight, ArrowUpRight, Mail, MessageCircle } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  FileText,
+  Mail,
+  MessageCircle,
+} from 'lucide-react';
 import { usePreferences } from './PreferencesProvider';
+import { TradeGlobe3D } from './TradeGlobe3D';
+import { MarqueeTicker } from './MarqueeTicker';
+import { MotionReveal } from './MotionReveal';
+import { TiltCard } from './TiltCard';
+import { ProcessCarousel } from './ProcessCarousel';
+import { FaqAccordion } from './FaqAccordion';
+import { ProfileDeckModal } from './ProfileDeckModal';
 import {
   COMPLIANCE_CHECKS,
   DIVISIONS,
   SOLUTIONS,
   UI_COPY,
-  WORKFLOW_STEPS,
 } from '@/lib/i18n/content';
 import { SITE_CONFIG } from '@/lib/config';
+import { trackEvent } from '@/lib/analytics';
 import styles from './HomeView.module.css';
 
 export function HomeView() {
   const { lang } = usePreferences();
-  const [activeStep, setActiveStep] = useState(0);
-  const currentStep = WORKFLOW_STEPS[activeStep];
+  const [deckOpen, setDeckOpen] = useState(false);
+
+  const heroRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.03, 1.1]);
 
   return (
     <>
-      {/* Hero */}
-      <section className={styles.hero} id="hero">
-        <div className={styles.heroBg}>
+      {/* Hero — Full-Bleed Maritime Backdrop + Interactive 3D Global Trade Globe */}
+      <section ref={heroRef} className={styles.hero} id="hero">
+        <motion.div className={styles.heroBg} style={{ y: bgY, scale: bgScale }}>
           <img
             src="/images/hero-port.webp"
             alt="International deep-water bulk cargo and maritime energy port at twilight"
           />
-        </div>
+        </motion.div>
         <div className={styles.heroScrim} />
         <div className={styles.heroScrimBottom} />
+        <div className={styles.heroAmbient} />
 
         <div className="container">
-          <div className={`${styles.heroContent} animate-in`}>
-            <span className={styles.heroEyebrow}>{UI_COPY.home.heroEyebrow[lang]}</span>
-            <h1 className={styles.heroTitle}>{UI_COPY.home.heroTitle[lang]}</h1>
-            <p className={styles.heroSubtitle}>{UI_COPY.home.heroSubtitle[lang]}</p>
-            <div className={styles.heroActions}>
-              <Link href="/contact/" id="hero-cta-inquiry" className="btn btn-primary">
-                {UI_COPY.home.heroPrimaryCta[lang]}
-                <ArrowRight size={16} />
-              </Link>
-              <Link href="/divisions/" id="hero-cta-divisions" className="btn btn-hero-secondary">
-                {UI_COPY.home.heroSecondaryCta[lang]}
-              </Link>
+          <div className={styles.heroGrid}>
+            <div className={`${styles.heroContent} animate-in`}>
+              <span className={styles.heroEyebrow}>{UI_COPY.home.heroEyebrow[lang]}</span>
+              <h1 className={styles.heroTitle}>{UI_COPY.home.heroTitle[lang]}</h1>
+              <p className={styles.heroSubtitle}>{UI_COPY.home.heroSubtitle[lang]}</p>
+
+              <div className={styles.heroCapsule}>
+                <Link href="/contact/" id="hero-cta-inquiry" className="btn btn-primary">
+                  {UI_COPY.home.heroPrimaryCta[lang]}
+                  <ArrowRight size={15} />
+                </Link>
+                <Link
+                  href="/divisions/"
+                  id="hero-cta-divisions"
+                  className="btn btn-hero-secondary"
+                >
+                  {UI_COPY.home.heroSecondaryCta[lang]}
+                </Link>
+              </div>
+
+              <div>
+                <button
+                  type="button"
+                  id="hero-btn-deck"
+                  onClick={() => setDeckOpen(true)}
+                  className={styles.heroDeckLink}
+                >
+                  <FileText size={14} />
+                  {lang === 'en'
+                    ? 'Preview Executive Profile Deck · 5 Slides'
+                    : 'Pratinjau Company Profile Deck · 5 Slide'}
+                  <ArrowRight size={13} />
+                </button>
+              </div>
+
+              <span className={styles.heroCorridor}>{UI_COPY.home.heroCorridor[lang]}</span>
             </div>
-            <span className={styles.heroCorridor}>{UI_COPY.home.heroCorridor[lang]}</span>
+
+            <div className={styles.globeStage}>
+              <Link href="/divisions/#energy" className={`${styles.floatPill} ${styles.pillTL}`}>
+                <span className={styles.floatDot} />
+                <span className={styles.floatNum}>01</span>
+                <span>{lang === 'en' ? 'Energy & Petroleum' : 'Energi & Minyak'}</span>
+              </Link>
+              <Link href="/divisions/#minerals" className={`${styles.floatPill} ${styles.pillTR}`}>
+                <span className={styles.floatDot} />
+                <span className={styles.floatNum}>02</span>
+                <span>{lang === 'en' ? 'Minerals & Metals' : 'Mineral & Logam'}</span>
+              </Link>
+              <Link href="/divisions/#biofuels" className={`${styles.floatPill} ${styles.pillBL}`}>
+                <span className={styles.floatDot} />
+                <span className={styles.floatNum}>03</span>
+                <span>{lang === 'en' ? 'Biofuels & UCO' : 'Biofuel & UCO'}</span>
+              </Link>
+              <Link href="/charcoal/" className={`${styles.floatPill} ${styles.pillBR}`}>
+                <span className={styles.floatDot} />
+                <span className={styles.floatNum}>04</span>
+                <span>{lang === 'en' ? 'Charcoal & Agri' : 'Arang & Rempah'}</span>
+              </Link>
+
+              <TradeGlobe3D />
+
+              <span className={styles.globeHint}>
+                {lang === 'en'
+                  ? 'Drag to rotate · Global Trade Corridors'
+                  : 'Geser untuk memutar · Jalur Perdagangan Global'}
+              </span>
+            </div>
           </div>
         </div>
       </section>
+
+      {/* Infinite Commodity & Trade Terms Marquee Ticker */}
+      <MarqueeTicker />
 
       {/* Snapshot Strip */}
       <div className={styles.statsStrip}>
         <div className="container" style={{ paddingInline: 0 }}>
           <div className={styles.statsGrid}>
             {UI_COPY.home.stats.map((s, idx) => (
-              <div key={idx} className={styles.statCell}>
+              <MotionReveal key={idx} delay={idx * 0.06} className={styles.statCell}>
                 <div className={styles.statValue}>{s.value[lang]}</div>
                 <div className={styles.statLabel}>{s.label[lang]}</div>
-              </div>
+              </MotionReveal>
             ))}
           </div>
         </div>
@@ -69,35 +148,46 @@ export function HomeView() {
       <section className="section">
         <div className="container">
           <div className={styles.overviewGrid}>
-            <div className={styles.overviewCopy}>
+            <MotionReveal className={styles.overviewCopy}>
               <span className="section-index">{UI_COPY.home.overviewIndex[lang]}</span>
               <h2 className="section-title">{UI_COPY.home.overviewTitle[lang]}</h2>
               <p className="section-lead">{UI_COPY.home.overviewBody[lang]}</p>
-              <Link href="/about/" className={styles.textLink} id="home-overview-link">
-                {UI_COPY.home.overviewLink[lang]}
-                <ArrowRight size={15} />
-              </Link>
-            </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem', alignItems: 'center' }}>
+                <Link href="/about/" className={styles.textLink} id="home-overview-link">
+                  {UI_COPY.home.overviewLink[lang]}
+                  <ArrowRight size={15} />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setDeckOpen(true)}
+                  className={styles.textLink}
+                  style={{ background: 'transparent', borderTop: 'none', borderLeft: 'none', borderRight: 'none', cursor: 'pointer' }}
+                >
+                  {lang === 'en' ? 'Open Profile Deck' : 'Buka Profil Deck'}
+                  <FileText size={14} />
+                </button>
+              </div>
+            </MotionReveal>
 
             <div className={styles.pillarList}>
-              {UI_COPY.home.pillars.map((pillar) => (
-                <div key={pillar.num} className={styles.pillarItem}>
+              {UI_COPY.home.pillars.map((pillar, i) => (
+                <MotionReveal key={pillar.num} delay={i * 0.08} className={styles.pillarItem}>
                   <span className={styles.pillarNum}>{pillar.num}</span>
                   <div>
                     <h3 className={styles.pillarTitle}>{pillar.title[lang]}</h3>
                     <p className={styles.pillarDesc}>{pillar.desc[lang]}</p>
                   </div>
-                </div>
+                </MotionReveal>
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 02 / Core Commodity Divisions */}
+      {/* 02 / Core Commodity Divisions (3D Tilt + Gold Spotlight) */}
       <section className="section section-elevated">
         <div className="container">
-          <div className={styles.sectionHeadRow}>
+          <MotionReveal className={styles.sectionHeadRow}>
             <div>
               <span className="section-index">{UI_COPY.home.divisionsIndex[lang]}</span>
               <h2 className="section-title" style={{ maxWidth: '18ch' }}>
@@ -108,36 +198,41 @@ export function HomeView() {
               {UI_COPY.home.divisionsCta[lang]}
               <ArrowRight size={15} />
             </Link>
-          </div>
+          </MotionReveal>
 
-          <div className={styles.divisionsNoteWrap}>
+          <MotionReveal delay={0.06} className={styles.divisionsNoteWrap}>
             <p className="conditional-note">{UI_COPY.home.divisionsNote[lang]}</p>
-          </div>
+          </MotionReveal>
 
           <div className={styles.divisionsGrid}>
             {DIVISIONS.map((div, index) => (
-              <Link
+              <TiltCard
                 key={div.id}
-                href={`/divisions/#${div.id}`}
-                id={`home-division-${div.id}`}
-                className={`${styles.divisionCard} ${index < 2 ? styles.divisionCardWide : ''}`}
+                className={`${styles.divisionTiltWrap} ${index < 2 ? styles.divisionTiltWide : ''}`}
               >
-                <img
-                  src={div.image}
-                  alt={div.title[lang]}
-                  className={styles.divisionImg}
-                />
-                <div className={styles.divisionScrim} />
-                <div className={styles.divisionBody}>
-                  <span className={styles.divisionNum}>{div.num}</span>
-                  <h3 className={styles.divisionTitle}>{div.title[lang]}</h3>
-                  <p className={styles.divisionTagline}>{div.tagline[lang]}</p>
-                  <span className={styles.divisionExplore}>
-                    {lang === 'en' ? 'Scope & Verification' : 'Cakupan & Verifikasi'}
-                    <ArrowUpRight size={14} />
-                  </span>
-                </div>
-              </Link>
+                <Link
+                  href={`/divisions/#${div.id}`}
+                  id={`home-division-${div.id}`}
+                  className={styles.divisionCard}
+                >
+                  <img
+                    src={div.image}
+                    alt={div.title[lang]}
+                    className={styles.divisionImg}
+                  />
+                  <div className={styles.divisionScrim} />
+                  <div className={styles.divisionTopBadge}>
+                    <span className={styles.divisionNum}>{div.num}</span>
+                    <span className={styles.divisionCircleArrow} aria-hidden="true">
+                      <ArrowUpRight size={16} />
+                    </span>
+                  </div>
+                  <div className={styles.divisionBody}>
+                    <h3 className={styles.divisionTitle}>{div.title[lang]}</h3>
+                    <p className={styles.divisionTagline}>{div.tagline[lang]}</p>
+                  </div>
+                </Link>
+              </TiltCard>
             ))}
           </div>
         </div>
@@ -152,8 +247,8 @@ export function HomeView() {
         />
         <div className={styles.charcoalScrim} />
         <div className="container">
-          <div className={styles.charcoalContent}>
-            <span className="section-index" style={{ color: '#e5b84b' }}>
+          <MotionReveal className={styles.charcoalContent}>
+            <span className="section-index" style={{ color: '#f2cf6f' }}>
               {UI_COPY.home.charcoalSpotlightEyebrow[lang]}
             </span>
             <h2 className="section-title">{UI_COPY.home.charcoalSpotlightTitle[lang]}</h2>
@@ -162,70 +257,43 @@ export function HomeView() {
               {UI_COPY.home.charcoalSpotlightCta[lang]}
               <ArrowRight size={16} />
             </Link>
-          </div>
+          </MotionReveal>
         </div>
       </section>
 
       {/* 03 / Procurement Solutions */}
       <section className="section">
         <div className="container">
-          <span className="section-index">{UI_COPY.home.solutionsIndex[lang]}</span>
-          <h2 className="section-title" style={{ maxWidth: '18ch' }}>
-            {UI_COPY.home.solutionsTitle[lang]}
-          </h2>
+          <MotionReveal>
+            <span className="section-index">{UI_COPY.home.solutionsIndex[lang]}</span>
+            <h2 className="section-title" style={{ maxWidth: '18ch' }}>
+              {UI_COPY.home.solutionsTitle[lang]}
+            </h2>
+          </MotionReveal>
 
           <div className={styles.ledger}>
-            {SOLUTIONS.map((sol) => (
-              <div key={sol.num} className={styles.ledgerRow}>
+            {SOLUTIONS.map((sol, idx) => (
+              <MotionReveal key={sol.num} delay={idx * 0.05} className={styles.ledgerRow}>
                 <span className={styles.ledgerNum}>{sol.num}</span>
                 <h3 className={styles.ledgerTitle}>{sol.title[lang]}</h3>
                 <p className={styles.ledgerDesc}>{sol.desc[lang]}</p>
-              </div>
+              </MotionReveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 04 / Interactive Trading Workflow */}
+      {/* 04 / Interactive 01/07 Trading Process Carousel */}
       <section className="section section-elevated">
         <div className="container">
-          <span className="section-index">{UI_COPY.home.workflowIndex[lang]}</span>
-          <h2 className="section-title" style={{ maxWidth: '20ch' }}>
-            {UI_COPY.home.workflowTitle[lang]}
-          </h2>
+          <MotionReveal>
+            <span className="section-index">{UI_COPY.home.workflowIndex[lang]}</span>
+            <h2 className="section-title" style={{ maxWidth: '20ch' }}>
+              {UI_COPY.home.workflowTitle[lang]}
+            </h2>
+          </MotionReveal>
 
-          <div className={styles.workflowTabs} role="tablist" aria-label="Trading workflow stages">
-            {WORKFLOW_STEPS.map((step, i) => (
-              <button
-                key={step.num}
-                type="button"
-                role="tab"
-                id={`workflow-tab-${step.num}`}
-                aria-selected={activeStep === i}
-                onClick={() => setActiveStep(i)}
-                className={`${styles.workflowTab} ${activeStep === i ? styles.workflowTabActive : ''}`}
-              >
-                <span className={styles.workflowTabNum}>{step.num}</span>
-                <span className={styles.workflowTabKey}>{step.key[lang]}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className={styles.workflowPanel} role="tabpanel">
-            <div>
-              <span className="section-index" style={{ marginBottom: '0.75rem' }}>
-                {lang === 'en' ? `Stage ${currentStep.num} of 07` : `Tahap ${currentStep.num} dari 07`}
-              </span>
-              <h3 className={styles.workflowPanelTitle}>{currentStep.title[lang]}</h3>
-              <p className={styles.workflowPanelDesc}>{currentStep.desc[lang]}</p>
-            </div>
-            <div className={styles.workflowGateBox}>
-              <span className={styles.workflowGateLabel}>
-                {lang === 'en' ? 'Progression Gate' : 'Gerbang Validasi'}
-              </span>
-              <span className={styles.workflowGateValue}>{currentStep.gate[lang]}</span>
-            </div>
-          </div>
+          <ProcessCarousel />
 
           <div className={styles.workflowFooter}>
             <p className="conditional-note">{UI_COPY.home.workflowControl[lang]}</p>
@@ -240,16 +308,18 @@ export function HomeView() {
       {/* 05 / Quality, Compliance & Governance */}
       <section className="section">
         <div className="container">
-          <span className="section-index">{UI_COPY.home.complianceIndex[lang]}</span>
-          <h2 className="section-title">{UI_COPY.home.complianceTitle[lang]}</h2>
+          <MotionReveal>
+            <span className="section-index">{UI_COPY.home.complianceIndex[lang]}</span>
+            <h2 className="section-title">{UI_COPY.home.complianceTitle[lang]}</h2>
+          </MotionReveal>
 
           <div className={styles.complianceGrid}>
-            {COMPLIANCE_CHECKS.map((item) => (
-              <div key={item.num} className={styles.complianceItem}>
+            {COMPLIANCE_CHECKS.map((item, idx) => (
+              <MotionReveal key={item.num} delay={idx * 0.05} className={styles.complianceItem}>
                 <span className={styles.complianceNum}>CHECK {item.num}</span>
                 <h3 className={styles.complianceTitle}>{item.title[lang]}</h3>
                 <p className={styles.complianceDesc}>{item.desc[lang]}</p>
-              </div>
+              </MotionReveal>
             ))}
           </div>
 
@@ -257,10 +327,27 @@ export function HomeView() {
         </div>
       </section>
 
-      {/* 06 / Discreet Tradevance OS Teaser */}
-      <section className="section section-elevated">
+      {/* 06 / B2B Frequently Asked Questions */}
+      <section className="section section-elevated" id="faq">
+        <div className="container-narrow">
+          <MotionReveal>
+            <span className="section-index">
+              {lang === 'en' ? '06 / Frequently Asked Questions' : '06 / Pertanyaan Umum B2B'}
+            </span>
+            <h2 className="section-title">
+              {lang === 'en'
+                ? 'Clarity before every commitment.'
+                : 'Kejelasan sebelum setiap komitmen.'}
+            </h2>
+          </MotionReveal>
+          <FaqAccordion />
+        </div>
+      </section>
+
+      {/* 07 / Discreet Tradevance OS Teaser */}
+      <section className="section">
         <div className="container">
-          <div className={styles.osBox}>
+          <MotionReveal className={styles.osBox}>
             <div>
               <span className="section-index">{UI_COPY.home.osIndex[lang]}</span>
               <h2 className="section-title" style={{ marginBottom: '1rem' }}>
@@ -270,7 +357,9 @@ export function HomeView() {
             </div>
             <div className={styles.osMeta}>
               <span className={styles.osStatus}>
-                {lang === 'en' ? 'In Development · Separate Digital Layer' : 'Dalam Pengembangan · Lapisan Digital Terpisah'}
+                {lang === 'en'
+                  ? 'In Development · Separate Digital Layer'
+                  : 'Dalam Pengembangan · Lapisan Digital Terpisah'}
               </span>
               <div className={styles.osActions}>
                 <Link
@@ -286,21 +375,22 @@ export function HomeView() {
                   rel="noopener noreferrer"
                   id="home-os-preview"
                   className="btn btn-secondary"
+                  onClick={() => trackEvent('os_preview_click', { location: 'home_teaser' })}
                 >
                   {UI_COPY.home.osSecondaryCta[lang]}
                   <ArrowUpRight size={15} />
                 </a>
               </div>
             </div>
-          </div>
+          </MotionReveal>
         </div>
       </section>
 
-      {/* 07 / Global Partnership CTA */}
-      <section className="section">
+      {/* 08 / Global Partnership CTA */}
+      <section className="section section-elevated">
         <div className="container">
           <div className={styles.ctaGrid}>
-            <div>
+            <MotionReveal>
               <span className="section-index">{UI_COPY.home.ctaEyebrow[lang]}</span>
               <h2 className="section-title" style={{ marginBottom: '1.15rem' }}>
                 {UI_COPY.home.ctaTitle[lang]}
@@ -316,7 +406,8 @@ export function HomeView() {
                   target="_blank"
                   rel="noopener noreferrer"
                   id="home-footer-cta-wa"
-                  className="btn btn-secondary"
+                  className="btn btn-whatsapp"
+                  onClick={() => trackEvent('whatsapp_click', { location: 'home_cta' })}
                 >
                   <MessageCircle size={16} />
                   WhatsApp
@@ -325,14 +416,15 @@ export function HomeView() {
                   href={`mailto:${SITE_CONFIG.email}`}
                   id="home-footer-cta-email"
                   className="btn btn-secondary"
+                  onClick={() => trackEvent('email_click', { location: 'home_cta' })}
                 >
                   <Mail size={16} />
                   {SITE_CONFIG.email}
                 </a>
               </div>
-            </div>
+            </MotionReveal>
 
-            <div className={styles.ctaCard}>
+            <MotionReveal delay={0.1} className={styles.ctaCard}>
               <div className={styles.ctaDetailRow}>
                 <span className={styles.ctaDetailLabel}>
                   {lang === 'en' ? 'Legal Entity' : 'Badan Hukum'}
@@ -363,10 +455,12 @@ export function HomeView() {
                   {lang === 'en' ? SITE_CONFIG.officeHoursEn : SITE_CONFIG.officeHoursId}
                 </span>
               </div>
-            </div>
+            </MotionReveal>
           </div>
         </div>
       </section>
+
+      <ProfileDeckModal open={deckOpen} onClose={() => setDeckOpen(false)} />
     </>
   );
 }

@@ -126,7 +126,7 @@
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--border-strong);
-  border-radius: 2px;
+  border-radius: 999px;
   overflow: hidden;
   height: 36px;
 }
@@ -138,10 +138,10 @@
 .langBtn {
   background: transparent;
   border: none;
-  padding: 0 0.62rem;
+  padding: 0 0.68rem;
   height: 100%;
   font-family: var(--font-mono), monospace;
-  font-size: 0.7rem;
+  font-size: 0.69rem;
   font-weight: 500;
   letter-spacing: 0.06em;
   color: var(--ink-muted);
@@ -154,7 +154,7 @@
 }
 
 .langBtnActive {
-  background-color: var(--gold);
+  background: var(--gold-grad);
   color: #07080a !important;
   font-weight: 700;
 }
@@ -164,7 +164,7 @@
 }
 
 .headerOnHero .langBtnActive {
-  background-color: #e5b84b;
+  background: linear-gradient(135deg, #f3d277, #d8a537);
   color: #07080a !important;
 }
 
@@ -176,10 +176,10 @@
   justify-content: center;
   background: transparent;
   border: 1px solid var(--border-strong);
-  border-radius: 2px;
+  border-radius: 999px;
   color: var(--ink);
   cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease;
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .headerOnHero .iconBtn {
@@ -190,26 +190,28 @@
 .iconBtn:hover {
   border-color: var(--gold);
   color: var(--gold);
+  transform: translateY(-1px);
 }
 
 .headerOnHero .iconBtn:hover {
-  border-color: #e5b84b;
-  color: #e5b84b;
+  border-color: #f2cf6f;
+  color: #f2cf6f;
 }
 
 .ctaBtn {
   display: inline-flex;
   align-items: center;
   height: 36px;
-  padding-inline: 1rem;
-  font-size: 0.73rem;
+  padding-inline: 1.1rem;
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  background-color: var(--gold);
+  background: var(--gold-grad);
   color: #07080a;
-  border-radius: 2px;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  border-radius: 999px;
+  box-shadow: 0 6px 20px var(--gold-glow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
   white-space: nowrap;
 }
 
@@ -218,12 +220,12 @@
 }
 
 .headerOnHero .ctaBtn {
-  background-color: #d4a135;
+  background: linear-gradient(135deg, #f3d277, #d8a537);
   color: #07080a;
 }
 
 .ctaBtn:hover {
-  background-color: var(--gold-bright);
+  box-shadow: 0 10px 26px rgba(216, 165, 55, 0.36);
   transform: translateY(-1px);
 }
 

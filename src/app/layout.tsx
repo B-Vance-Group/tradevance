@@ -4,6 +4,8 @@ import Script from 'next/script';
 import { PreferencesProvider } from '@/components/PreferencesProvider';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
+import { ScrollProgress } from '@/components/ScrollProgress';
+import { FloatingWhatsApp } from '@/components/FloatingWhatsApp';
 import { SITE_CONFIG } from '@/lib/config';
 import './globals.css';
 
@@ -165,12 +167,14 @@ gtag('config', '${SITE_CONFIG.gaMeasurementId}', {
           </>
         )}
         <PreferencesProvider>
+          <ScrollProgress />
           <a href="#main-content" className="skip-link">
             Skip to content
           </a>
           <Header />
           <main id="main-content">{children}</main>
           <Footer />
+          <FloatingWhatsApp />
         </PreferencesProvider>
       </body>
     </html>

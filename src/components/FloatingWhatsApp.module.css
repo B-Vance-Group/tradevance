@@ -1,0 +1,68 @@
+.fab {
+  position: fixed;
+  right: clamp(1rem, 3vw, 1.75rem);
+  bottom: clamp(1rem, 3vw, 1.75rem);
+  z-index: 120;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.62rem;
+  height: 50px;
+  padding: 0 1.2rem 0 0.85rem;
+  border-radius: 999px;
+  background: rgba(9, 12, 16, 0.9);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: #f4f5f8;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(34, 197, 94, 0.14);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.fab:hover {
+  transform: translateY(-3px);
+  border-color: #4ade80;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55), 0 0 22px rgba(34, 197, 94, 0.28);
+}
+
+.iconCircle {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1px solid #4ade80;
+  animation: pulseRing 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+.label {
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .fab {
+    padding: 0;
+    width: 50px;
+    justify-content: center;
+  }
+
+  .label {
+    display: none;
+  }
+}

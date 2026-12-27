@@ -25,6 +25,7 @@ export const SITE_CONFIG = {
   sheetsWebhookUrl:
     process.env.NEXT_PUBLIC_SHEETS_WEBHOOK_URL ||
     'https://script.google.com/macros/s/AKfycbzLHfnJFgOnsxs5wfYHFWHdPIptqJAiQeooYaBqncs07qqYiPUSOhGE_Vwj-YxJoQjwmg/exec',
+  profilePdfUrl: process.env.NEXT_PUBLIC_PROFILE_PDF_URL || '',
   primaryAdminEmail: 'yusufbsitumorang@gmail.com',
   nib: '0701260053708',
   nibDateEn: '7 January 2026',

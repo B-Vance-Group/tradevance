@@ -1,20 +1,21 @@
-/* ---------- HERO ---------- */
+/* ---------- HERO (3D GLOBE + FLOATING GLASS PILLS) ---------- */
 .hero {
   position: relative;
-  min-height: min(100vh, 920px);
+  min-height: min(100vh, 940px);
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  padding-top: 120px;
-  padding-bottom: clamp(3.5rem, 6vw, 5.25rem);
+  justify-content: center;
+  padding-top: 112px;
+  padding-bottom: clamp(3.5rem, 6vw, 5rem);
   overflow: hidden;
-  background-color: #07080a;
+  background-color: #040507;
 }
 
 .heroBg {
   position: absolute;
-  inset: 0;
+  inset: -4%;
   z-index: 0;
+  will-change: transform;
 }
 
 .heroBg img {
@@ -22,7 +23,7 @@
   height: 100%;
   object-fit: cover;
   object-position: center 55%;
-  transform: scale(1.02);
+  filter: brightness(0.62) saturate(0.85);
 }
 
 .heroScrim {
@@ -39,11 +40,31 @@
   background: var(--hero-scrim-bottom);
 }
 
-.heroContent {
+.heroAmbient {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    circle 460px at 74% 48%,
+    rgba(216, 165, 55, 0.16) 0%,
+    rgba(216, 165, 55, 0.04) 55%,
+    transparent 78%
+  );
+  pointer-events: none;
+}
+
+.heroGrid {
   position: relative;
   z-index: 2;
-  max-width: 780px;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: center;
+}
+
+.heroContent {
   color: #f4f5f8;
+  max-width: 650px;
 }
 
 .heroEyebrow {
@@ -51,10 +72,10 @@
   align-items: center;
   gap: 0.75rem;
   font-family: var(--font-mono), monospace;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #e5b84b;
+  color: #f2cf6f;
   margin-bottom: 1.5rem;
 }
 
@@ -63,49 +84,163 @@
   display: inline-block;
   width: 32px;
   height: 1px;
-  background-color: #e5b84b;
+  background: linear-gradient(90deg, #f2cf6f, #d8a537);
 }
 
 .heroTitle {
   font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(3rem, 7vw, 5.75rem);
+  font-size: clamp(3.15rem, 6.4vw, 5.6rem);
   font-weight: 500;
-  line-height: 1.01;
-  letter-spacing: -0.025em;
+  line-height: 0.98;
+  letter-spacing: -0.028em;
   color: #ffffff;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.4rem;
 }
 
 .heroSubtitle {
-  font-size: clamp(1rem, 1.5vw, 1.18rem);
-  line-height: 1.7;
-  color: rgba(235, 238, 243, 0.88);
-  max-width: 58ch;
-  margin-bottom: 2.25rem;
+  font-size: clamp(0.98rem, 1.35vw, 1.12rem);
+  line-height: 1.72;
+  color: rgba(232, 236, 244, 0.86);
+  max-width: 54ch;
+  margin-bottom: 2.1rem;
 }
 
-.heroActions {
-  display: flex;
+/* Unified dual-pill CTA capsule (inspired by futraexport.com/id) */
+.heroCapsule {
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: 0.9rem;
-  margin-bottom: 3rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  margin-bottom: 1.5rem;
+}
+
+.heroDeckLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: transparent;
+  border: none;
+  color: rgba(242, 207, 111, 0.92);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 0.45rem 0;
+  transition: color 0.2s ease, gap 0.2s ease;
+}
+
+.heroDeckLink:hover {
+  color: #fff2bd;
+  gap: 0.78rem;
 }
 
 .heroCorridor {
+  display: block;
+  margin-top: 1.75rem;
   font-family: var(--font-mono), monospace;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(229, 232, 238, 0.68);
-  padding-top: 1.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-  display: inline-block;
+  color: rgba(224, 228, 236, 0.66);
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  max-width: 48ch;
+}
+
+/* 3D Globe Stage + Floating Glass Pills */
+.globeStage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 460px;
+}
+
+.floatPill {
+  position: absolute;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(10, 12, 18, 0.76);
+  border: 1px solid rgba(216, 165, 55, 0.3);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+  color: #f4f5f8;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: auto;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.floatPill:hover {
+  border-color: #f2cf6f;
+  transform: translateY(-2px);
+}
+
+.floatDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3d277, #d8a537);
+  box-shadow: 0 0 10px rgba(242, 207, 111, 0.8);
+}
+
+.floatNum {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.65rem;
+  color: #f2cf6f;
+}
+
+.pillTL {
+  top: 10%;
+  left: -2%;
+  animation: floatSlow 6.2s ease-in-out infinite;
+}
+
+.pillTR {
+  top: 22%;
+  right: -2%;
+  animation: floatSlowAlt 7s ease-in-out infinite;
+}
+
+.pillBL {
+  bottom: 22%;
+  left: 0%;
+  animation: floatSlowAlt 6.6s ease-in-out infinite;
+}
+
+.pillBR {
+  bottom: 12%;
+  right: 2%;
+  animation: floatSlow 7.4s ease-in-out infinite;
+}
+
+.globeHint {
+  margin-top: -0.5rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(228, 231, 238, 0.56);
 }
 
 /* ---------- SNAPSHOT STRIP ---------- */
 .statsStrip {
-  background-color: var(--bg-elevated);
-  border-top: 1px solid var(--border);
+  background-color: var(--bg);
   border-bottom: 1px solid var(--border);
 }
 
@@ -115,8 +250,13 @@
 }
 
 .statCell {
-  padding: clamp(1.75rem, 3vw, 2.5rem) clamp(1rem, 2.5vw, 2rem);
+  padding: clamp(1.85rem, 3.2vw, 2.75rem) clamp(1rem, 2.5vw, 2rem);
   border-right: 1px solid var(--border);
+  transition: background-color 0.25s ease;
+}
+
+.statCell:hover {
+  background-color: var(--bg-elevated);
 }
 
 .statCell:last-child {
@@ -125,11 +265,11 @@
 
 .statValue {
   font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  font-size: clamp(2.15rem, 3.4vw, 2.95rem);
   font-weight: 500;
-  line-height: 1.1;
+  line-height: 1.05;
   color: var(--gold);
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.45rem;
 }
 
 .statLabel {
@@ -155,45 +295,50 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--gold);
-  padding-bottom: 0.3rem;
+  padding-bottom: 0.35rem;
   border-bottom: 1px solid var(--gold-line);
   width: fit-content;
-  transition: gap 0.2s ease, border-color 0.2s ease;
+  transition: gap 0.25s ease, border-color 0.25s ease;
 }
 
 .textLink:hover {
-  gap: 0.8rem;
+  gap: 0.85rem;
   border-color: var(--gold);
 }
 
 .pillarList {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-strong);
 }
 
 .pillarItem {
   display: grid;
-  grid-template-columns: 52px 1fr;
+  grid-template-columns: 56px 1fr;
   gap: 1rem;
-  padding-block: 1.6rem;
+  padding-block: 1.75rem;
   border-bottom: 1px solid var(--border);
+  transition: padding-left 0.25s ease, background-color 0.25s ease;
+}
+
+.pillarItem:hover {
+  padding-left: 0.5rem;
 }
 
 .pillarNum {
   font-family: var(--font-display), Georgia, serif;
-  font-size: 1.5rem;
+  font-size: 1.65rem;
   color: var(--gold);
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 .pillarTitle {
-  font-size: 1.05rem;
+  font-size: 1.06rem;
   font-weight: 600;
   color: var(--ink);
   margin-bottom: 0.35rem;
@@ -202,10 +347,10 @@
 .pillarDesc {
   font-size: 0.92rem;
   color: var(--ink-muted);
-  line-height: 1.65;
+  line-height: 1.68;
 }
 
-/* ---------- 02 DIVISIONS ---------- */
+/* ---------- 02 DIVISIONS (3D TILT CARDS) ---------- */
 .sectionHeadRow {
   display: flex;
   align-items: flex-end;
@@ -222,7 +367,16 @@
 .divisionsGrid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 1.25rem;
+  gap: 1.35rem;
+}
+
+.divisionTiltWrap {
+  grid-column: span 2;
+  border-radius: 6px;
+}
+
+.divisionTiltWide {
+  grid-column: span 3;
 }
 
 .divisionCard {
@@ -230,23 +384,21 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 360px;
+  min-height: 375px;
   overflow: hidden;
-  border-radius: 2px;
-  background-color: #0e1015;
-  border: 1px solid var(--border);
-  grid-column: span 2;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+  border-radius: 6px;
+  background-color: #0b0d12;
+  border: 1px solid var(--border-strong);
+  transition: border-color 0.28s ease, box-shadow 0.28s ease;
 }
 
-.divisionCardWide {
-  grid-column: span 3;
-  min-height: 380px;
+.divisionTiltWide .divisionCard {
+  min-height: 405px;
 }
 
 .divisionCard:hover {
-  transform: translateY(-4px);
   border-color: var(--gold-line);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 
 .divisionImg {
@@ -255,11 +407,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .divisionCard:hover .divisionImg {
-  transform: scale(1.05);
+  transform: scale(1.06);
 }
 
 .divisionScrim {
@@ -272,57 +424,82 @@
 .divisionBody {
   position: relative;
   z-index: 2;
-  padding: 1.75rem;
+  padding: 1.85rem;
   color: #f4f5f8;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.divisionTopBadge {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.5rem;
+  right: 1.25rem;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .divisionNum {
   font-family: var(--font-mono), monospace;
   font-size: 0.7rem;
   letter-spacing: 0.16em;
-  color: #e5b84b;
-  margin-bottom: 0.55rem;
-  display: block;
+  color: #f2cf6f;
+  padding: 0.32rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(4, 5, 7, 0.66);
+  border: 1px solid rgba(216, 165, 55, 0.32);
+  backdrop-filter: blur(8px);
+}
+
+.divisionCircleArrow {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: rgba(4, 5, 7, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #f4f5f8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.divisionCard:hover .divisionCircleArrow {
+  background: var(--gold-grad);
+  border-color: transparent;
+  color: #040507;
+  transform: rotate(45deg);
 }
 
 .divisionTitle {
   font-family: var(--font-display), Georgia, serif;
-  font-size: 1.75rem;
+  font-size: 1.85rem;
   font-weight: 500;
-  line-height: 1.12;
+  line-height: 1.1;
   color: #ffffff;
-  margin-bottom: 0.5rem;
 }
 
 .divisionTagline {
-  font-size: 0.88rem;
+  font-size: 0.89rem;
   color: rgba(235, 238, 243, 0.84);
-  line-height: 1.5;
-  margin-bottom: 1rem;
+  line-height: 1.52;
   max-width: 38ch;
-}
-
-.divisionExplore {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-family: var(--font-mono), monospace;
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #e5b84b;
 }
 
 /* ---------- CHARCOAL SPOTLIGHT ---------- */
 .charcoalBand {
   position: relative;
-  min-height: 460px;
+  min-height: 490px;
   display: flex;
   align-items: center;
   overflow: hidden;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
-  background-color: #0b0c0e;
+  background-color: #040507;
 }
 
 .charcoalBg {
@@ -340,9 +517,9 @@
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(7, 8, 10, 0.94) 0%,
-    rgba(7, 8, 10, 0.8) 46%,
-    rgba(7, 8, 10, 0.22) 100%
+    rgba(4, 5, 7, 0.96) 0%,
+    rgba(4, 5, 7, 0.82) 48%,
+    rgba(4, 5, 7, 0.2) 100%
   );
   z-index: 1;
 }
@@ -350,8 +527,8 @@
 .charcoalContent {
   position: relative;
   z-index: 2;
-  max-width: 580px;
-  padding-block: clamp(4rem, 7vw, 5.5rem);
+  max-width: 590px;
+  padding-block: clamp(4.25rem, 7.5vw, 6rem);
   color: #f4f5f8;
 }
 
@@ -362,15 +539,15 @@
 
 .charcoalBody {
   font-size: 1rem;
-  line-height: 1.7;
+  line-height: 1.72;
   color: rgba(235, 238, 243, 0.86);
-  margin-bottom: 2rem;
+  margin-bottom: 2.1rem;
 }
 
 /* ---------- 03 SOLUTIONS LEDGER ---------- */
 .ledger {
   margin-top: 2.75rem;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-strong);
 }
 
 .ledgerRow {
@@ -378,14 +555,14 @@
   grid-template-columns: 72px 1fr 1.35fr;
   gap: 1.5rem;
   align-items: baseline;
-  padding-block: 1.75rem;
+  padding-block: 1.85rem;
   border-bottom: 1px solid var(--border);
-  transition: background-color 0.2s ease, padding-inline 0.25s ease;
+  transition: background-color 0.22s ease, padding-inline 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ledgerRow:hover {
   background-color: var(--bg-surface);
-  padding-inline: 1rem;
+  padding-inline: 1.25rem;
 }
 
 .ledgerNum {
@@ -397,110 +574,20 @@
 
 .ledgerTitle {
   font-family: var(--font-display), Georgia, serif;
-  font-size: 1.65rem;
+  font-size: 1.72rem;
   font-weight: 500;
   color: var(--ink);
-  line-height: 1.2;
+  line-height: 1.18;
 }
 
 .ledgerDesc {
   font-size: 0.94rem;
   color: var(--ink-secondary);
-  line-height: 1.65;
-}
-
-/* ---------- 04 WORKFLOW ---------- */
-.workflowTabs {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0.45rem;
-  margin-top: 2.5rem;
-}
-
-.workflowTab {
-  text-align: left;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  padding: 1rem 0.9rem;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.workflowTab:hover {
-  border-color: var(--gold-line);
-}
-
-.workflowTabActive {
-  background-color: var(--gold-soft);
-  border-color: var(--gold);
-}
-
-.workflowTabNum {
-  font-family: var(--font-mono), monospace;
-  font-size: 0.72rem;
-  color: var(--gold);
-}
-
-.workflowTabKey {
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.workflowPanel {
-  margin-top: 1.25rem;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-strong);
-  padding: clamp(1.75rem, 3.5vw, 2.75rem);
-  display: grid;
-  grid-template-columns: 1.5fr 0.75fr;
-  gap: 2.5rem;
-  align-items: center;
-}
-
-.workflowPanelTitle {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(1.65rem, 2.8vw, 2.25rem);
-  font-weight: 500;
-  color: var(--ink);
-  margin-bottom: 0.7rem;
-}
-
-.workflowPanelDesc {
-  font-size: 0.98rem;
-  color: var(--ink-secondary);
-  line-height: 1.7;
-  max-width: 60ch;
-}
-
-.workflowGateBox {
-  border-left: 1px solid var(--border-strong);
-  padding-left: 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-
-.workflowGateLabel {
-  font-family: var(--font-mono), monospace;
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-
-.workflowGateValue {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--gold);
+  line-height: 1.68;
 }
 
 .workflowFooter {
-  margin-top: 2rem;
+  margin-top: 2.25rem;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -513,28 +600,33 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 0;
   margin-top: 2.75rem;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-strong);
   border-left: 1px solid var(--border);
 }
 
 .complianceItem {
-  padding: clamp(1.6rem, 2.6vw, 2.25rem);
+  padding: clamp(1.75rem, 2.8vw, 2.4rem);
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  transition: background-color 0.25s ease;
+}
+
+.complianceItem:hover {
+  background-color: var(--bg-surface);
 }
 
 .complianceNum {
   font-family: var(--font-mono), monospace;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
   color: var(--gold);
 }
 
 .complianceTitle {
-  font-size: 1.05rem;
+  font-size: 1.06rem;
   font-weight: 600;
   color: var(--ink);
 }
@@ -542,14 +634,14 @@
 .complianceDesc {
   font-size: 0.9rem;
   color: var(--ink-muted);
-  line-height: 1.65;
+  line-height: 1.68;
 }
 
 .complianceMotto {
   margin-top: 2.25rem;
   font-family: var(--font-mono), monospace;
-  font-size: 0.78rem;
-  letter-spacing: 0.16em;
+  font-size: 0.76rem;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--gold);
 }
@@ -560,9 +652,12 @@
   grid-template-columns: 1.25fr 0.75fr;
   gap: clamp(2rem, 4vw, 4rem);
   align-items: center;
-  padding: clamp(2rem, 4vw, 3.25rem);
-  background-color: var(--bg-surface);
+  padding: clamp(2.25rem, 4.5vw, 3.5rem);
+  background:
+    radial-gradient(ellipse 65% 80% at 90% 20%, rgba(216, 165, 55, 0.12), transparent 65%),
+    var(--bg-surface);
   border: 1px solid var(--border-strong);
+  border-radius: 6px;
 }
 
 .osMeta {
@@ -600,14 +695,15 @@
 .ctaButtons {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.9rem;
+  gap: 0.85rem;
   margin-top: 2rem;
 }
 
 .ctaCard {
   background-color: var(--bg-surface);
-  border: 1px solid var(--border);
-  padding: clamp(1.75rem, 3vw, 2.5rem);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: clamp(1.85rem, 3.2vw, 2.6rem);
   display: flex;
   flex-direction: column;
   gap: 1.15rem;
@@ -617,7 +713,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
-  padding-bottom: 0.9rem;
+  padding-bottom: 0.95rem;
   border-bottom: 1px solid var(--border);
 }
 
@@ -641,18 +737,31 @@
 }
 
 /* ---------- RESPONSIVE ---------- */
-@media (max-width: 1080px) {
+@media (max-width: 1120px) {
+  .heroGrid {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .globeStage {
+    min-height: 360px;
+  }
+
+  .pillTL {
+    left: 2%;
+  }
+
+  .pillTR {
+    right: 2%;
+  }
+
   .divisionsGrid {
     grid-template-columns: 1fr 1fr;
   }
 
-  .divisionCard,
-  .divisionCardWide {
+  .divisionTiltWrap,
+  .divisionTiltWide {
     grid-column: span 1;
-  }
-
-  .workflowTabs {
-    grid-template-columns: repeat(4, 1fr);
   }
 
   .complianceGrid {
@@ -675,17 +784,9 @@
   }
 
   .overviewGrid,
-  .workflowPanel,
   .osBox,
   .ctaGrid {
     grid-template-columns: 1fr;
-  }
-
-  .workflowGateBox {
-    border-left: none;
-    border-top: 1px solid var(--border-strong);
-    padding-left: 0;
-    padding-top: 1.25rem;
   }
 
   .ledgerRow {
@@ -703,7 +804,16 @@
     grid-template-columns: 1fr;
   }
 
-  .workflowTabs {
-    grid-template-columns: repeat(2, 1fr);
+  .floatPill {
+    display: none;
+  }
+
+  .heroCapsule {
+    border-radius: 14px;
+    width: 100%;
+  }
+
+  .heroCapsule > * {
+    flex: 1 1 auto;
   }
 }
