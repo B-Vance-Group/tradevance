@@ -233,18 +233,74 @@
   display: none;
   width: 38px;
   height: 38px;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   background: transparent;
   border: 1px solid var(--border-strong);
-  border-radius: 2px;
-  color: currentColor;
+  border-radius: 999px;
+  color: var(--ink);
   cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.menuBtn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
 }
 
 .headerOnHero .menuBtn {
-  border-color: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.34);
   color: #f1f2f5;
+}
+
+.headerOnBrightHero {
+  background: linear-gradient(180deg, rgba(246, 242, 233, 0.92) 0%, rgba(246, 242, 233, 0) 100%);
+  color: #0f1218;
+}
+
+.headerOnBrightHero .brandSub {
+  color: #8a5f0c;
+}
+
+.headerOnBrightHero .navLink {
+  color: #2e3440;
+}
+
+.headerOnBrightHero .navLink:hover,
+.headerOnBrightHero .navLinkActive {
+  color: #8a5f0c;
+}
+
+.headerOnBrightHero .langSwitch {
+  border-color: rgba(15, 18, 24, 0.2);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.headerOnBrightHero .langBtn {
+  color: #4b5563;
+}
+
+.headerOnBrightHero .langBtnActive {
+  background: linear-gradient(135deg, #b8841c, #8a5f0c);
+  color: #ffffff !important;
+}
+
+.headerOnBrightHero .iconBtn {
+  border-color: rgba(15, 18, 24, 0.2);
+  background: rgba(255, 255, 255, 0.65);
+  color: #0f1218;
+}
+
+.headerOnBrightHero .ctaBtn {
+  background: linear-gradient(135deg, #b8841c, #8a5f0c);
+  color: #ffffff;
+}
+
+.headerOnBrightHero .menuBtn {
+  border-color: rgba(15, 18, 24, 0.24);
+  background: rgba(255, 255, 255, 0.72);
+  color: #0f1218;
 }
 
 /* Mobile drawer */
@@ -295,5 +351,70 @@
 
   .menuBtn {
     display: inline-flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .inner {
+    padding-inline: 0.9rem;
+    gap: 0.5rem;
+  }
+
+  .brand {
+    gap: 0.48rem;
+    min-width: 0;
+  }
+
+  .brandMark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .brandWord {
+    font-size: 0.84rem;
+    letter-spacing: 0.12em;
+  }
+
+  .brandSub {
+    font-size: 0.48rem;
+    letter-spacing: 0.14em;
+  }
+
+  .controls {
+    gap: 0.38rem;
+  }
+
+  .langSwitch {
+    height: 32px;
+  }
+
+  .langBtn {
+    padding: 0 0.5rem;
+    font-size: 0.64rem;
+  }
+
+  .iconBtn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .menuBtn {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (max-width: 370px) {
+  .brandSub {
+    display: none;
+  }
+
+  .brandWord {
+    font-size: 0.78rem;
+    letter-spacing: 0.09em;
+  }
+
+  .langBtn {
+    padding: 0 0.42rem;
   }
 }

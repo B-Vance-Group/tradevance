@@ -90,6 +90,9 @@ export function AmbientParticles() {
 
     const draw = (now: number) => {
       const t = now * 0.001;
+      const isLight =
+        typeof document !== 'undefined' &&
+        document.documentElement.getAttribute('data-theme') === 'light';
       ctx.clearRect(0, 0, width, height);
 
       for (let i = 0; i < particles.length; i++) {
@@ -115,8 +118,12 @@ export function AmbientParticles() {
         }
 
         const twinkle = 0.65 + Math.sin(t * 1.4 + p.phase) * 0.35;
-        const a = p.alpha * twinkle;
-        ctx.fillStyle = p.gold
+        const a = p.alpha * twinkle * (isLight ? 0.62 : 1);
+        ctx.fillStyle = isLight
+          ? p.gold
+            ? `rgba(155, 108, 17, ${a.toFixed(3)})`
+            : `rgba(80, 92, 114, ${(a * 0.65).toFixed(3)})`
+          : p.gold
           ? `rgba(242, 207, 111, ${a.toFixed(3)})`
           : `rgba(220, 226, 238, ${(a * 0.72).toFixed(3)})`;
         ctx.beginPath();
@@ -130,8 +137,10 @@ export function AmbientParticles() {
           const ly = p.y - q.y;
           const ld = Math.hypot(lx, ly);
           if (ld < 120) {
-            const la = (1 - ld / 120) * 0.14;
-            ctx.strokeStyle = `rgba(242, 207, 111, ${la.toFixed(3)})`;
+            const la = (1 - ld / 120) * (isLight ? 0.11 : 0.14);
+            ctx.strokeStyle = isLight
+              ? `rgba(155, 108, 17, ${la.toFixed(3)})`
+              : `rgba(242, 207, 111, ${la.toFixed(3)})`;
             ctx.lineWidth = 0.65;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);

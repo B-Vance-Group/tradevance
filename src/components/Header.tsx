@@ -47,13 +47,20 @@ export function Header() {
     return pathname.startsWith(href.replace(/\/$/, ''));
   };
 
-  const onDarkHero = !scrolled && !menuOpen;
+  const isHome = pathname === '/' || pathname === '';
+  const onBrightHomeHero = !scrolled && !menuOpen && isHome && theme === 'light';
+  const onDarkHero = !scrolled && !menuOpen && !onBrightHomeHero;
+
+  const headerStateClass =
+    scrolled || menuOpen
+      ? styles.headerScrolled
+      : onBrightHomeHero
+      ? styles.headerOnBrightHero
+      : styles.headerOnHero;
 
   return (
     <>
-      <header
-        className={`${styles.header} ${scrolled || menuOpen ? styles.headerScrolled : styles.headerOnHero}`}
-      >
+      <header className={`${styles.header} ${headerStateClass}`}>
         <div className={styles.inner}>
           <Link href="/" className={styles.brand} id="nav-brand-logo" aria-label="Tradevance Home">
             <img

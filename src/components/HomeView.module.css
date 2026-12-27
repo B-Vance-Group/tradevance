@@ -244,6 +244,86 @@
   color: rgba(228, 231, 238, 0.56);
 }
 
+/* Light Mode — Dominant Bright Warm Alabaster / Champagne Hero */
+:global([data-theme='light']) .hero {
+  background:
+    radial-gradient(ellipse 68% 60% at 76% 48%, rgba(216, 165, 55, 0.14) 0%, rgba(246, 242, 233, 0) 68%),
+    linear-gradient(180deg, #faf7f1 0%, #f6f2e9 65%, #f2ece0 100%);
+}
+
+:global([data-theme='light']) .heroBg img {
+  opacity: 0.22;
+  filter: grayscale(0.28) brightness(1.16) contrast(0.92);
+}
+
+:global([data-theme='light']) .heroAmbient {
+  background: radial-gradient(
+    circle 420px at 74% 48%,
+    rgba(184, 132, 28, 0.18) 0%,
+    rgba(216, 165, 55, 0.06) 52%,
+    transparent 78%
+  );
+}
+
+:global([data-theme='light']) .heroContent {
+  color: #0f1218;
+}
+
+:global([data-theme='light']) .heroEyebrow {
+  color: #8a5f0c;
+}
+
+:global([data-theme='light']) .heroEyebrow::before {
+  background: linear-gradient(90deg, #b8841c, #7d5408);
+}
+
+:global([data-theme='light']) .heroTitle {
+  color: #0f1218;
+}
+
+:global([data-theme='light']) .heroSubtitle {
+  color: #323946;
+}
+
+:global([data-theme='light']) .heroCapsule {
+  background-color: rgba(255, 255, 255, 0.78);
+  border-color: rgba(155, 108, 17, 0.28);
+  box-shadow: 0 14px 36px rgba(15, 18, 24, 0.08);
+}
+
+:global([data-theme='light']) .heroDeckLink {
+  color: #7d5408;
+}
+
+:global([data-theme='light']) .heroDeckLink:hover {
+  color: #0f1218;
+}
+
+:global([data-theme='light']) .heroCorridor {
+  color: #4b5563;
+  border-top-color: rgba(15, 18, 24, 0.14);
+}
+
+:global([data-theme='light']) .floatPill {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(155, 108, 17, 0.34);
+  box-shadow: 0 12px 30px rgba(15, 18, 24, 0.12);
+  color: #11151d;
+}
+
+:global([data-theme='light']) .floatPill:hover {
+  border-color: #8a5f0c;
+  background: #ffffff;
+}
+
+:global([data-theme='light']) .floatNum {
+  color: #8a5f0c;
+}
+
+:global([data-theme='light']) .globeHint {
+  color: #5b6474;
+}
+
 /* ---------- SNAPSHOT STRIP ---------- */
 .statsStrip {
   background-color: var(--bg);

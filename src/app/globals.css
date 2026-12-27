@@ -99,16 +99,16 @@
 
   --hero-scrim: linear-gradient(
     90deg,
-    rgba(4, 5, 7, 0.9) 0%,
-    rgba(4, 5, 7, 0.72) 48%,
-    rgba(4, 5, 7, 0.38) 100%
+    rgba(246, 242, 233, 0.96) 0%,
+    rgba(246, 242, 233, 0.84) 48%,
+    rgba(246, 242, 233, 0.48) 100%
   );
   --hero-scrim-bottom: linear-gradient(
     180deg,
-    rgba(4, 5, 7, 0.55) 0%,
-    rgba(4, 5, 7, 0.06) 32%,
-    rgba(4, 5, 7, 0.56) 78%,
-    rgba(4, 5, 7, 0.88) 100%
+    rgba(246, 242, 233, 0.55) 0%,
+    rgba(246, 242, 233, 0.08) 32%,
+    rgba(246, 242, 233, 0.6) 78%,
+    #f6f3ed 100%
   );
   --card-scrim: linear-gradient(
     180deg,
@@ -626,6 +626,33 @@ textarea {
   background-clip: text;
   color: transparent;
   animation: goldShimmer 8.5s ease-in-out infinite;
+}
+
+[data-theme='light'] .gold-shimmer-text {
+  background: linear-gradient(
+    110deg,
+    #6e4905 8%,
+    #b8841c 34%,
+    #d4a238 50%,
+    #8a5f0c 68%,
+    #6e4905 92%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-theme='light'] .btn-hero-secondary {
+  background-color: rgba(255, 255, 255, 0.78);
+  color: #0f1218;
+  border-color: rgba(15, 18, 24, 0.22);
+}
+
+[data-theme='light'] .btn-hero-secondary:hover {
+  border-color: #8a5f0c;
+  color: #8a5f0c;
+  background-color: rgba(255, 255, 255, 0.96);
 }
 
 /* Reduce motion respect */
