@@ -236,7 +236,7 @@ export function formatInquirySummary(p: TradeInquiryPayload): string {
     `TRADEVANCE — B2B TRADE INQUIRY`,
     `Reference: ${p.referenceId}`,
     `Inquiry Type: ${roleMap[p.role]}`,
-    `Date: ${new Date(p.createdAtIso).toUTCString()}`,
+    `Date & Time: ${formatWibDateTime(undefined, p.createdAtIso)}`,
     `--------------------------------`,
     `Name: ${p.fullName}`,
     `Company: ${p.company}`,
@@ -288,13 +288,31 @@ function escapeCsvCell(value: unknown): string {
   return `"${str.replace(/"/g, '""')}"`;
 }
 
+function formatWibDateTime(ms?: number, iso?: string): string {
+  const val = ms ? new Date(ms) : iso ? new Date(iso) : new Date();
+  if (Number.isNaN(val.getTime())) return iso || '';
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).formatToParts(val);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value || '';
+  return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}:${get('second')} WIB`;
+}
+
 export function buildInquiriesCsv(records: CrmInquiryRecord[]): string {
   const headers = [
     'Reference ID',
     'Status',
     'Priority',
     'Role',
-    'Date (UTC)',
+    'Date & Time (WIB)',
+    'Date & Time (UTC)',
     'Company',
     'Full Name',
     'Email',
@@ -316,6 +334,7 @@ export function buildInquiriesCsv(records: CrmInquiryRecord[]): string {
     r.status,
     r.priority || 'normal',
     r.role,
+    formatWibDateTime(r.serverCreatedAtMs, r.createdAtIso),
     r.createdAtIso,
     r.company,
     r.fullName,

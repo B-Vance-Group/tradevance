@@ -19,7 +19,7 @@ const SHEET_NAME = 'Inquiries';
 const NOTIFY_EMAIL = 'info@tradevance.id';
 
 const HEADERS = [
-  'Timestamp (UTC)',
+  'Timestamp (WIB)',
   'Reference ID',
   'Status',
   'Role',
@@ -56,6 +56,10 @@ function getOrCreateSheet_() {
   return sheet;
 }
 
+function formatTimestampWib_(dateObj) {
+  return Utilities.formatDate(dateObj, 'Asia/Jakarta', "yyyy-MM-dd HH:mm:ss 'WIB'");
+}
+
 function safeCell_(val) {
   const s = String(val == null ? '' : val).trim();
   // Cegah formula injection di Google Sheets / Excel
@@ -76,9 +80,10 @@ function doPost(e) {
       ).setMimeType(ContentService.MimeType.JSON);
     }
 
+    const timestampWib = formatTimestampWib_(new Date());
     const sheet = getOrCreateSheet_();
     const row = [
-      new Date().toISOString(),
+      timestampWib,
       safeCell_(data.referenceId),
       'new',
       safeCell_(data.role),
@@ -105,6 +110,7 @@ function doPost(e) {
       `PT TRADEVANCE GLOBAL RESOURCES — NEW B2B INQUIRY`,
       `================================================`,
       `Reference ID   : ${data.referenceId}`,
+      `Date & Time    : ${timestampWib}`,
       `Type / Role    : ${data.role}`,
       `Name           : ${data.fullName}`,
       `Company        : ${data.company}`,

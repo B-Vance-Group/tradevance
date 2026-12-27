@@ -59,14 +59,21 @@ import {
 } from '@/lib/inquiry';
 import styles from './AdminDashboard.module.css';
 
-function formatDate(ms?: number, iso?: string): string {
+function formatDateTime(ms?: number, iso?: string): string {
   const val = ms ? new Date(ms) : iso ? new Date(iso) : null;
   if (!val || Number.isNaN(val.getTime())) return '—';
-  return val.toLocaleDateString('en-GB', {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Jakarta',
     day: '2-digit',
     month: 'short',
     year: 'numeric',
-  });
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).formatToParts(val);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value || '';
+  return `${get('day')} ${get('month')} ${get('year')}, ${get('hour')}:${get('minute')}:${get('second')} WIB`;
 }
 
 function mapDoc(id: string, d: Record<string, unknown>): CrmInquiryRecord {
@@ -667,7 +674,7 @@ export function AdminDashboardView() {
                         <td>
                           <span className={styles.refCode}>{rec.referenceId}</span>
                           <span className={styles.subLine}>
-                            {formatDate(rec.serverCreatedAtMs, rec.createdAtIso)}
+                            {formatDateTime(rec.serverCreatedAtMs, rec.createdAtIso)}
                           </span>
                         </td>
                         <td>
@@ -897,7 +904,10 @@ export function AdminDashboardView() {
                 <h2 className={styles.drawerTitle}>{selected.company}</h2>
                 <p className={styles.subLine}>
                   {selected.fullName} · {selected.country} · Received{' '}
-                  {formatDate(selected.serverCreatedAtMs, selected.createdAtIso)}
+                  {formatDateTime(selected.serverCreatedAtMs, selected.createdAtIso)}
+                  {selected.updatedAtMs
+                    ? ` · Updated ${formatDateTime(selected.updatedAtMs)}`
+                    : ''}
                 </p>
               </div>
               <button
