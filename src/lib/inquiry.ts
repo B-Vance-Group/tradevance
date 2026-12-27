@@ -134,6 +134,8 @@ export async function persistTradeInquiry(
             addDoc(collection(db, 'inquiries'), {
               ...payload,
               status: 'new',
+              // Kept as 'tradevanc.com' to match deployed tradevance-web-db firestore.rules
+              // (CRM UI displays label "Website"). Update together with rules deploy if desired.
               source: 'tradevanc.com',
               serverCreatedAt: serverTimestamp(),
             }),
@@ -148,7 +150,7 @@ export async function persistTradeInquiry(
     );
   }
 
-  // 2. Formspree auto-email notification to info@tradevance.id (when configured)
+  // 2. Formspree auto-email notification to sales@tradevanceglobal.com (when configured)
   if (SITE_CONFIG.formspreeEndpoint) {
     tasks.push(
       (async () => {
@@ -265,18 +267,18 @@ export function buildWhatsAppUrl(summary: string): string {
 
 export function buildMailtoUrl(p: TradeInquiryPayload, summary: string): string {
   const subject = `[${p.referenceId}] Trade Inquiry — ${p.company} (${p.division || 'General'})`;
-  return `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary)}`;
+  return `mailto:${SITE_CONFIG.salesEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary)}`;
 }
 
 export function buildBuyerReplyWhatsAppUrl(record: CrmInquiryRecord): string {
   const digits = record.phone.replace(/[^\d]/g, '');
-  const text = `Hello ${record.fullName},\n\nThank you for contacting PT Tradevance Global Resources regarding inquiry ${record.referenceId} (${record.division || 'General Inquiry'}).\n\nWe are reviewing your requirement for ${record.company} and would be glad to discuss specifications and next verification steps.\n\nBest regards,\nPT Tradevance Global Resources\n${SITE_CONFIG.email}`;
+  const text = `Hello ${record.fullName},\n\nThank you for contacting PT Tradevance Global Resources regarding inquiry ${record.referenceId} (${record.division || 'General Inquiry'}).\n\nWe are reviewing your requirement for ${record.company} and would be glad to discuss specifications and next verification steps.\n\nBest regards,\nPT Tradevance Global Resources\n${SITE_CONFIG.salesEmail}`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
 
 export function buildBuyerReplyMailtoUrl(record: CrmInquiryRecord): string {
   const subject = `Re: [${record.referenceId}] PT Tradevance Global Resources — ${record.company}`;
-  const body = `Dear ${record.fullName},\n\nThank you for your inquiry to PT Tradevance Global Resources (Reference: ${record.referenceId}).\n\nPlease note that all commercial discussions remain subject to contract, verification, and regulatory eligibility.\n\nBest regards,\nCommercial Desk\nPT Tradevance Global Resources\n${SITE_CONFIG.whatsappDisplay} | ${SITE_CONFIG.email}`;
+  const body = `Dear ${record.fullName},\n\nThank you for your inquiry to PT Tradevance Global Resources (Reference: ${record.referenceId}).\n\nPlease note that all commercial discussions remain subject to contract, verification, and regulatory eligibility.\n\nBest regards,\nCommercial Desk\nPT Tradevance Global Resources\n${SITE_CONFIG.whatsappDisplay} | ${SITE_CONFIG.salesEmail}`;
   return `mailto:${record.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 

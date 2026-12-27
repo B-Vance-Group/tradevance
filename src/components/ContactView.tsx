@@ -684,10 +684,17 @@ export function ContactView() {
                 <div className={styles.infoRow}>
                   <Mail size={18} className={styles.infoIcon} />
                   <div>
-                    <span className={styles.infoLabel}>Email</span>
-                    <a href={`mailto:${SITE_CONFIG.email}`} className={styles.infoLink}>
-                      {SITE_CONFIG.email}
-                    </a>
+                    <span className={styles.infoLabel}>
+                      {lang === 'en' ? 'Email (General · Sales / RFQ)' : 'Email (Umum · Sales / RFQ)'}
+                    </span>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                      <a href={`mailto:${SITE_CONFIG.email}`} className={styles.infoLink}>
+                        {SITE_CONFIG.email}
+                      </a>
+                      <a href={`mailto:${SITE_CONFIG.salesEmail}`} className={styles.infoLink}>
+                        {SITE_CONFIG.salesEmail}
+                      </a>
+                    </div>
                   </div>
                 </div>
 

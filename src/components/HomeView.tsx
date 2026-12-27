@@ -6,12 +6,15 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
+  Download,
   FileText,
   Mail,
   MessageCircle,
 } from 'lucide-react';
 import { usePreferences } from './PreferencesProvider';
 import { TradeGlobe3D } from './TradeGlobe3D';
+import { AmbientParticles } from './AmbientParticles';
+import { AnimatedStat } from './AnimatedStat';
 import { MarqueeTicker } from './MarqueeTicker';
 import { MotionReveal } from './MotionReveal';
 import { TiltCard } from './TiltCard';
@@ -53,12 +56,27 @@ export function HomeView() {
         <div className={styles.heroScrim} />
         <div className={styles.heroScrimBottom} />
         <div className={styles.heroAmbient} />
+        <AmbientParticles />
 
         <div className="container">
           <div className={styles.heroGrid}>
             <div className={`${styles.heroContent} animate-in`}>
               <span className={styles.heroEyebrow}>{UI_COPY.home.heroEyebrow[lang]}</span>
-              <h1 className={styles.heroTitle}>{UI_COPY.home.heroTitle[lang]}</h1>
+              <h1 className={styles.heroTitle}>
+                {lang === 'en' ? (
+                  <>
+                    Global Trade.
+                    <br />
+                    <span className="gold-shimmer-text">Built on Trust.</span>
+                  </>
+                ) : (
+                  <>
+                    Perdagangan Global.
+                    <br />
+                    <span className="gold-shimmer-text">Dibangun di Atas Kepercayaan.</span>
+                  </>
+                )}
+              </h1>
               <p className={styles.heroSubtitle}>{UI_COPY.home.heroSubtitle[lang]}</p>
 
               <div className={styles.heroCapsule}>
@@ -75,7 +93,7 @@ export function HomeView() {
                 </Link>
               </div>
 
-              <div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem 1.65rem', alignItems: 'center' }}>
                 <button
                   type="button"
                   id="hero-btn-deck"
@@ -84,10 +102,22 @@ export function HomeView() {
                 >
                   <FileText size={14} />
                   {lang === 'en'
-                    ? 'Preview Executive Profile Deck · 5 Slides'
-                    : 'Pratinjau Company Profile Deck · 5 Slide'}
+                    ? 'Preview Profile Deck · 5 Slides'
+                    : 'Pratinjau Profil Deck · 5 Slide'}
                   <ArrowRight size={13} />
                 </button>
+                <a
+                  href={SITE_CONFIG.profilePdfUrl}
+                  download="PT-Tradevance-Global-Resources-Company-Profile.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  id="hero-btn-pdf"
+                  className={styles.heroDeckLink}
+                  onClick={() => trackEvent('profile_pdf_download', { location: 'hero' })}
+                >
+                  <Download size={14} />
+                  {lang === 'en' ? 'Download PDF · 612 KB' : 'Unduh PDF · 612 KB'}
+                </a>
               </div>
 
               <span className={styles.heroCorridor}>{UI_COPY.home.heroCorridor[lang]}</span>
@@ -136,7 +166,7 @@ export function HomeView() {
           <div className={styles.statsGrid}>
             {UI_COPY.home.stats.map((s, idx) => (
               <MotionReveal key={idx} delay={idx * 0.06} className={styles.statCell}>
-                <div className={styles.statValue}>{s.value[lang]}</div>
+                <AnimatedStat value={s.value[lang]} className={styles.statValue} />
                 <div className={styles.statLabel}>{s.label[lang]}</div>
               </MotionReveal>
             ))}
@@ -347,7 +377,7 @@ export function HomeView() {
       {/* 07 / Discreet Tradevance OS Teaser */}
       <section className="section">
         <div className="container">
-          <MotionReveal className={styles.osBox}>
+          <MotionReveal className={`${styles.osBox} border-beam`}>
             <div>
               <span className="section-index">{UI_COPY.home.osIndex[lang]}</span>
               <h2 className="section-title" style={{ marginBottom: '1rem' }}>
@@ -413,18 +443,18 @@ export function HomeView() {
                   WhatsApp
                 </a>
                 <a
-                  href={`mailto:${SITE_CONFIG.email}`}
+                  href={`mailto:${SITE_CONFIG.salesEmail}`}
                   id="home-footer-cta-email"
                   className="btn btn-secondary"
                   onClick={() => trackEvent('email_click', { location: 'home_cta' })}
                 >
                   <Mail size={16} />
-                  {SITE_CONFIG.email}
+                  {SITE_CONFIG.salesEmail}
                 </a>
               </div>
             </MotionReveal>
 
-            <MotionReveal delay={0.1} className={styles.ctaCard}>
+            <MotionReveal delay={0.1} className={`${styles.ctaCard} border-beam`}>
               <div className={styles.ctaDetailRow}>
                 <span className={styles.ctaDetailLabel}>
                   {lang === 'en' ? 'Legal Entity' : 'Badan Hukum'}
@@ -433,10 +463,19 @@ export function HomeView() {
               </div>
               <div className={styles.ctaDetailRow}>
                 <span className={styles.ctaDetailLabel}>
+                  {lang === 'en' ? 'General · Sales / RFQ Email' : 'Email Umum · Sales / RFQ'}
+                </span>
+                <span className={styles.ctaDetailValue}>
+                  {SITE_CONFIG.email} · {SITE_CONFIG.salesEmail}
+                </span>
+              </div>
+              <div className={styles.ctaDetailRow}>
+                <span className={styles.ctaDetailLabel}>
                   {lang === 'en' ? 'Head Office' : 'Kantor Pusat'}
                 </span>
                 <span className={styles.ctaDetailValue}>
-                  {SITE_CONFIG.addressLine1}, {SITE_CONFIG.addressLine2}, Jakarta Selatan 12920
+                  {SITE_CONFIG.addressLine1}, {SITE_CONFIG.addressLine2},{' '}
+                  {lang === 'en' ? 'South Jakarta 12920' : 'Jakarta Selatan 12920'}
                 </span>
               </div>
               <div className={styles.ctaDetailRow}>

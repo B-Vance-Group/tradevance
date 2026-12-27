@@ -6,6 +6,7 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { ScrollProgress } from '@/components/ScrollProgress';
 import { FloatingWhatsApp } from '@/components/FloatingWhatsApp';
+import { CursorSpotlight } from '@/components/CursorSpotlight';
 import { SITE_CONFIG } from '@/lib/config';
 import './globals.css';
 
@@ -126,6 +127,7 @@ const orgJsonLd = {
     {
       '@type': 'ContactPoint',
       telephone: '+62-819-1111-0339',
+      email: SITE_CONFIG.salesEmail,
       contactType: 'sales',
       areaServed: 'Worldwide',
       availableLanguage: ['English', 'Indonesian'],
@@ -167,6 +169,7 @@ gtag('config', '${SITE_CONFIG.gaMeasurementId}', {
           </>
         )}
         <PreferencesProvider>
+          <CursorSpotlight />
           <ScrollProgress />
           <a href="#main-content" className="skip-link">
             Skip to content

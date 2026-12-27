@@ -105,6 +105,16 @@ export function Footer() {
                   {UI_COPY.nav.contact[lang]}
                 </Link>
               </li>
+              <li>
+                <a
+                  href={SITE_CONFIG.profilePdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.footerLink}
+                >
+                  {lang === 'en' ? 'Company Profile (PDF)' : 'Company Profile (PDF)'}
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -162,6 +172,9 @@ export function Footer() {
                 <span className={styles.contactLabel}>Email</span>
                 <a href={`mailto:${SITE_CONFIG.email}`} className={styles.footerLink}>
                   {SITE_CONFIG.email}
+                </a>
+                <a href={`mailto:${SITE_CONFIG.salesEmail}`} className={styles.footerLink}>
+                  {SITE_CONFIG.salesEmail}
                 </a>
               </div>
               <div className={styles.contactRow}>

@@ -1,10 +1,11 @@
 export const SITE_CONFIG = {
   brand: 'TRADEVANCE',
   legalName: 'PT Tradevance Global Resources',
-  domain: 'https://tradevanc.com',
-  displayDomain: 'tradevanc.com',
+  domain: 'https://tradevanceglobal.com',
+  displayDomain: 'tradevanceglobal.com',
   hostingUrl: 'https://tradevance.web.app',
-  email: 'info@tradevance.id',
+  email: 'info@tradevanceglobal.com',
+  salesEmail: 'sales@tradevanceglobal.com',
   phoneLandline: '+62 21-5277639',
   phoneLandlineHref: 'tel:+62215277639',
   whatsappDisplay: '+62 819-1111-0339',
@@ -25,7 +26,10 @@ export const SITE_CONFIG = {
   sheetsWebhookUrl:
     process.env.NEXT_PUBLIC_SHEETS_WEBHOOK_URL ||
     'https://script.google.com/macros/s/AKfycbzLHfnJFgOnsxs5wfYHFWHdPIptqJAiQeooYaBqncs07qqYiPUSOhGE_Vwj-YxJoQjwmg/exec',
-  profilePdfUrl: process.env.NEXT_PUBLIC_PROFILE_PDF_URL || '',
+  profilePdfUrl:
+    process.env.NEXT_PUBLIC_PROFILE_PDF_URL || '/docs/Tradevance-Company-Profile.pdf',
+  profilePdfLabelEn: 'Company Profile PDF (17 Pages · 612 KB)',
+  profilePdfLabelId: 'PDF Company Profile (17 Halaman · 612 KB)',
   primaryAdminEmail: 'yusufbsitumorang@gmail.com',
   nib: '0701260053708',
   nibDateEn: '7 January 2026',

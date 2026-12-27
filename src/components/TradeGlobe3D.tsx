@@ -325,34 +325,70 @@ export function TradeGlobe3D() {
         const alpha = Math.min(1, p.z * 1.45);
 
         if (hub.primary) {
-          const pulse = reducedMotion ? 0.4 : (((elapsed * 0.9) % 1) + 1) % 1;
-          ctx.strokeStyle = `rgba(242, 207, 111, ${(1 - pulse) * 0.9})`;
-          ctx.lineWidth = 1.6;
+          const pulse = reducedMotion ? 0.4 : (((elapsed * 0.85) % 1) + 1) % 1;
+          const pulse2 = reducedMotion ? 0.7 : (((elapsed * 0.85 + 0.5) % 1) + 1) % 1;
+          ctx.strokeStyle = `rgba(242, 207, 111, ${(1 - pulse) * 0.92})`;
+          ctx.lineWidth = 1.65;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 6 + pulse * 20, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, 6 + pulse * 24, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(255, 240, 190, ${(1 - pulse2) * 0.65})`;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 6 + pulse2 * 24, 0, Math.PI * 2);
           ctx.stroke();
 
           ctx.fillStyle = '#fff7d6';
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 4.8, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.font = '700 10.5px ui-monospace, SFMono-Regular, monospace';
           ctx.fillStyle = `rgba(244, 214, 128, ${alpha.toFixed(2)})`;
-          ctx.fillText(hub.name, p.x + 11, p.y + 4);
+          ctx.fillText(hub.name, p.x + 12, p.y + 4);
         } else {
           ctx.fillStyle = `rgba(242, 207, 111, ${(alpha * 0.96).toFixed(2)})`;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, 3.1, 0, Math.PI * 2);
           ctx.fill();
 
           if (p.z > 0.35) {
             ctx.font = '600 9.5px ui-monospace, SFMono-Regular, monospace';
-            ctx.fillStyle = `rgba(235, 239, 246, ${(alpha * 0.85).toFixed(2)})`;
+            ctx.fillStyle = `rgba(235, 239, 246, ${(alpha * 0.86).toFixed(2)})`;
             ctx.fillText(hub.name, p.x + 7, p.y + 3);
           }
         }
       }
+
+      // 9. Tilted 3D orbital telemetry rings & orbiting golden satellite beacons
+      const drawOrbitRing = (rx: number, ry: number, tilt: number, speed: number, color: string) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(tilt);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 0.95;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (!reducedMotion) {
+          const ang = elapsed * speed;
+          const sx = Math.cos(ang) * rx;
+          const sy = Math.sin(ang) * ry;
+          const sGlow = ctx.createRadialGradient(sx, sy, 0, sx, sy, 7.5);
+          sGlow.addColorStop(0, 'rgba(255, 249, 214, 1)');
+          sGlow.addColorStop(0.45, 'rgba(242, 207, 111, 0.78)');
+          sGlow.addColorStop(1, 'rgba(242, 207, 111, 0)');
+          ctx.fillStyle = sGlow;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 7.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      };
+      drawOrbitRing(radius * 1.24, radius * 0.36, -0.34, 0.42, 'rgba(242, 207, 111, 0.18)');
+      drawOrbitRing(radius * 1.18, radius * 0.28, 0.56, -0.31, 'rgba(220, 226, 238, 0.13)');
 
       rafId = requestAnimationFrame(drawFrame);
     };

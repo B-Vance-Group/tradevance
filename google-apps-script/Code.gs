@@ -2,21 +2,19 @@
  * PT Tradevance Global Resources — Google Sheets + Auto-Email Webhook
  *
  * Cara Pasang (100% Gratis, ~2 menit):
- * 1. Buka Google Sheets baru (login dengan info@tradevance.id atau akun Google Anda).
+ * 1. Buka Google Sheets baru (login dengan akun Google pemilik sheet).
  * 2. Beri nama spreadsheet: "Tradevance — B2B Trade Inquiries".
  * 3. Klik menu: Extensions -> Apps Script.
  * 4. Hapus semua kode bawaan, lalu tempel (paste) seluruh isi file ini.
- * 5. Klik tombol Deploy -> New deployment -> pilih Type: "Web app":
- *    - Description: Tradevance Inquiry Webhook
- *    - Execute as: Me (akun pemilik sheet)
- *    - Who has access: Anyone
- * 6. Klik Deploy, izinkan akses (Authorize), lalu salin Web App URL (https://script.google.com/macros/s/.../exec).
- * 7. Masukkan URL tersebut ke GitHub Repository Secret / Variable:
+ * 5. Klik tombol Deploy -> Manage deployments -> Edit -> pilih Version: "New version" (agar URL tetap sama)
+ *    (atau New deployment -> Web app: Execute as Me, Who has access: Anyone).
+ * 6. Salin Web App URL (https://script.google.com/macros/s/.../exec).
+ * 7. Pastikan URL tersebut terpasang di GitHub Variable:
  *    NEXT_PUBLIC_SHEETS_WEBHOOK_URL
  */
 
 const SHEET_NAME = 'Inquiries';
-const NOTIFY_EMAIL = 'info@tradevance.id';
+const NOTIFY_EMAIL = 'sales@tradevanceglobal.com';
 
 const HEADERS = [
   'Timestamp (WIB)',
@@ -100,11 +98,11 @@ function doPost(e) {
       safeCell_(data.paymentTerm),
       safeCell_(data.message),
       safeCell_(data.lang || 'en'),
-      'tradevanc.com',
+      'tradevanceglobal.com',
     ];
     sheet.appendRow(row);
 
-    // Kirim email notifikasi otomatis ke info@tradevance.id
+    // Kirim email notifikasi otomatis ke sales@tradevanceglobal.com
     const subject = `[${data.referenceId}] New Trade Inquiry — ${data.company} (${data.division || 'General'})`;
     const body = [
       `PT TRADEVANCE GLOBAL RESOURCES — NEW B2B INQUIRY`,
@@ -127,7 +125,7 @@ function doPost(e) {
       `Message:`,
       String(data.message || ''),
       `------------------------------------------------`,
-      `Manage in Admin CRM: https://tradevance.web.app/admin/`,
+      `Manage in Admin CRM: https://tradevanceglobal.com/admin/`,
       `Google Sheet Row Added Automatically.`,
     ].join('\n');
 

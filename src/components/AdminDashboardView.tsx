@@ -818,7 +818,7 @@ export function AdminDashboardView() {
                   <div>
                     <span className={styles.companyName}>Formspree Auto-Email</span>
                     <span className={styles.subLine}>
-                      Target: {SITE_CONFIG.email} (NEXT_PUBLIC_FORMSPREE_ENDPOINT)
+                      Target: {SITE_CONFIG.salesEmail} (NEXT_PUBLIC_FORMSPREE_ENDPOINT)
                     </span>
                   </div>
                   <span
@@ -833,7 +833,7 @@ export function AdminDashboardView() {
                   <div>
                     <span className={styles.companyName}>Google Sheets + Email Webhook</span>
                     <span className={styles.subLine}>
-                      Template: google-apps-script/Code.gs
+                      Target: {SITE_CONFIG.salesEmail} (google-apps-script/Code.gs)
                     </span>
                   </div>
                   <span

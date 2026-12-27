@@ -530,6 +530,104 @@ textarea {
   background: var(--gold);
 }
 
+/* Ambient Desktop Cursor Spotlight */
+.cursor-spotlight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 480px;
+  height: 480px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  background: radial-gradient(
+    circle,
+    rgba(216, 165, 55, 0.085) 0%,
+    rgba(216, 165, 55, 0.025) 38%,
+    transparent 68%
+  );
+  will-change: transform;
+}
+
+[data-theme='light'] .cursor-spotlight {
+  background: radial-gradient(
+    circle,
+    rgba(155, 108, 17, 0.065) 0%,
+    rgba(155, 108, 17, 0.018) 40%,
+    transparent 68%
+  );
+}
+
+/* Rotating Conic Gold Border Beam for flagship cards */
+@property --tv-beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes tvBeamSpin {
+  to {
+    --tv-beam-angle: 360deg;
+  }
+}
+
+.border-beam {
+  position: relative;
+}
+
+.border-beam::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--tv-beam-angle),
+    transparent 0deg,
+    transparent 240deg,
+    rgba(242, 207, 111, 0.65) 295deg,
+    rgba(255, 244, 204, 0.95) 318deg,
+    rgba(216, 165, 55, 0.55) 340deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: tvBeamSpin 7.5s linear infinite;
+}
+
+/* Liquid-Gold Shimmer Display Typography */
+@keyframes goldShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.gold-shimmer-text {
+  background: linear-gradient(
+    110deg,
+    #f6f7fa 10%,
+    #f2cf6f 32%,
+    #fff4cc 48%,
+    #d8a537 64%,
+    #f6f7fa 88%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldShimmer 8.5s ease-in-out infinite;
+}
+
 /* Reduce motion respect */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -538,5 +636,9 @@ textarea {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .gold-shimmer-text {
+    color: #f2cf6f;
+    background: none;
   }
 }

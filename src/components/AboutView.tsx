@@ -96,6 +96,18 @@ export function AboutView() {
                   {SITE_CONFIG.displayDomain}
                 </li>
               </ul>
+              <a
+                href={SITE_CONFIG.profilePdfUrl}
+                download="PT-Tradevance-Global-Resources-Company-Profile.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                id="about-download-pdf"
+                className="btn btn-primary"
+                style={{ alignSelf: 'flex-start', marginTop: '0.75rem' }}
+              >
+                {lang === 'en' ? 'Download Company Profile (PDF)' : 'Unduh Company Profile (PDF)'}
+                <ArrowUpRight size={15} />
+              </a>
             </div>
           </div>
         </div>

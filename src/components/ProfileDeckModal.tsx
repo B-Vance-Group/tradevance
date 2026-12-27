@@ -266,11 +266,15 @@ export function ProfileDeckModal({ open, onClose }: ProfileDeckModalProps) {
                           </span>
                         </div>
                         <div className={styles.miniCard}>
-                          <span className={styles.miniLabel}>Direct Desk</span>
+                          <span className={styles.miniLabel}>
+                            {lang === 'en' ? 'Direct Channels' : 'Kanal Langsung'}
+                          </span>
                           <span className={styles.miniText}>
                             {SITE_CONFIG.phoneLandline} · {SITE_CONFIG.whatsappDisplay}
                             <br />
                             {SITE_CONFIG.email}
+                            <br />
+                            {SITE_CONFIG.salesEmail}
                             <br />
                             {lang === 'en' ? SITE_CONFIG.officeHoursEn : SITE_CONFIG.officeHoursId}
                           </span>
@@ -281,12 +285,21 @@ export function ProfileDeckModal({ open, onClose }: ProfileDeckModalProps) {
                           {lang === 'en' ? 'Submit Trade Inquiry' : 'Ajukan Permintaan Dagang'}
                         </Link>
                         <a
+                          href={SITE_CONFIG.profilePdfUrl}
+                          download="PT-Tradevance-Global-Resources-Company-Profile.pdf"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-hero-secondary"
+                        >
+                          <Download size={14} /> {lang === 'en' ? 'Download PDF' : 'Unduh PDF'}
+                        </a>
+                        <a
                           href={`https://wa.me/${SITE_CONFIG.whatsappNumber}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="btn btn-whatsapp"
                         >
-                          WhatsApp Desk
+                          WhatsApp
                         </a>
                       </div>
                     </>
