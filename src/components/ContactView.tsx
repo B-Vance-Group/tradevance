@@ -39,10 +39,12 @@ import {
   ALLOWED_EXTENSIONS,
   BUYER_ENTITY_TYPES,
   BUYER_FREQUENCIES,
-  DOCUMENT_SLOTS_BY_ROLE,
+  CORPORATE_VENDOR_CATEGORIES,
   evaluatePreScreening,
   EXPORT_EXPERIENCE_OPTIONS,
   formatFileSize,
+  getDocumentSlots,
+  getPartnerGroup,
   INSPECTION_OPTIONS,
   MAX_FILE_BYTES,
   MAX_TOTAL_BYTES,
@@ -50,6 +52,7 @@ import {
   PARTNER_CATEGORIES,
   SUPPLIER_CATEGORIES,
   SUPPLIER_OWNERSHIP_TYPES,
+  TRADE_EXECUTION_CATEGORIES,
   type AttachedFileItem,
 } from '@/lib/preScreening';
 import styles from './ContactView.module.css';
@@ -167,7 +170,8 @@ function ContactFormInner() {
     }
   }, [searchParams]);
 
-  const docSlots = DOCUMENT_SLOTS_BY_ROLE[role];
+  const partnerGroup = getPartnerGroup(partnerCategory);
+  const docSlots = getDocumentSlots(role, partnerCategory);
   const totalBytes = useMemo(
     () => attachedFiles.reduce((acc, f) => acc + f.size, 0),
     [attachedFiles]
@@ -359,7 +363,11 @@ function ContactFormInner() {
     }
     if (role === 'partner' && partnerRegions.trim().length < 3) {
       setError(
-        lang === 'en'
+        partnerGroup === 'corporate'
+          ? lang === 'en'
+            ? 'Please specify your service area or delivery coverage.'
+            : 'Mohon sebutkan wilayah layanan atau cakupan pengiriman Anda.'
+          : lang === 'en'
           ? 'Please specify your operating ports or coverage regions.'
           : 'Mohon sebutkan pelabuhan atau wilayah cakupan layanan Anda.'
       );
@@ -411,13 +419,27 @@ function ContactFormInner() {
       if (supplierMarkets.trim()) roleDetailLines.push(`Served Markets: ${supplierMarkets.trim()}`);
       if (supplierCerts.trim()) roleDetailLines.push(`Certifications: ${supplierCerts.trim()}`);
     } else if (role === 'partner') {
+      const groupLabel =
+        partnerGroup === 'corporate'
+          ? 'Corporate & General Vendor'
+          : 'Trade Execution Partner';
       packedDivision = partnerCategory;
       packedProductSpec = partnerLicenses.trim();
       packedVolume = partnerSla.trim();
       packedDest = partnerRegions.trim();
-      packedPayment = 'Service Partnership';
-      roleDetailLines.push(`Service Category: ${partnerCategory}`);
-      if (partnerSla.trim()) roleDetailLines.push(`SLA / Capacity: ${partnerSla.trim()}`);
+      packedPayment = groupLabel;
+      roleDetailLines.push(`Partner Group: ${groupLabel}`);
+      roleDetailLines.push(`Category: ${partnerCategory}`);
+      if (partnerLicenses.trim()) {
+        roleDetailLines.push(
+          `${partnerGroup === 'corporate' ? 'Offering Details' : 'Licenses'}: ${partnerLicenses.trim()}`
+        );
+      }
+      if (partnerSla.trim()) {
+        roleDetailLines.push(
+          `${partnerGroup === 'corporate' ? 'Lead Time / Pricing' : 'SLA / Capacity'}: ${partnerSla.trim()}`
+        );
+      }
     } else {
       packedDivision = 'Tradevance OS Early Access';
       packedProductSpec = osInterest;
@@ -539,8 +561,8 @@ function ContactFormInner() {
       id: 'Kualifikasi pemasok langsung — produsen, pemilik tambang/sumber daya, perkebunan, distributor resmi (LoA), & pemilik stok.',
     },
     partner: {
-      en: 'Onboarding for independent logistics, surveyors, accredited labs, customs brokers (PPJK), trade finance, and legal partners.',
-      id: 'Pendaftaran mitra logistik, surveyor inspeksi, lab uji terakreditasi, PPJK, trade finance, dan konsultan hukum.',
+      en: 'Onboarding for both Trade Execution Partners (freight, surveyor, lab, PPJK, finance, legal) and Corporate & General Vendors (accounting/tax, office supplies/ATK, IT, courier, facilities).',
+      id: 'Pendaftaran Mitra Eksekusi Perdagangan (logistik, surveyor, lab, PPJK, finance, legal) maupun Vendor & Jasa Umum Korporasi (akuntansi/pajak, ATK/kantor, IT, kurir, fasilitas).',
     },
     os: {
       en: 'Early access waitlist for the upcoming Tradevance OS digital trade workspace (separate layer).',
@@ -1099,31 +1121,71 @@ function ContactFormInner() {
               <>
                 <div className={styles.sectionDivider}>
                   <span className={styles.sectionDividerTitle}>
-                    {lang === 'en' ? '02 / Service Capability & Accreditation' : '02 / Kapabilitas & Akreditasi Layanan'}
+                    {partnerGroup === 'corporate'
+                      ? lang === 'en'
+                        ? '02 / General Vendor Offering & Coverage'
+                        : '02 / Penawaran Produk / Jasa & Cakupan'
+                      : lang === 'en'
+                      ? '02 / Service Capability & Accreditation'
+                      : '02 / Kapabilitas & Akreditasi Layanan'}
                   </span>
                 </div>
 
                 <div className={styles.field}>
                   <label htmlFor="inq-partner-cat" className={styles.label}>
-                    {lang === 'en' ? 'Service Category *' : 'Kategori Layanan *'}
+                    {lang === 'en' ? 'Partner / Vendor Category *' : 'Kategori Partner / Vendor *'}
                   </label>
                   <select
                     id="inq-partner-cat"
                     className={styles.select}
                     value={partnerCategory}
-                    onChange={(e) => setPartnerCategory(e.target.value)}
+                    onChange={(e) => {
+                      const nextVal = e.target.value;
+                      if (getPartnerGroup(nextVal) !== partnerGroup) {
+                        setAttachedFiles([]);
+                        setFileError('');
+                      }
+                      setPartnerCategory(nextVal);
+                    }}
                   >
-                    {PARTNER_CATEGORIES.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o[lang]}
-                      </option>
-                    ))}
+                    <optgroup
+                      label={
+                        lang === 'en'
+                          ? 'Trade Execution Partners'
+                          : 'Mitra Eksekusi Perdagangan'
+                      }
+                    >
+                      {TRADE_EXECUTION_CATEGORIES.map((o) => (
+                        <option key={o.value} value={o.value}>
+                          {o[lang]}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup
+                      label={
+                        lang === 'en'
+                          ? 'Corporate & General Vendors'
+                          : 'Vendor & Jasa Umum Korporasi'
+                      }
+                    >
+                      {CORPORATE_VENDOR_CATEGORIES.map((o) => (
+                        <option key={o.value} value={o.value}>
+                          {o[lang]}
+                        </option>
+                      ))}
+                    </optgroup>
                   </select>
                 </div>
 
                 <div className={styles.field}>
                   <label htmlFor="inq-partner-reg" className={styles.label}>
-                    {lang === 'en' ? 'Operating Ports / Regions *' : 'Pelabuhan / Wilayah Cakupan *'}
+                    {partnerGroup === 'corporate'
+                      ? lang === 'en'
+                        ? 'Service Area / Delivery Model *'
+                        : 'Wilayah Layanan / Model Pengiriman *'
+                      : lang === 'en'
+                      ? 'Operating Ports / Regions *'
+                      : 'Pelabuhan / Wilayah Cakupan *'}
                   </label>
                   <input
                     id="inq-partner-reg"
@@ -1131,13 +1193,25 @@ function ContactFormInner() {
                     className={styles.input}
                     value={partnerRegions}
                     onChange={(e) => setPartnerRegions(e.target.value)}
-                    placeholder="e.g., All Indonesia POLs, Singapore, Dubai"
+                    placeholder={
+                      partnerGroup === 'corporate'
+                        ? lang === 'en'
+                          ? 'e.g., Greater Jakarta (Jabodetabek), National, or Remote'
+                          : 'mis. Jabodetabek, Nasional, atau Remote/Online'
+                        : 'e.g., All Indonesia POLs, Singapore, Dubai'
+                    }
                   />
                 </div>
 
                 <div className={styles.field}>
                   <label htmlFor="inq-partner-lic" className={styles.label}>
-                    {lang === 'en' ? 'Licenses / Accreditations' : 'Lisensi / Akreditasi'}
+                    {partnerGroup === 'corporate'
+                      ? lang === 'en'
+                        ? 'Products / Services Offered'
+                        : 'Rincian Produk / Jasa yang Ditawarkan'
+                      : lang === 'en'
+                      ? 'Licenses / Accreditations'
+                      : 'Lisensi / Akreditasi'}
                   </label>
                   <input
                     id="inq-partner-lic"
@@ -1145,13 +1219,25 @@ function ContactFormInner() {
                     className={styles.input}
                     value={partnerLicenses}
                     onChange={(e) => setPartnerLicenses(e.target.value)}
-                    placeholder="e.g., SIUJPT, PPJK, ISO/IEC 17025, KAN"
+                    placeholder={
+                      partnerGroup === 'corporate'
+                        ? lang === 'en'
+                          ? 'e.g., Monthly tax/accounting retainer, office stationery, web dev'
+                          : 'mis. Jasa pajak/akuntansi bulanan, suplai ATK, ERP/IT'
+                        : 'e.g., SIUJPT, PPJK, ISO/IEC 17025, KAN'
+                    }
                   />
                 </div>
 
                 <div className={styles.field}>
                   <label htmlFor="inq-partner-sla" className={styles.label}>
-                    {lang === 'en' ? 'Core Services & Indicative SLA' : 'Layanan Utama & SLA Indikatif'}
+                    {partnerGroup === 'corporate'
+                      ? lang === 'en'
+                        ? 'Lead Time / Indicative Pricing Note'
+                        : 'Lead Time / Catatan Harga Indikatif'
+                      : lang === 'en'
+                      ? 'Core Services & Indicative SLA'
+                      : 'Layanan Utama & SLA Indikatif'}
                   </label>
                   <input
                     id="inq-partner-sla"
@@ -1159,7 +1245,13 @@ function ContactFormInner() {
                     className={styles.input}
                     value={partnerSla}
                     onChange={(e) => setPartnerSla(e.target.value)}
-                    placeholder="e.g., Vessel chartering, pre-shipment COA 48h"
+                    placeholder={
+                      partnerGroup === 'corporate'
+                        ? lang === 'en'
+                          ? 'e.g., Delivery 1–3 business days, annual retainer available'
+                          : 'mis. Pengiriman 1–3 hari kerja, tersedia paket tahunan'
+                        : 'e.g., Vessel chartering, pre-shipment COA 48h'
+                    }
                   />
                 </div>
               </>

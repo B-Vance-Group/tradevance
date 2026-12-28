@@ -661,7 +661,7 @@ export const UI_COPY = {
     roles: [
       { id: 'buyer', label: { en: 'Buyer / Importer', id: 'Pembeli / Importir' } },
       { id: 'supplier', label: { en: 'Producer / Supplier', id: 'Produsen / Pemasok' } },
-      { id: 'partner', label: { en: 'Service Partner', id: 'Mitra Jasa' } },
+      { id: 'partner', label: { en: 'Partner & Vendor', id: 'Partner & Vendor' } },
       { id: 'os', label: { en: 'Tradevance OS Preview', id: 'Pratinjau Tradevance OS' } },
     ],
     fields: {

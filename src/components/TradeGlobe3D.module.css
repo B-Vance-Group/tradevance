@@ -24,25 +24,37 @@
   cursor: grabbing;
 }
 
-/* Interactive Port Detail Popover Card */
+/* Interactive Port Intelligence Card (cleanly docked, no pill collision) */
 .portCard {
   position: absolute;
   left: 50%;
-  bottom: 12px;
+  bottom: 10px;
   transform: translateX(-50%);
-  z-index: 8;
-  width: min(300px, calc(100% - 16px));
-  padding: 0.8rem 0.95rem;
-  border-radius: 10px;
-  background: rgba(7, 13, 24, 0.92);
-  border: 1px solid rgba(242, 207, 111, 0.52);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  z-index: 12;
+  width: min(360px, calc(100% - 16px));
+  padding: 0.78rem 0.92rem;
+  border-radius: 12px;
+  background: rgba(6, 12, 22, 0.94);
+  border: 1px solid rgba(242, 207, 111, 0.56);
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(242, 207, 111, 0.08) inset;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   color: #f4f5f8;
   display: flex;
   flex-direction: column;
   gap: 0.42rem;
+  animation: cardRise 0.2s ease-out;
+}
+
+@keyframes cardRise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 
 .portCardHead {
@@ -52,33 +64,54 @@
   gap: 0.5rem;
 }
 
+.portBadgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.22rem;
+}
+
 .portKind {
   font-family: var(--font-mono), monospace;
-  font-size: 0.58rem;
-  letter-spacing: 0.12em;
+  font-size: 0.56rem;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
-  padding: 0.16rem 0.48rem;
+  padding: 0.15rem 0.46rem;
   border-radius: 999px;
   display: inline-block;
-  margin-bottom: 0.25rem;
 }
 
 .kind_hq {
-  background: rgba(245, 197, 66, 0.2);
+  background: rgba(245, 197, 66, 0.22);
   color: #f5d477;
-  border: 1px solid rgba(245, 197, 66, 0.45);
+  border: 1px solid rgba(245, 197, 66, 0.48);
 }
 
 .kind_pol {
   background: rgba(245, 197, 66, 0.14);
   color: #fde68a;
-  border: 1px solid rgba(245, 197, 66, 0.35);
+  border: 1px solid rgba(245, 197, 66, 0.36);
 }
 
 .kind_pod {
   background: rgba(147, 216, 250, 0.14);
   color: #bae6fd;
-  border: 1px solid rgba(147, 216, 250, 0.35);
+  border: 1px solid rgba(147, 216, 250, 0.36);
+}
+
+.portClock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.58rem;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 0.13rem 0.44rem;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
 .portName {
@@ -89,18 +122,56 @@
 }
 
 .portMeta {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: rgba(226, 232, 240, 0.78);
 }
 
 .portFocus {
-  font-size: 0.73rem;
-  line-height: 1.42;
+  font-size: 0.72rem;
+  line-height: 1.38;
   color: #e2e8f0;
 }
 
+.corridorBox {
+  border-top: 1px solid rgba(242, 207, 111, 0.18);
+  padding-top: 0.38rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+}
+
+.corridorHead {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.54rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(242, 207, 111, 0.85);
+}
+
+.corridorRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.66rem;
+  color: #dbe4f0;
+}
+
+.corridorTarget {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.corridorMeta {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.6rem;
+  color: #bae6fd;
+  white-space: nowrap;
+}
+
 .portNote {
-  font-size: 0.62rem;
+  font-size: 0.59rem;
   color: rgba(186, 198, 218, 0.72);
   font-style: italic;
 }
@@ -125,26 +196,78 @@
 }
 
 .portCta {
-  margin-top: 0.2rem;
+  margin-top: 0.16rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  padding: 0.44rem 0.75rem;
+  padding: 0.44rem 0.78rem;
   border-radius: 999px;
   background: linear-gradient(135deg, #f3d277, #d8a537);
   color: #070a10;
   font-family: var(--font-mono), monospace;
-  font-size: 0.65rem;
+  font-size: 0.63rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
 .portCta:hover {
   transform: translateY(-1px);
   opacity: 0.95;
+}
+
+/* Commodity Division Filter Bar */
+.divisionBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  margin-top: -0.25rem;
+  margin-bottom: 0.4rem;
+  z-index: 6;
+}
+
+.divPill {
+  height: 24px;
+  padding: 0 0.56rem;
+  border-radius: 999px;
+  border: 1px solid rgba(147, 216, 250, 0.24);
+  background: rgba(8, 16, 30, 0.74);
+  color: rgba(226, 232, 240, 0.85);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.57rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.divPill:hover {
+  border-color: rgba(147, 216, 250, 0.7);
+  color: #e0f2fe;
+}
+
+.divPillActive {
+  background: rgba(147, 216, 250, 0.2);
+  border-color: rgba(147, 216, 250, 0.78);
+  color: #f0f9ff;
+  font-weight: 700;
+}
+
+.divDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  display: inline-block;
 }
 
 /* Controls Bar (Region Quick-Focus + Zoom) */
@@ -154,8 +277,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  margin-top: -0.15rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.45rem;
   z-index: 5;
 }
 
@@ -233,7 +355,7 @@
   gap: 0.45rem 1.1rem;
   margin-bottom: 0.35rem;
   font-family: var(--font-mono), monospace;
-  font-size: 0.61rem;
+  font-size: 0.6rem;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   opacity: 0.88;
@@ -262,6 +384,23 @@
 }
 
 /* Light Mode adaptation */
+:global([data-theme='light']) .divPill {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 39, 74, 0.22);
+  color: #1e293b;
+}
+
+:global([data-theme='light']) .divPill:hover {
+  border-color: #0f3a66;
+  color: #0f3a66;
+}
+
+:global([data-theme='light']) .divPillActive {
+  background: #0f274a;
+  border-color: #0f274a;
+  color: #f8fafc;
+}
+
 :global([data-theme='light']) .ctrlBtn {
   background: rgba(255, 255, 255, 0.88);
   border-color: rgba(138, 95, 12, 0.3);

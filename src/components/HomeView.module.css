@@ -189,7 +189,13 @@
   letter-spacing: 0.04em;
   white-space: nowrap;
   pointer-events: auto;
-  transition: border-color 0.25s ease, transform 0.25s ease;
+  transition: border-color 0.25s ease, transform 0.25s ease, opacity 0.22s ease;
+}
+
+.pillHidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: scale(0.95) !important;
 }
 
 .floatPill:hover {
@@ -212,36 +218,37 @@
 }
 
 .pillTL {
-  top: 10%;
+  top: 8%;
   left: -2%;
   animation: floatSlow 6.2s ease-in-out infinite;
 }
 
 .pillTR {
-  top: 22%;
+  top: 19%;
   right: -2%;
   animation: floatSlowAlt 7s ease-in-out infinite;
 }
 
 .pillBL {
-  bottom: 22%;
-  left: 0%;
+  bottom: 28%;
+  left: -1%;
   animation: floatSlowAlt 6.6s ease-in-out infinite;
 }
 
 .pillBR {
-  bottom: 12%;
-  right: 2%;
+  bottom: 21%;
+  right: 0%;
   animation: floatSlow 7.4s ease-in-out infinite;
 }
 
 .globeHint {
-  margin-top: -0.5rem;
+  margin-top: 0.1rem;
   font-family: var(--font-mono), monospace;
-  font-size: 0.65rem;
-  letter-spacing: 0.16em;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: rgba(228, 231, 238, 0.56);
+  text-align: center;
 }
 
 /* Light Mode — Dominant Bright Warm Alabaster / Champagne Hero */

@@ -105,42 +105,47 @@ export function answerConciergeQuery(rawInput: string, lang: Lang): ConciergeRep
     };
   }
 
-  // 2. Supplier registration / broker policy
+  // 2. Partner & Vendor (trade execution partners + corporate/general vendors like tax/accounting, ATK, IT)
   if (
-    /\b(supplier|pemasok|vendor|producer|produsen|pabrik|tambang|broker|mediator|perantara|daftar|register|loa|iup)\b/.test(
+    /\b(partner|service partner|mitra|general vendor|forwarder|shipping|logistik|pelayaran|surveyor|sgs|sucofindo|intertek|ppjk|customs|lab|laboratory|finance|akuntansi|accounting|tax|pajak|atk|kantor|office supplies|it|software|website|asuransi|insurance|legal|kurir|courier|interior)\b/.test(
       q
     )
   ) {
     return {
       text:
         lang === 'en'
-          ? 'Tradevance welcomes **direct manufacturers, producers, mine/resource owners, plantation owners, authorized distributors (with principal LoA), and direct stockists**. We do **not** accept unverified brokers, mediators, or mandates without direct ownership or control.\n\nInitial supplier documents: Company Profile, NIB/Business License, Catalogue/TDS/COA/SDS, and Direct Supply Evidence (confidential sections may be redacted). All uploads undergo pre-screening first, followed by human verification.'
-          : 'Tradevance hanya menerima **produsen/manufaktur langsung, perusahaan tambang/pemilik sumber daya, perkebunan, distributor resmi (dengan LoA), dan pemilik stok langsung**. Kami **tidak menerima** broker/mediator tanpa penguasaan atau otorisasi langsung.\n\nDokumen tahap awal: Company Profile, NIB/Izin Usaha, Katalog/TDS/COA/SDS, dan Bukti Kepemilikan/Otorisasi Langsung (bagian rahasia boleh disamarkan). Semua pengajuan melalui pra-seleksi awal sebelum verifikasi tim kami.',
+          ? 'Please use the **Partner & Vendor** tab in Trade Inquiry—it supports **two tailored tracks**:\n• **Trade Execution Partners:** Freight Forwarders, Surveyors (SGS/Sucofindo), ISO/KAN Labs, PPJK, Trade Finance/Insurance & Legal Advisory.\n• **Corporate & General Vendors:** Finance/Accounting/Tax Consultants, Office Supplies & ATK, IT/Software/Digital, Local Couriers & Facility Services.\n\nRequired documents adjust automatically—corporate vendors only need a Company Profile/Catalogue and NIB/NPWP (no export licenses required).'
+          : 'Silakan gunakan tab **Partner & Vendor** pada menu Trade Inquiry yang kini mendukung **2 jalur dinamis**:\n• **Mitra Eksekusi Perdagangan:** Freight Forwarder/Pelayaran, Surveyor, Lab ISO/KAN, PPJK, Trade Finance/Asuransi & Konsultan Legal.\n• **Vendor & Jasa Umum Korporasi:** Konsultan Keuangan/Akuntansi/Pajak, Peralatan Kantor & ATK, IT/Software/Digital, Kurir Lokal & Fasilitas.\n\nDokumen wajib menyesuaikan otomatis—vendor umum cukup melampirkan Company Profile/Katalog & NIB/NPWP (tanpa lisensi ekspor).',
+      actions: [
+        {
+          labelEn: 'Open Partner & Vendor Form',
+          labelId: 'Buka Form Partner & Vendor',
+          href: '/contact/?role=partner',
+        },
+      ],
+    };
+  }
+
+  // 3. Commodity supplier registration / broker policy
+  if (
+    /\b(supplier|pemasok|producer|produsen|pabrik|tambang|broker|mediator|perantara|daftar|register|loa|iup)\b/.test(
+      q
+    )
+  ) {
+    return {
+      text:
+        lang === 'en'
+          ? 'For **commodity supply** (Energy, Minerals, Biofuels, Charcoal/Agri), Tradevance welcomes **direct manufacturers, producers, mine/resource owners, plantations, authorized distributors (with principal LoA), and direct stockists**. We do **not** accept unverified brokers or mediators.\n\n*Offering general corporate services (tax, ATK, IT)?* Please use the **Partner & Vendor** tab instead.'
+          : 'Untuk **pasokan komoditas** (Energi, Mineral, Biofuel, Arang/Agri), Tradevance hanya menerima **produsen/manufaktur langsung, pemilik tambang/sumber daya, perkebunan, distributor resmi (dengan LoA), dan pemilik stok langsung**. Kami **tidak menerima** broker/mediator tanpa otorisasi langsung.\n\n*Menawarkan jasa/produk umum kantor (pajak, ATK, IT)?* Gunakan tab **Partner & Vendor**.',
       actions: [
         {
           labelEn: 'Open Supplier Registration',
           labelId: 'Buka Form Registrasi Supplier',
           href: '/contact/?role=supplier',
         },
-      ],
-    };
-  }
-
-  // 3. Service Partners (logistics, surveyor, lab, PPJK, trade finance)
-  if (
-    /\b(service partner|mitra|forwarder|shipping|logistik|pelayaran|surveyor|sgs|sucofindo|intertek|ppjk|customs|lab|laboratory|finance|asuransi|insurance|legal)\b/.test(
-      q
-    )
-  ) {
-    return {
-      text:
-        lang === 'en'
-          ? 'We collaborate with qualified independent service partners: Freight Forwarders / Shipping Lines, Surveyors (e.g., SGS/Sucofindo), Accredited Testing Labs (ISO/IEC 17025 / KAN), Customs Brokers (PPJK), Trade Finance / Cargo Insurance, and Legal Advisors.\n\nPlease register through the dedicated **Service Partner** tab with your capability deck and operating license/accreditation.'
-          : 'Kami bermitra dengan penyedia jasa independen terkualifikasi: Freight Forwarder/Pelayaran, Surveyor Inspeksi, Laboratorium Uji (ISO/IEC 17025 / KAN), PPJK/Kepabeanan, Trade Finance/Asuransi Kargo, dan Konsultan Legal.\n\nSilakan daftar melalui tab **Service Partner** dengan melampirkan Capability Deck dan lisensi/akreditasi usaha.',
-      actions: [
         {
-          labelEn: 'Service Partner Form',
-          labelId: 'Form Service Partner',
+          labelEn: 'General Vendor Form',
+          labelId: 'Form Vendor Umum',
           href: '/contact/?role=partner',
         },
       ],

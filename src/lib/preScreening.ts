@@ -27,7 +27,7 @@ export interface AttachedFileItem {
 
 export const MAX_FILE_BYTES = 4 * 1024 * 1024; // 4 MB per file (reliable on Apps Script)
 export const MAX_TOTAL_BYTES = 10 * 1024 * 1024; // 10 MB total payload
-export const ALLOWED_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png'];
+export const ALLOWED_EXTENSIONS = ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png'];
 
 export const FREE_EMAIL_DOMAINS = new Set([
   'gmail.com',
@@ -103,15 +103,40 @@ export const EXPORT_EXPERIENCE_OPTIONS: SelectOption[] = [
   { value: 'Needs Export Support', en: 'No experience yet — needs export coordination support', id: 'Belum berpengalaman — butuh dukungan koordinasi ekspor' },
 ];
 
-export const PARTNER_CATEGORIES: SelectOption[] = [
+export type PartnerGroup = 'trade' | 'corporate';
+
+export const TRADE_EXECUTION_CATEGORIES: SelectOption[] = [
   { value: 'Freight Forwarder / Shipping Line', en: 'Freight Forwarder / Shipping Line', id: 'Freight Forwarder / Pelayaran' },
   { value: 'Surveyor / Independent Inspection', en: 'Surveyor / Independent Inspection (SGS/Sucofindo/etc.)', id: 'Surveyor / Inspeksi Independen' },
-  { value: 'Testing Laboratory', en: 'Accredited Testing Laboratory', id: 'Laboratorium Pengujian Terakreditasi' },
+  { value: 'Testing Laboratory', en: 'Accredited Testing Laboratory (ISO/KAN)', id: 'Laboratorium Pengujian Terakreditasi (ISO/KAN)' },
   { value: 'Customs Broker / PPJK', en: 'Customs Broker / PPJK', id: 'Customs Broker / PPJK' },
   { value: 'Trade Finance / Insurance', en: 'Trade Finance / Cargo Insurance', id: 'Trade Finance / Asuransi Kargo' },
   { value: 'Port / Warehousing / Tank Terminal', en: 'Port / Warehousing / Tank Terminal', id: 'Pelabuhan / Pergudangan / Tangki' },
   { value: 'Legal / Trade Advisory', en: 'Legal / Compliance / Trade Advisory', id: 'Legal / Kepatuhan / Konsultan Dagang' },
 ];
+
+export const CORPORATE_VENDOR_CATEGORIES: SelectOption[] = [
+  { value: 'Finance / Accounting / Tax Consultant', en: 'Finance / Accounting / Tax Consultant', id: 'Konsultan Keuangan / Akuntansi / Pajak' },
+  { value: 'Office Equipment & ATK Supplier', en: 'Office Equipment, Supplies & ATK', id: 'Peralatan Kantor, Perlengkapan & ATK' },
+  { value: 'IT / Software / Digital Services', en: 'IT / Software / Website & Digital Agency', id: 'IT / Software / Website & Agensi Digital' },
+  { value: 'Local Logistics / Courier', en: 'Local Logistics / Courier / Transport', id: 'Logistik Lokal / Kurir / Transportasi' },
+  { value: 'Facility / Interior / General Services', en: 'Facility / Interior / General Services', id: 'Fasilitas / Interior / Jasa Umum' },
+  { value: 'Other Corporate Product / Service', en: 'Other General Product / Corporate Service', id: 'Produk / Jasa Umum Korporasi Lainnya' },
+];
+
+export const PARTNER_CATEGORIES: SelectOption[] = [
+  ...TRADE_EXECUTION_CATEGORIES,
+  ...CORPORATE_VENDOR_CATEGORIES,
+];
+
+const CORPORATE_VALUE_SET = new Set(CORPORATE_VENDOR_CATEGORIES.map((c) => c.value));
+
+export function getPartnerGroup(categoryValue?: string): PartnerGroup {
+  if (categoryValue && CORPORATE_VALUE_SET.has(categoryValue)) {
+    return 'corporate';
+  }
+  return 'trade';
+}
 
 export const OS_INTEREST_OPTIONS: SelectOption[] = [
   { value: 'Buyer Workspace', en: 'Buyer / Procurement Workspace', id: 'Workspace Pembeli / Pengadaan' },
@@ -119,6 +144,67 @@ export const OS_INTEREST_OPTIONS: SelectOption[] = [
   { value: 'Trade Compliance & Docs', en: 'Trade Documentation & Compliance', id: 'Dokumentasi & Kepatuhan Dagang' },
   { value: 'Strategic Pilot / Partnership', en: 'Strategic Pilot / Ecosystem Partner', id: 'Pilot Strategis / Mitra Ekosistem' },
 ];
+
+export const PARTNER_DOC_SLOTS: Record<PartnerGroup, DocumentSlot[]> = {
+  trade: [
+    {
+      id: 'partner_profile',
+      labelEn: 'Company Profile / Capability Deck *',
+      labelId: 'Company Profile / Capability Deck *',
+      hintEn: 'Service scope, ports/regions covered, & track record (max 4 MB)',
+      hintId: 'Cakupan layanan, pelabuhan/wilayah, & rekam jejak (maks. 4 MB)',
+      required: true,
+      accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png',
+    },
+    {
+      id: 'partner_license',
+      labelEn: 'Operating License / Accreditation *',
+      labelId: 'Lisensi / Akreditasi Usaha *',
+      hintEn: 'e.g., SIUJPT, PPJK, ISO/IEC 17025, KAN, or equivalent permit',
+      hintId: 'Mis. SIUJPT, PPJK, ISO/IEC 17025, KAN, atau izin setara',
+      required: true,
+      accept: '.pdf,.jpg,.jpeg,.png',
+    },
+    {
+      id: 'partner_rates',
+      labelEn: 'Indicative Rate Card / Service List',
+      labelId: 'Daftar Layanan / Rate Card Indikatif',
+      hintEn: 'Optional — accelerates partner onboarding triage (max 4 MB)',
+      hintId: 'Opsional — mempercepat proses peninjauan awal (maks. 4 MB)',
+      required: false,
+      accept: '.pdf,.xls,.xlsx,.doc,.docx',
+    },
+  ],
+  corporate: [
+    {
+      id: 'vendor_profile',
+      labelEn: 'Company Profile / Product & Service Catalogue *',
+      labelId: 'Company Profile / Katalog Produk atau Jasa *',
+      hintEn: 'Overview of your products, packages, or consulting scope (max 4 MB)',
+      hintId: 'Ringkasan produk, paket jasa, atau ruang lingkup layanan (maks. 4 MB)',
+      required: true,
+      accept: '.pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png',
+    },
+    {
+      id: 'vendor_legality',
+      labelEn: 'Business Registration (NIB / NPWP / Legalitas) *',
+      labelId: 'Legalitas Usaha (NIB / NPWP / Akta) *',
+      hintEn: 'Confidential parts may be redacted while core identity stays legible',
+      hintId: 'Bagian rahasia boleh disamarkan selama data inti tetap terbaca',
+      required: true,
+      accept: '.pdf,.jpg,.jpeg,.png',
+    },
+    {
+      id: 'vendor_proposal',
+      labelEn: 'Rate Card / Proposal / Price List',
+      labelId: 'Rate Card / Proposal / Daftar Harga',
+      hintEn: 'Optional — helps procurement review your offering faster (max 4 MB)',
+      hintId: 'Opsional — mempermudah tim pengadaan menilai penawaran (maks. 4 MB)',
+      required: false,
+      accept: '.pdf,.xls,.xlsx,.doc,.docx',
+    },
+  ],
+};
 
 export const DOCUMENT_SLOTS_BY_ROLE: Record<InquiryRole, DocumentSlot[]> = {
   buyer: [
@@ -179,37 +265,16 @@ export const DOCUMENT_SLOTS_BY_ROLE: Record<InquiryRole, DocumentSlot[]> = {
       accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png',
     },
   ],
-  partner: [
-    {
-      id: 'partner_profile',
-      labelEn: 'Company Profile / Capability Deck *',
-      labelId: 'Company Profile / Capability Deck *',
-      hintEn: 'Service scope, ports/regions covered, & track record (max 4 MB)',
-      hintId: 'Cakupan layanan, pelabuhan/wilayah, & rekam jejak (maks. 4 MB)',
-      required: true,
-      accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png',
-    },
-    {
-      id: 'partner_license',
-      labelEn: 'Operating License / Accreditation *',
-      labelId: 'Lisensi / Akreditasi Usaha *',
-      hintEn: 'e.g., SIUJPT, PPJK, ISO/IEC 17025, KAN, or equivalent permit',
-      hintId: 'Mis. SIUJPT, PPJK, ISO/IEC 17025, KAN, atau izin setara',
-      required: true,
-      accept: '.pdf,.jpg,.jpeg,.png',
-    },
-    {
-      id: 'partner_rates',
-      labelEn: 'Indicative Rate Card / Service List',
-      labelId: 'Daftar Layanan / Rate Card Indikatif',
-      hintEn: 'Optional — accelerates vendor onboarding triage (max 4 MB)',
-      hintId: 'Opsional — mempercepat proses peninjauan awal (maks. 4 MB)',
-      required: false,
-      accept: '.pdf,.xls,.xlsx,.doc,.docx',
-    },
-  ],
+  partner: PARTNER_DOC_SLOTS.trade,
   os: [],
 };
+
+export function getDocumentSlots(role: InquiryRole, partnerCategory?: string): DocumentSlot[] {
+  if (role === 'partner') {
+    return PARTNER_DOC_SLOTS[getPartnerGroup(partnerCategory)];
+  }
+  return DOCUMENT_SLOTS_BY_ROLE[role];
+}
 
 export interface PreScreeningInput {
   role: InquiryRole;
@@ -398,31 +463,40 @@ export function evaluatePreScreening(input: PreScreeningInput): PreScreeningResu
       redFlagsId.push('Peran kepemilikan non-standar — wajib cek manual Bukti Kepemilikan Langsung.');
     }
   } else if (input.role === 'partner') {
+    const pGroup = getPartnerGroup(input.partnerCategory);
     add(
       14,
       input.partnerCategory ? 'pass' : 'missing',
-      'Service category selected',
-      'Kategori layanan dipilih',
+      pGroup === 'corporate' ? 'Vendor category selected' : 'Service partner category selected',
+      pGroup === 'corporate' ? 'Kategori vendor dipilih' : 'Kategori mitra jasa dipilih',
       'partner_cat'
     );
     add(
       14,
       input.partnerRegions.trim().length >= 3 ? 'pass' : 'missing',
-      'Operating ports / coverage regions',
-      'Cakupan pelabuhan / wilayah operasi',
+      pGroup === 'corporate'
+        ? 'Service area / delivery coverage'
+        : 'Operating ports / coverage regions',
+      pGroup === 'corporate'
+        ? 'Wilayah layanan / cakupan pengiriman'
+        : 'Cakupan pelabuhan / wilayah operasi',
       'partner_reg'
     );
     add(
       12,
       input.partnerLicenses.trim().length >= 2 ? 'pass' : 'warn',
-      'License / accreditation number or details',
-      'Nomor / rincian lisensi atau akreditasi',
+      pGroup === 'corporate'
+        ? 'Product / service offering details'
+        : 'License / accreditation number or details',
+      pGroup === 'corporate'
+        ? 'Detail penawaran produk / jasa'
+        : 'Nomor / rincian lisensi atau akreditasi',
       'partner_lic'
     );
   }
 
-  // 5. Required Document Slots
-  const slots = DOCUMENT_SLOTS_BY_ROLE[input.role];
+  // 5. Required Document Slots (dynamic for Partner & Vendor sub-group)
+  const slots = getDocumentSlots(input.role, input.partnerCategory);
   const reqSlots = slots.filter((s) => s.required);
   if (reqSlots.length > 0) {
     const attachedIds = new Set(input.attachedFiles.map((f) => f.slotId));

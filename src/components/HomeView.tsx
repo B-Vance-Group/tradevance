@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowRight,
@@ -31,6 +31,7 @@ import styles from './HomeView.module.css';
 
 export function HomeView() {
   const { lang } = usePreferences();
+  const [portCardOpen, setPortCardOpen] = useState(false);
 
   const heroRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
@@ -112,28 +113,40 @@ export function HomeView() {
             </div>
 
             <div className={styles.globeStage}>
-              <Link href="/divisions/#energy" className={`${styles.floatPill} ${styles.pillTL}`}>
+              <Link
+                href="/divisions/#energy"
+                className={`${styles.floatPill} ${styles.pillTL} ${portCardOpen ? styles.pillHidden : ''}`}
+              >
                 <span className={styles.floatDot} />
                 <span className={styles.floatNum}>01</span>
                 <span>{lang === 'en' ? 'Energy & Petroleum' : 'Energi & Minyak'}</span>
               </Link>
-              <Link href="/divisions/#minerals" className={`${styles.floatPill} ${styles.pillTR}`}>
+              <Link
+                href="/divisions/#minerals"
+                className={`${styles.floatPill} ${styles.pillTR} ${portCardOpen ? styles.pillHidden : ''}`}
+              >
                 <span className={styles.floatDot} />
                 <span className={styles.floatNum}>02</span>
                 <span>{lang === 'en' ? 'Minerals & Metals' : 'Mineral & Logam'}</span>
               </Link>
-              <Link href="/divisions/#biofuels" className={`${styles.floatPill} ${styles.pillBL}`}>
+              <Link
+                href="/divisions/#biofuels"
+                className={`${styles.floatPill} ${styles.pillBL} ${portCardOpen ? styles.pillHidden : ''}`}
+              >
                 <span className={styles.floatDot} />
                 <span className={styles.floatNum}>03</span>
                 <span>{lang === 'en' ? 'Biofuels & UCO' : 'Biofuel & UCO'}</span>
               </Link>
-              <Link href="/charcoal/" className={`${styles.floatPill} ${styles.pillBR}`}>
+              <Link
+                href="/charcoal/"
+                className={`${styles.floatPill} ${styles.pillBR} ${portCardOpen ? styles.pillHidden : ''}`}
+              >
                 <span className={styles.floatDot} />
                 <span className={styles.floatNum}>04</span>
                 <span>{lang === 'en' ? 'Charcoal & Agri' : 'Arang & Rempah'}</span>
               </Link>
 
-              <TradeGlobe3D />
+              <TradeGlobe3D onPortOpenChange={setPortCardOpen} />
 
               <span className={styles.globeHint}>
                 {lang === 'en'
