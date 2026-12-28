@@ -143,6 +143,8 @@ function ContactFormInner() {
     const roleParam = searchParams.get('role');
     const divParam = searchParams.get('division');
     const topicParam = searchParams.get('topic');
+    const portParam = searchParams.get('port');
+    const polParam = searchParams.get('pol');
     if (topicParam === 'tradevance-os' || roleParam === 'os') {
       setRole('os');
       setDivision('Tradevance OS Early Access');
@@ -150,6 +152,12 @@ function ContactFormInner() {
     }
     if (roleParam === 'buyer' || roleParam === 'supplier' || roleParam === 'partner') {
       setRole(roleParam);
+    }
+    if (portParam) {
+      setDestination(portParam);
+    }
+    if (polParam) {
+      setSupplierPol(polParam);
     }
     if (divParam === 'charcoal') {
       setDivision('Charcoal & Carbon Products');

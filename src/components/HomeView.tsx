@@ -137,8 +137,8 @@ export function HomeView() {
 
               <span className={styles.globeHint}>
                 {lang === 'en'
-                  ? 'Drag to rotate · Global Trade Corridors'
-                  : 'Geser untuk memutar · Jalur Perdagangan Global'}
+                  ? 'Drag to rotate · Click port for details · +/− or Ctrl+Scroll to zoom'
+                  : 'Geser putar · Klik port untuk detail · +/− atau Ctrl+Scroll zoom'}
               </span>
             </div>
           </div>
