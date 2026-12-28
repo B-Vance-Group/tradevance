@@ -20,7 +20,7 @@ export const SITE_CONFIG = {
   linkedin: 'https://www.linkedin.com/company/tradevance-global-resources/',
   instagram: 'https://www.instagram.com/tradevance.id',
   threads: 'https://www.threads.com/@tradevance.id',
-  tradevanceOsUrl: process.env.NEXT_PUBLIC_TRADEVANCE_OS_URL || 'https://tradevance-os.web.app/',
+  tradevanceOsUrl: process.env.NEXT_PUBLIC_TRADEVANCE_OS_URL || 'https://os.tradevanceglobal.com/',
   gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || 'G-TY3F8K4ZT3',
   formspreeEndpoint: process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT || '',
   sheetsWebhookUrl:
