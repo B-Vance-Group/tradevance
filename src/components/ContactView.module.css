@@ -337,6 +337,271 @@
   gap: 0.75rem;
 }
 
+/* Role-Differentiated Pre-Screening & Document Upload UI */
+.sectionDivider {
+  grid-column: 1 / -1;
+  margin-top: 0.65rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sectionDividerTitle {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.sectionDividerHint {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.policyBanner {
+  margin-bottom: 1.45rem;
+  padding: 0.9rem 1.05rem;
+  background-color: var(--gold-soft);
+  border: 1px solid var(--gold-line);
+  border-left: 3px solid var(--gold);
+  border-radius: 3px;
+  font-size: 0.82rem;
+  line-height: 1.58;
+  color: var(--ink-secondary);
+}
+
+.policyBanner strong {
+  color: var(--ink);
+}
+
+.categoryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.45rem;
+}
+
+.categoryChip {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.68rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background-color: var(--bg-surface);
+  font-size: 0.77rem;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.categoryChip input {
+  accent-color: var(--gold);
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.categoryChipActive {
+  border-color: var(--gold);
+  background-color: var(--gold-soft);
+  color: var(--ink);
+}
+
+.uploadGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.uploadCard {
+  position: relative;
+  border: 1px dashed var(--border-strong);
+  background-color: var(--bg-surface);
+  border-radius: 4px;
+  padding: 0.95rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.uploadCard:hover {
+  border-color: var(--gold-line);
+}
+
+.uploadCardFilled {
+  border-style: solid;
+  border-color: var(--gold);
+  background-color: var(--gold-soft);
+}
+
+.uploadTitle {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.uploadHint {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+.uploadBtnRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+}
+
+.uploadTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.36rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--gold-line);
+  background-color: var(--bg-elevated);
+  color: var(--gold);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.67rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.filePill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.36rem 0.55rem;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--gold-line);
+  border-radius: 3px;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  color: var(--ink);
+}
+
+.fileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.removeFileBtn {
+  background: transparent;
+  border: none;
+  color: var(--status-err);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Pre-Screening Live Score Card */
+.screeningCard {
+  margin-top: 1.4rem;
+  padding: 1.15rem 1.25rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.screeningTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.scoreNumber {
+  font-family: var(--font-mono), monospace;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.tierBadge {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+
+.tier_ready {
+  color: var(--status-ok);
+  background: var(--status-ok-bg);
+}
+
+.tier_review {
+  color: var(--status-warn);
+  background: var(--status-warn-bg);
+}
+
+.tier_incomplete {
+  color: var(--ink-muted);
+  background: var(--bg-elevated);
+}
+
+.scoreTrack {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background-color: var(--border);
+  overflow: hidden;
+}
+
+.scoreFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--gold-grad);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.checkGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.42rem 0.85rem;
+}
+
+.checkItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.42rem;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.check_pass {
+  color: var(--status-ok);
+}
+
+.check_warn {
+  color: var(--status-warn);
+}
+
+.check_missing {
+  color: var(--ink-muted);
+}
+
 @media (max-width: 1020px) {
   .contactGrid {
     grid-template-columns: 1fr;
@@ -344,10 +609,16 @@
 }
 
 @media (max-width: 640px) {
-  .roleRow,
+  .roleRow {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
   .fieldGrid,
   .dispatchGrid,
-  .socialBtns {
+  .socialBtns,
+  .categoryGrid,
+  .uploadGrid,
+  .checkGrid {
     grid-template-columns: 1fr;
   }
 }

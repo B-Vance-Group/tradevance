@@ -6,6 +6,7 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { ScrollProgress } from '@/components/ScrollProgress';
 import { FloatingWhatsApp } from '@/components/FloatingWhatsApp';
+import { SmartConcierge } from '@/components/SmartConcierge';
 import { CursorSpotlight } from '@/components/CursorSpotlight';
 import { SITE_CONFIG } from '@/lib/config';
 import './globals.css';
@@ -174,6 +175,7 @@ gtag('config', '${SITE_CONFIG.gaMeasurementId}', {
           <Header />
           <main id="main-content">{children}</main>
           <Footer />
+          <SmartConcierge />
           <FloatingWhatsApp />
         </PreferencesProvider>
       </body>

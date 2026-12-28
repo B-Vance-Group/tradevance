@@ -115,8 +115,28 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
   ]);
 }
 
+export interface WebhookUploadFile {
+  slotId: string;
+  slotLabel: string;
+  name: string;
+  type: string;
+  size: number;
+  base64: string;
+}
+
+export interface WebhookExtras {
+  jobTitle?: string;
+  website?: string;
+  roleDetails?: string;
+  screeningScore?: number;
+  screeningTier?: string;
+  redFlags?: string[];
+  files?: WebhookUploadFile[];
+}
+
 export async function persistTradeInquiry(
-  payload: TradeInquiryPayload
+  payload: TradeInquiryPayload,
+  extras?: WebhookExtras
 ): Promise<PersistenceResult> {
   const storedChannels: StoredChannel[] = [];
   const errors: ('firestore' | 'formspree' | 'sheets')[] = [];
@@ -124,6 +144,7 @@ export async function persistTradeInquiry(
   const tasks: Promise<void>[] = [];
 
   // 1. Firebase Firestore persistence (tradevance-os / tradevance-web-db)
+  // Strictly sends ONLY the 19 required schema fields matching deployed firestore.rules.
   if (isFirebaseConfigured()) {
     tasks.push(
       (async () => {
@@ -166,6 +187,16 @@ export async function persistTradeInquiry(
                 _subject: `[${payload.referenceId}] Trade Inquiry — ${payload.company}`,
                 _replyto: payload.email,
                 ...payload,
+                ...(extras
+                  ? {
+                      jobTitle: extras.jobTitle || '',
+                      website: extras.website || '',
+                      roleDetails: extras.roleDetails || '',
+                      screeningScore: extras.screeningScore,
+                      screeningTier: extras.screeningTier || '',
+                      uploadedFiles: extras.files?.map((f) => f.name).join(', ') || '',
+                    }
+                  : {}),
               }),
             }),
             6000,
@@ -183,8 +214,9 @@ export async function persistTradeInquiry(
     );
   }
 
-  // 3. Google Sheets + Apps Script auto-email webhook (when configured)
+  // 3. Google Sheets + Google Drive + Apps Script auto-email webhook (when configured)
   if (SITE_CONFIG.sheetsWebhookUrl) {
+    const hasFiles = Boolean(extras?.files && extras.files.length > 0);
     tasks.push(
       (async () => {
         try {
@@ -196,9 +228,12 @@ export async function persistTradeInquiry(
               headers: {
                 'Content-Type': 'text/plain;charset=utf-8',
               },
-              body: JSON.stringify(payload),
+              body: JSON.stringify({
+                ...payload,
+                ...(extras || {}),
+              }),
             }),
-            6000,
+            hasFiles ? 18000 : 7000,
             'sheets'
           );
           storedChannels.push('sheets');

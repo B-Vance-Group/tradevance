@@ -1,9 +1,11 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   CheckCircle2,
+  Circle,
   Clock,
   Copy,
   Download,
@@ -15,6 +17,8 @@ import {
   MessageCircle,
   Phone,
   ShieldCheck,
+  Trash2,
+  Upload,
 } from 'lucide-react';
 import { usePreferences } from './PreferencesProvider';
 import { ThreadsIcon } from './ThreadsIcon';
@@ -31,29 +35,96 @@ import {
   type PersistenceResult,
   type TradeInquiryPayload,
 } from '@/lib/inquiry';
+import {
+  ALLOWED_EXTENSIONS,
+  BUYER_ENTITY_TYPES,
+  BUYER_FREQUENCIES,
+  DOCUMENT_SLOTS_BY_ROLE,
+  evaluatePreScreening,
+  EXPORT_EXPERIENCE_OPTIONS,
+  formatFileSize,
+  INSPECTION_OPTIONS,
+  MAX_FILE_BYTES,
+  MAX_TOTAL_BYTES,
+  OS_INTEREST_OPTIONS,
+  PARTNER_CATEGORIES,
+  SUPPLIER_CATEGORIES,
+  SUPPLIER_OWNERSHIP_TYPES,
+  type AttachedFileItem,
+} from '@/lib/preScreening';
 import styles from './ContactView.module.css';
 
 const STRICT_EMAIL_RE =
   /^[a-zA-Z0-9_%+-]+([.][a-zA-Z0-9_%+-]+)*@[a-zA-Z0-9-]+([.][a-zA-Z0-9-]+)*[.][a-zA-Z]{2,}$/;
 
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      const idx = result.indexOf(',');
+      resolve(idx >= 0 ? result.slice(idx + 1) : result);
+    };
+    reader.onerror = () => reject(new Error('read-failed'));
+    reader.readAsDataURL(file);
+  });
+}
+
 function ContactFormInner() {
   const { lang } = usePreferences();
   const searchParams = useSearchParams();
 
+  // Common identity fields
   const [role, setRole] = useState<InquiryRole>('buyer');
   const [fullName, setFullName] = useState('');
+  const [jobTitle, setJobTitle] = useState('');
   const [company, setCompany] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [officePhone, setOfficePhone] = useState('');
   const [country, setCountry] = useState('');
+  const [website, setWebsite] = useState('');
   const [division, setDivision] = useState('Energy & Petroleum');
+  const [message, setMessage] = useState('');
+
+  // Buyer RFQ fields
+  const [buyerEntity, setBuyerEntity] = useState(BUYER_ENTITY_TYPES[0].value);
   const [productSpec, setProductSpec] = useState('');
   const [volume, setVolume] = useState('');
+  const [buyerFrequency, setBuyerFrequency] = useState(BUYER_FREQUENCIES[0].value);
   const [incoterms, setIncoterms] = useState('To Be Discussed');
   const [destination, setDestination] = useState('');
   const [paymentTerm, setPaymentTerm] = useState('Subject to Contract');
-  const [message, setMessage] = useState('');
-  const [consent, setConsent] = useState(false);
+  const [inspectionPref, setInspectionPref] = useState(INSPECTION_OPTIONS[0].value);
+  const [deliveryWindow, setDeliveryWindow] = useState('');
+
+  // Supplier Registration fields (aligned with official Tradevance PDF Form)
+  const [supplierOwnership, setSupplierOwnership] = useState(SUPPLIER_OWNERSHIP_TYPES[0].value);
+  const [supplierRelation, setSupplierRelation] = useState('');
+  const [supplierCategories, setSupplierCategories] = useState<string[]>([]);
+  const [supplierOrigin, setSupplierOrigin] = useState('');
+  const [supplierCapacity, setSupplierCapacity] = useState('');
+  const [supplierPol, setSupplierPol] = useState('');
+  const [supplierExportExp, setSupplierExportExp] = useState(EXPORT_EXPERIENCE_OPTIONS[0].value);
+  const [supplierMarkets, setSupplierMarkets] = useState('');
+  const [supplierCerts, setSupplierCerts] = useState('');
+
+  // Service Partner fields
+  const [partnerCategory, setPartnerCategory] = useState(PARTNER_CATEGORIES[0].value);
+  const [partnerRegions, setPartnerRegions] = useState('');
+  const [partnerLicenses, setPartnerLicenses] = useState('');
+  const [partnerSla, setPartnerSla] = useState('');
+
+  // Tradevance OS fields
+  const [osInterest, setOsInterest] = useState(OS_INTEREST_OPTIONS[0].value);
+
+  // Document uploads (Fase 1 -> Google Drive via Apps Script)
+  const [attachedFiles, setAttachedFiles] = useState<AttachedFileItem[]>([]);
+  const [fileError, setFileError] = useState('');
+
+  // Declarations
+  const [consentAccuracy, setConsentAccuracy] = useState(false);
+  const [consentData, setConsentData] = useState(false);
   const [autoOpenWa, setAutoOpenWa] = useState(true);
 
   const [submitting, setSubmitting] = useState(false);
@@ -62,16 +133,23 @@ function ContactFormInner() {
     payload: TradeInquiryPayload;
     summary: string;
     result: PersistenceResult;
+    score: number;
+    tierLabel: string;
+    uploadedCount: number;
   } | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    const roleParam = searchParams.get('role');
     const divParam = searchParams.get('division');
     const topicParam = searchParams.get('topic');
-    if (topicParam === 'tradevance-os') {
+    if (topicParam === 'tradevance-os' || roleParam === 'os') {
       setRole('os');
       setDivision('Tradevance OS Early Access');
       return;
+    }
+    if (roleParam === 'buyer' || roleParam === 'supplier' || roleParam === 'partner') {
+      setRole(roleParam);
     }
     if (divParam === 'charcoal') {
       setDivision('Charcoal & Carbon Products');
@@ -81,9 +159,138 @@ function ContactFormInner() {
     }
   }, [searchParams]);
 
+  const docSlots = DOCUMENT_SLOTS_BY_ROLE[role];
+  const totalBytes = useMemo(
+    () => attachedFiles.reduce((acc, f) => acc + f.size, 0),
+    [attachedFiles]
+  );
+
+  const screening = useMemo(
+    () =>
+      evaluatePreScreening({
+        role,
+        fullName,
+        jobTitle,
+        company,
+        email,
+        phone,
+        country,
+        website,
+        productSpec,
+        volume,
+        destination,
+        supplierOwnership,
+        supplierRelation,
+        supplierCategories,
+        supplierOrigin,
+        supplierCapacity,
+        partnerCategory,
+        partnerRegions,
+        partnerLicenses,
+        message,
+        attachedFiles,
+        consentAccuracy,
+        consentData,
+      }),
+    [
+      role,
+      fullName,
+      jobTitle,
+      company,
+      email,
+      phone,
+      country,
+      website,
+      productSpec,
+      volume,
+      destination,
+      supplierOwnership,
+      supplierRelation,
+      supplierCategories,
+      supplierOrigin,
+      supplierCapacity,
+      partnerCategory,
+      partnerRegions,
+      partnerLicenses,
+      message,
+      attachedFiles,
+      consentAccuracy,
+      consentData,
+    ]
+  );
+
+  const toggleSupplierCategory = (cat: string) => {
+    setSupplierCategories((prev) =>
+      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
+    );
+  };
+
+  const handleFileChange = async (
+    slotId: string,
+    slotLabel: string,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    setFileError('');
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const ext = file.name.split('.').pop()?.toLowerCase() || '';
+    if (!ALLOWED_EXTENSIONS.includes(ext)) {
+      setFileError(
+        lang === 'en'
+          ? `Unsupported format (.${ext}). Allowed: ${ALLOWED_EXTENSIONS.join(', ').toUpperCase()}.`
+          : `Format tidak didukung (.${ext}). Gunakan: ${ALLOWED_EXTENSIONS.join(', ').toUpperCase()}.`
+      );
+      return;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      setFileError(
+        lang === 'en'
+          ? `File "${file.name}" exceeds 4 MB limit (${formatFileSize(file.size)}).`
+          : `File "${file.name}" melebihi batas 4 MB (${formatFileSize(file.size)}).`
+      );
+      return;
+    }
+
+    const existingWithoutSlot = attachedFiles.filter((f) => f.slotId !== slotId);
+    const nextTotal = existingWithoutSlot.reduce((a, b) => a + b.size, 0) + file.size;
+    if (nextTotal > MAX_TOTAL_BYTES) {
+      setFileError(
+        lang === 'en'
+          ? 'Combined attachment size exceeds 10 MB per submission. Please compress or split files.'
+          : 'Total ukuran seluruh lampiran melebihi 10 MB per pengiriman. Mohon perkecil ukuran file.'
+      );
+      return;
+    }
+
+    try {
+      const base64 = await fileToBase64(file);
+      const item: AttachedFileItem = {
+        slotId,
+        slotLabel,
+        name: file.name,
+        type: file.type || 'application/octet-stream',
+        size: file.size,
+        base64,
+      };
+      setAttachedFiles([...existingWithoutSlot, item]);
+    } catch {
+      setFileError(
+        lang === 'en' ? 'Could not read the selected file.' : 'Gagal membaca file yang dipilih.'
+      );
+    }
+  };
+
+  const removeFile = (slotId: string) => {
+    setAttachedFiles((prev) => prev.filter((f) => f.slotId !== slotId));
+    setFileError('');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setFileError('');
 
     const fn = fullName.trim();
     const co = company.trim();
@@ -95,8 +302,8 @@ function ContactFormInner() {
     if (!fn || !co || !em || !ph || !ct || !msg) {
       setError(
         lang === 'en'
-          ? 'Please complete all required fields marked with *.'
-          : 'Mohon lengkapi seluruh kolom wajib yang bertanda *.'
+          ? 'Please complete all required corporate contact fields marked with *.'
+          : 'Mohon lengkapi seluruh kolom kontak wajib bertanda *.'
       );
       return;
     }
@@ -111,35 +318,119 @@ function ContactFormInner() {
     if (ph.length < 5) {
       setError(
         lang === 'en'
-          ? 'Please enter a valid phone / WhatsApp number (at least 5 characters).'
-          : 'Mohon masukkan nomor telepon / WhatsApp yang valid (minimal 5 karakter).'
+          ? 'Please enter a valid phone / WhatsApp number.'
+          : 'Mohon masukkan nomor telepon / WhatsApp yang valid.'
       );
       return;
     }
     if (!STRICT_EMAIL_RE.test(em)) {
       setError(
         lang === 'en'
-          ? 'Please enter a valid corporate email address.'
-          : 'Mohon masukkan alamat email perusahaan yang valid.'
+          ? 'Please enter a valid email address.'
+          : 'Mohon masukkan alamat email yang valid.'
+      );
+      return;
+    }
+    if (role === 'supplier') {
+      if (supplierCategories.length === 0) {
+        setError(
+          lang === 'en'
+            ? 'Please select at least one commodity category you can supply.'
+            : 'Mohon pilih minimal satu kategori komoditas yang dapat dipasok.'
+        );
+        return;
+      }
+      if (supplierRelation.trim().length < 5 || supplierOrigin.trim().length < 3 || supplierCapacity.trim().length < 3) {
+        setError(
+          lang === 'en'
+            ? 'Please complete supplier relationship, origin/products, and supply capacity.'
+            : 'Mohon lengkapi hubungan sumber pasokan, produk/asal, dan kapasitas pasokan.'
+        );
+        return;
+      }
+    }
+    if (role === 'partner' && partnerRegions.trim().length < 3) {
+      setError(
+        lang === 'en'
+          ? 'Please specify your operating ports or coverage regions.'
+          : 'Mohon sebutkan pelabuhan atau wilayah cakupan layanan Anda.'
       );
       return;
     }
     if (msg.length < 5) {
       setError(
         lang === 'en'
-          ? 'Please include at least 5 characters in the details field.'
-          : 'Mohon tulis detail tambahan minimal 5 karakter.'
+          ? 'Please include at least 5 characters in the notes/details field.'
+          : 'Mohon isi catatan / rincian minimal 5 karakter.'
       );
       return;
     }
-    if (!consent) {
+    if (!consentAccuracy || !consentData) {
       setError(
         lang === 'en'
-          ? 'Please acknowledge the conditional verification notice before continuing.'
-          : 'Mohon centang pernyataan pemahaman verifikasi dan kontrak tertulis terlebih dahulu.'
+          ? 'Please check both the accuracy declaration and data processing consent before submitting.'
+          : 'Mohon centang pernyataan kebenaran data dan persetujuan pengolahan data terlebih dahulu.'
       );
       return;
     }
+
+    // Build structured role-specific metadata string (fits cleanly inside Firestore 19-field limits & Sheets)
+    const roleDetailLines: string[] = [];
+    if (jobTitle.trim()) roleDetailLines.push(`PIC Title: ${jobTitle.trim()}`);
+    if (officePhone.trim()) roleDetailLines.push(`Office Phone: ${officePhone.trim()}`);
+    if (website.trim()) roleDetailLines.push(`Website/LinkedIn: ${website.trim()}`);
+
+    let packedDivision = division;
+    let packedProductSpec = productSpec.trim();
+    let packedVolume = volume.trim();
+    let packedDest = destination.trim();
+    let packedPayment = paymentTerm;
+
+    if (role === 'buyer') {
+      roleDetailLines.push(`Entity Type: ${buyerEntity}`);
+      roleDetailLines.push(`Frequency: ${buyerFrequency}`);
+      roleDetailLines.push(`Inspection: ${inspectionPref}`);
+      if (deliveryWindow.trim()) roleDetailLines.push(`Target Delivery: ${deliveryWindow.trim()}`);
+    } else if (role === 'supplier') {
+      packedDivision = supplierCategories.slice(0, 3).join(', ') || 'Supplier Registration';
+      packedProductSpec = supplierOrigin.trim();
+      packedVolume = supplierCapacity.trim();
+      packedDest = supplierPol.trim();
+      packedPayment = supplierExportExp;
+      roleDetailLines.push(`Ownership: ${supplierOwnership}`);
+      roleDetailLines.push(`Direct Relation: ${supplierRelation.trim()}`);
+      roleDetailLines.push(`Categories: ${supplierCategories.join(', ')}`);
+      if (supplierMarkets.trim()) roleDetailLines.push(`Served Markets: ${supplierMarkets.trim()}`);
+      if (supplierCerts.trim()) roleDetailLines.push(`Certifications: ${supplierCerts.trim()}`);
+    } else if (role === 'partner') {
+      packedDivision = partnerCategory;
+      packedProductSpec = partnerLicenses.trim();
+      packedVolume = partnerSla.trim();
+      packedDest = partnerRegions.trim();
+      packedPayment = 'Service Partnership';
+      roleDetailLines.push(`Service Category: ${partnerCategory}`);
+      if (partnerSla.trim()) roleDetailLines.push(`SLA / Capacity: ${partnerSla.trim()}`);
+    } else {
+      packedDivision = 'Tradevance OS Early Access';
+      packedProductSpec = osInterest;
+      roleDetailLines.push(`OS Focus: ${osInterest}`);
+    }
+
+    const fileNamesSummary = attachedFiles.map((f) => `${f.slotLabel}: ${f.name}`).join('; ');
+    const roleDetailsStr = roleDetailLines.join(' | ');
+    const tierLabel = lang === 'en' ? screening.tierLabelEn : screening.tierLabelId;
+
+    // Pack concise triage summary into Firestore's `message` field (stays strictly <= 5000 chars)
+    const packedMessage = [
+      `[PRE-SCREENING: ${screening.score}/100 · ${screening.tier.toUpperCase()} — Initial Triage Only]`,
+      roleDetailsStr ? `[DETAILS] ${roleDetailsStr}` : '',
+      fileNamesSummary ? `[ATTACHMENTS (${attachedFiles.length})] ${fileNamesSummary}` : '[ATTACHMENTS] None',
+      '',
+      msg,
+    ]
+      .filter((line) => line !== undefined)
+      .join('\n')
+      .slice(0, 4950);
 
     setSubmitting(true);
     const payload: TradeInquiryPayload = {
@@ -150,36 +441,55 @@ function ContactFormInner() {
       email: em.slice(0, 320),
       phone: ph.slice(0, 50),
       country: ct.slice(0, 100),
-      division: division.slice(0, 120),
-      productSpec: productSpec.trim().slice(0, 400),
-      volume: volume.trim().slice(0, 160),
-      incoterms: incoterms.slice(0, 60),
-      destination: destination.trim().slice(0, 200),
-      paymentTerm: paymentTerm.slice(0, 120),
-      message: msg.slice(0, 5000),
+      division: packedDivision.slice(0, 120),
+      productSpec: packedProductSpec.slice(0, 400),
+      volume: packedVolume.slice(0, 160),
+      incoterms: (role === 'os' || role === 'partner' ? 'N/A' : incoterms).slice(0, 60),
+      destination: packedDest.slice(0, 200),
+      paymentTerm: packedPayment.slice(0, 120),
+      message: packedMessage,
       lang,
       createdAtIso: new Date().toISOString(),
     };
 
-    const result = await persistTradeInquiry(payload);
+    const result = await persistTradeInquiry(payload, {
+      jobTitle: jobTitle.trim(),
+      website: website.trim(),
+      roleDetails: roleDetailsStr,
+      screeningScore: screening.score,
+      screeningTier: screening.tierLabelEn,
+      redFlags: screening.redFlagsEn,
+      files: attachedFiles,
+    });
+
     const summary = formatInquirySummary(payload);
     trackEvent('generate_lead', {
       inquiry_role: payload.role,
       division: payload.division,
       country: payload.country,
       lang: payload.lang,
+      screening_score: screening.score,
+      screening_tier: screening.tier,
+      attached_docs: attachedFiles.length,
       firestore_saved: result.storedChannels.includes('firestore'),
-      formspree_saved: result.storedChannels.includes('formspree'),
       sheets_saved: result.storedChannels.includes('sheets'),
     });
-    setSubmitted({ payload, summary, result });
+
+    setSubmitted({
+      payload,
+      summary,
+      result,
+      score: screening.score,
+      tierLabel,
+      uploadedCount: attachedFiles.length,
+    });
     setSubmitting(false);
 
     if (autoOpenWa) {
       try {
         window.open(buildWhatsAppUrl(summary), '_blank', 'noopener,noreferrer');
       } catch {
-        // Popup blocker may intercept async open; prominent button remains visible below
+        // Popup blocker safe fallback
       }
     }
   };
@@ -191,7 +501,7 @@ function ContactFormInner() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
-      // ignore clipboard restrictions
+      // ignore
     }
   };
 
@@ -211,13 +521,32 @@ function ContactFormInner() {
   const sheetSaved = submitted?.result.storedChannels.includes('sheets');
   const cloudStored = Boolean(dbSaved || emailSaved || sheetSaved);
 
+  const roleHeaderDesc: Record<InquiryRole, { en: string; id: string }> = {
+    buyer: {
+      en: 'Structured RFQ for industrial end-buyers, authorized corporate mandates, and licensed importers.',
+      id: 'RFQ terstruktur untuk pembeli industri (end-buyer), mandat resmi, dan importir berizin.',
+    },
+    supplier: {
+      en: 'Direct supplier qualification — manufacturers, resource owners, plantations, authorized distributors (LoA), and direct stockists.',
+      id: 'Kualifikasi pemasok langsung — produsen, pemilik tambang/sumber daya, perkebunan, distributor resmi (LoA), & pemilik stok.',
+    },
+    partner: {
+      en: 'Onboarding for independent logistics, surveyors, accredited labs, customs brokers (PPJK), trade finance, and legal partners.',
+      id: 'Pendaftaran mitra logistik, surveyor inspeksi, lab uji terakreditasi, PPJK, trade finance, dan konsultan hukum.',
+    },
+    os: {
+      en: 'Early access waitlist for the upcoming Tradevance OS digital trade workspace (separate layer).',
+      id: 'Daftar tunggu akses awal untuk lapisan digital Tradevance OS (platform terpisah).',
+    },
+  };
+
   return (
     <div className={styles.formPanel}>
       {!submitted ? (
         <form onSubmit={handleSubmit} noValidate id="trade-inquiry-form">
           <div className={styles.formHeader}>
             <h2 className={styles.formTitle}>{UI_COPY.contact.formTitle[lang]}</h2>
-            <p className={styles.formNote}>{UI_COPY.contact.formNote[lang]}</p>
+            <p className={styles.formNote}>{roleHeaderDesc[role][lang]}</p>
           </div>
 
           <div className={styles.roleRow} role="radiogroup" aria-label="Inquiry role">
@@ -230,6 +559,9 @@ function ContactFormInner() {
                 aria-checked={role === r.id}
                 onClick={() => {
                   setRole(r.id);
+                  setAttachedFiles([]);
+                  setFileError('');
+                  setError('');
                   if (r.id === 'os') setDivision('Tradevance OS Early Access');
                 }}
                 className={`${styles.roleBtn} ${role === r.id ? styles.roleBtnActive : ''}`}
@@ -239,7 +571,38 @@ function ContactFormInner() {
             ))}
           </div>
 
+          {role === 'supplier' && (
+            <div className={styles.policyBanner} id="supplier-policy-banner">
+              <strong>
+                {lang === 'en'
+                  ? 'Direct Supply Policy & Data Safety:'
+                  : 'Kebijakan Pemasok Langsung & Keamanan Data:'}
+              </strong>{' '}
+              {lang === 'en'
+                ? 'Tradevance does NOT accept unverified brokers, mediators, or independent traders without direct ownership, control, or written principal authorization. Do not upload passwords or banking credentials; confidential parts of supporting documents may be redacted.'
+                : 'Tradevance TIDAK menerima broker, mediator, atau perantara tanpa kepemilikan, penguasaan, atau otorisasi tertulis langsung. Jangan unggah password atau kredensial perbankan; bagian rahasia pada dokumen pendukung boleh disamarkan.'}
+            </div>
+          )}
+
+          {role === 'buyer' && (
+            <div className={styles.policyBanner}>
+              <strong>
+                {lang === 'en' ? 'Initial Triage Only:' : 'Penyaringan Awal (Tahap 1):'}
+              </strong>{' '}
+              {lang === 'en'
+                ? 'No bank POF or BCL is required at this initial RFQ stage. All pricing, allocation, and shipping terms are issued strictly per transaction under written contract.'
+                : 'Tidak perlu melampirkan bukti dana (POF/BCL) pada tahap RFQ awal ini. Harga, alokasi, dan pengapalan hanya diterbitkan per transaksi di bawah kontrak tertulis.'}
+            </div>
+          )}
+
           <div className={styles.fieldGrid}>
+            {/* Section 1: Corporate Identity */}
+            <div className={styles.sectionDivider} style={{ marginTop: 0, paddingTop: '0.2rem', borderTop: 'none' }}>
+              <span className={styles.sectionDividerTitle}>
+                {lang === 'en' ? '01 / Corporate Identity & PIC' : '01 / Identitas Perusahaan & PIC'}
+              </span>
+            </div>
+
             <div className={styles.field}>
               <label htmlFor="inq-fullname" className={styles.label}>
                 {UI_COPY.contact.fields.fullName[lang]}
@@ -251,7 +614,21 @@ function ContactFormInner() {
                 className={styles.input}
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder={lang === 'en' ? 'Your full name' : 'Nama lengkap Anda'}
+                placeholder={lang === 'en' ? 'Authorized contact person' : 'Nama lengkap penanggung jawab'}
+              />
+            </div>
+
+            <div className={styles.field}>
+              <label htmlFor="inq-jobtitle" className={styles.label}>
+                {lang === 'en' ? 'Job Title / Position' : 'Jabatan / Posisi'}
+              </label>
+              <input
+                id="inq-jobtitle"
+                type="text"
+                className={styles.input}
+                value={jobTitle}
+                onChange={(e) => setJobTitle(e.target.value)}
+                placeholder={lang === 'en' ? 'e.g., Director / Procurement Manager' : 'mis. Direktur / Manajer Pengadaan'}
               />
             </div>
 
@@ -266,7 +643,22 @@ function ContactFormInner() {
                 className={styles.input}
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
-                placeholder={lang === 'en' ? 'Registered company name' : 'Nama badan usaha'}
+                placeholder={lang === 'en' ? 'Registered legal company name' : 'Nama resmi badan usaha'}
+              />
+            </div>
+
+            <div className={styles.field}>
+              <label htmlFor="inq-country" className={styles.label}>
+                {UI_COPY.contact.fields.country[lang]}
+              </label>
+              <input
+                id="inq-country"
+                type="text"
+                required
+                className={styles.input}
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                placeholder={lang === 'en' ? 'Country of registration' : 'Negara tempat terdaftar'}
               />
             </div>
 
@@ -300,53 +692,92 @@ function ContactFormInner() {
               />
             </div>
 
-            <div className={styles.field}>
-              <label htmlFor="inq-country" className={styles.label}>
-                {UI_COPY.contact.fields.country[lang]}
-              </label>
-              <input
-                id="inq-country"
-                type="text"
-                required
-                className={styles.input}
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-                placeholder={lang === 'en' ? 'e.g., Singapore / Indonesia / UAE' : 'mis. Indonesia / Singapura / UEA'}
-              />
-            </div>
-
-            <div className={styles.field}>
-              <label htmlFor="inq-division" className={styles.label}>
-                {UI_COPY.contact.fields.division[lang]}
-              </label>
-              <select
-                id="inq-division"
-                className={styles.select}
-                value={division}
-                onChange={(e) => setDivision(e.target.value)}
-              >
-                {DIVISIONS.map((d) => (
-                  <option key={d.id} value={d.shortTitle.en}>
-                    {d.num} · {d.shortTitle[lang]}
-                  </option>
-                ))}
-                <option value="Charcoal & Carbon Products">
-                  {lang === 'en' ? 'Strategic · Charcoal & Carbon Products' : 'Strategis · Arang & Produk Karbon'}
-                </option>
-                <option value="Tradevance OS Early Access">
-                  {lang === 'en' ? 'Platform · Tradevance OS Early Access' : 'Platform · Akses Awal Tradevance OS'}
-                </option>
-                <option value="General Corporate Inquiry">
-                  {lang === 'en' ? 'General Corporate Inquiry' : 'Pertanyaan Korporasi Umum'}
-                </option>
-              </select>
-            </div>
-
             {role !== 'os' && (
               <>
                 <div className={styles.field}>
+                  <label htmlFor="inq-officephone" className={styles.label}>
+                    {lang === 'en' ? 'Office Landline (Optional)' : 'Telepon Kantor (Opsional)'}
+                  </label>
+                  <input
+                    id="inq-officephone"
+                    type="tel"
+                    className={styles.input}
+                    value={officePhone}
+                    onChange={(e) => setOfficePhone(e.target.value)}
+                    placeholder="+62 21-..."
+                  />
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-website" className={styles.label}>
+                    {lang === 'en' ? 'Company Website / LinkedIn' : 'Website / LinkedIn Perusahaan'}
+                  </label>
+                  <input
+                    id="inq-website"
+                    type="url"
+                    className={styles.input}
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                    placeholder="https://company.com"
+                  />
+                </div>
+              </>
+            )}
+
+            {/* Section 2: BUYER RFQ */}
+            {role === 'buyer' && (
+              <>
+                <div className={styles.sectionDivider}>
+                  <span className={styles.sectionDividerTitle}>
+                    {lang === 'en' ? '02 / Buyer RFQ Specification' : '02 / Spesifikasi RFQ Pembeli'}
+                  </span>
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-buyer-entity" className={styles.label}>
+                    {lang === 'en' ? 'Buyer Role / Entity Type' : 'Peran Pembeli / Tipe Entitas'}
+                  </label>
+                  <select
+                    id="inq-buyer-entity"
+                    className={styles.select}
+                    value={buyerEntity}
+                    onChange={(e) => setBuyerEntity(e.target.value)}
+                  >
+                    {BUYER_ENTITY_TYPES.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o[lang]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-division" className={styles.label}>
+                    {UI_COPY.contact.fields.division[lang]}
+                  </label>
+                  <select
+                    id="inq-division"
+                    className={styles.select}
+                    value={division}
+                    onChange={(e) => setDivision(e.target.value)}
+                  >
+                    {DIVISIONS.map((d) => (
+                      <option key={d.id} value={d.shortTitle.en}>
+                        {d.num} · {d.shortTitle[lang]}
+                      </option>
+                    ))}
+                    <option value="Charcoal & Carbon Products">
+                      {lang === 'en' ? 'Strategic · Charcoal & Carbon Products' : 'Strategis · Arang & Produk Karbon'}
+                    </option>
+                    <option value="General Corporate Inquiry">
+                      {lang === 'en' ? 'General Procurement Inquiry' : 'Pertanyaan Pengadaan Umum'}
+                    </option>
+                  </select>
+                </div>
+
+                <div className={styles.field}>
                   <label htmlFor="inq-product" className={styles.label}>
-                    {UI_COPY.contact.fields.productSpec[lang]}
+                    {lang === 'en' ? 'Product, Grade & HS Code *' : 'Produk, Grade & HS Code *'}
                   </label>
                   <input
                     id="inq-product"
@@ -354,17 +785,13 @@ function ContactFormInner() {
                     className={styles.input}
                     value={productSpec}
                     onChange={(e) => setProductSpec(e.target.value)}
-                    placeholder={
-                      lang === 'en'
-                        ? 'e.g., Coconut shell cube 25mm, EN590, UCO'
-                        : 'mis. Briket kubus 25mm, EN590, UCO'
-                    }
+                    placeholder={lang === 'en' ? 'e.g., Coconut charcoal cube 25mm, EN590 10PPM' : 'mis. Briket kubus 25mm, EN590 10PPM'}
                   />
                 </div>
 
                 <div className={styles.field}>
                   <label htmlFor="inq-volume" className={styles.label}>
-                    {UI_COPY.contact.fields.volume[lang]}
+                    {lang === 'en' ? 'Volume per Shipment *' : 'Volume per Pengiriman *'}
                   </label>
                   <input
                     id="inq-volume"
@@ -372,8 +799,26 @@ function ContactFormInner() {
                     className={styles.input}
                     value={volume}
                     onChange={(e) => setVolume(e.target.value)}
-                    placeholder={lang === 'en' ? 'e.g., 1 x 20ft FCL / 5,000 MT' : 'mis. 1 x 20ft FCL / 5.000 MT'}
+                    placeholder={lang === 'en' ? 'e.g., 2 x 20ft FCL / 5,000 MT' : 'mis. 2 x 20ft FCL / 5.000 MT'}
                   />
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-frequency" className={styles.label}>
+                    {lang === 'en' ? 'Purchase Frequency' : 'Frekuensi Pembelian'}
+                  </label>
+                  <select
+                    id="inq-frequency"
+                    className={styles.select}
+                    value={buyerFrequency}
+                    onChange={(e) => setBuyerFrequency(e.target.value)}
+                  >
+                    {BUYER_FREQUENCIES.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o[lang]}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className={styles.field}>
@@ -391,12 +836,13 @@ function ContactFormInner() {
                     <option value="CIF">CIF</option>
                     <option value="CFR">CFR</option>
                     <option value="EXW">EXW</option>
+                    <option value="DAP">DAP</option>
                   </select>
                 </div>
 
                 <div className={styles.field}>
                   <label htmlFor="inq-destination" className={styles.label}>
-                    {UI_COPY.contact.fields.destination[lang]}
+                    {lang === 'en' ? 'Destination Port (POD)' : 'Pelabuhan Tujuan (POD)'}
                   </label>
                   <input
                     id="inq-destination"
@@ -404,11 +850,25 @@ function ContactFormInner() {
                     className={styles.input}
                     value={destination}
                     onChange={(e) => setDestination(e.target.value)}
-                    placeholder={lang === 'en' ? 'e.g., Port of Tanjung Priok / Jebel Ali' : 'mis. Tanjung Priok / Jebel Ali'}
+                    placeholder="e.g., Jebel Ali / Rotterdam / Qingdao"
                   />
                 </div>
 
-                <div className={`${styles.field} ${styles.fieldFull}`}>
+                <div className={styles.field}>
+                  <label htmlFor="inq-delivery" className={styles.label}>
+                    {lang === 'en' ? 'Target Delivery Window' : 'Target Jadwal Pengiriman'}
+                  </label>
+                  <input
+                    id="inq-delivery"
+                    type="text"
+                    className={styles.input}
+                    value={deliveryWindow}
+                    onChange={(e) => setDeliveryWindow(e.target.value)}
+                    placeholder={lang === 'en' ? 'e.g., Q1 2027 / Within 45 days' : 'mis. Q1 2027 / 45 hari'}
+                  />
+                </div>
+
+                <div className={styles.field}>
                   <label htmlFor="inq-payment" className={styles.label}>
                     {UI_COPY.contact.fields.paymentTerm[lang]}
                   </label>
@@ -422,20 +882,384 @@ function ContactFormInner() {
                       {lang === 'en' ? 'Subject to Contract & Verification' : 'Tunduk pada Kontrak & Verifikasi'}
                     </option>
                     <option value="Irrevocable LC at Sight">Irrevocable LC at Sight</option>
+                    <option value="Usance LC">Usance LC (Agreed Tenor)</option>
+                    <option value="SBLC (Guarantee)">SBLC (Agreed Bank)</option>
                     <option value="TT / Bank Transfer (Agreed Milestones)">
-                      {lang === 'en' ? 'Bank Transfer / TT (Agreed Milestones)' : 'Transfer Bank / TT (Sesuai Kesepakatan)'}
+                      {lang === 'en' ? 'Bank Transfer / TT (Milestones)' : 'Transfer Bank / TT (Bertahap)'}
                     </option>
-                    <option value="Other Negotiable Instrument">
-                      {lang === 'en' ? 'Other Negotiable Instrument' : 'Instrumen Lain yang Dinegosiasikan'}
-                    </option>
+                  </select>
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-inspection" className={styles.label}>
+                    {lang === 'en' ? 'Inspection Preference' : 'Preferensi Inspeksi'}
+                  </label>
+                  <select
+                    id="inq-inspection"
+                    className={styles.select}
+                    value={inspectionPref}
+                    onChange={(e) => setInspectionPref(e.target.value)}
+                  >
+                    {INSPECTION_OPTIONS.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o[lang]}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </>
             )}
 
+            {/* Section 2: SUPPLIER REGISTRATION (Full alignment with official PDF) */}
+            {role === 'supplier' && (
+              <>
+                <div className={styles.sectionDivider}>
+                  <span className={styles.sectionDividerTitle}>
+                    {lang === 'en' ? '02 / Direct Supplier Qualification' : '02 / Kualifikasi Direct Supplier'}
+                  </span>
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-sup-owner" className={styles.label}>
+                    {lang === 'en' ? 'Supply Chain Position / Ownership *' : 'Posisi Rantai Pasok / Kepemilikan *'}
+                  </label>
+                  <select
+                    id="inq-sup-owner"
+                    className={styles.select}
+                    value={supplierOwnership}
+                    onChange={(e) => setSupplierOwnership(e.target.value)}
+                  >
+                    {SUPPLIER_OWNERSHIP_TYPES.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o[lang]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-sup-exp" className={styles.label}>
+                    {lang === 'en' ? 'Export Experience *' : 'Pengalaman Ekspor *'}
+                  </label>
+                  <select
+                    id="inq-sup-exp"
+                    className={styles.select}
+                    value={supplierExportExp}
+                    onChange={(e) => setSupplierExportExp(e.target.value)}
+                  >
+                    {EXPORT_EXPERIENCE_OPTIONS.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o[lang]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className={`${styles.field} ${styles.fieldFull}`}>
+                  <label htmlFor="inq-sup-rel" className={styles.label}>
+                    {lang === 'en'
+                      ? 'Relationship to Producer / Resource Owner / Principal *'
+                      : 'Hubungan Langsung dengan Produsen / Pemilik Sumber Daya *'}
+                  </label>
+                  <textarea
+                    id="inq-sup-rel"
+                    className={styles.textarea}
+                    style={{ minHeight: 82 }}
+                    value={supplierRelation}
+                    onChange={(e) => setSupplierRelation(e.target.value)}
+                    placeholder={
+                      lang === 'en'
+                        ? 'e.g., Owned factory, active mine/plantation concession, official principal appointment letter (LoA), or direct inventory.'
+                        : 'Contoh: fasilitas produksi sendiri, tambang/kebun yang dikelola sendiri, penunjukan resmi principal (LoA), atau stok milik sendiri.'
+                    }
+                  />
+                </div>
+
+                <div className={styles.sectionDivider}>
+                  <span className={styles.sectionDividerTitle}>
+                    {lang === 'en' ? '03 / Commodities, Capacity & Ports' : '03 / Komoditas, Kapasitas & Pelabuhan'}
+                  </span>
+                  <span className={styles.sectionDividerHint}>
+                    {supplierCategories.length} {lang === 'en' ? 'selected' : 'dipilih'}
+                  </span>
+                </div>
+
+                <div className={`${styles.field} ${styles.fieldFull}`}>
+                  <span className={styles.label}>
+                    {lang === 'en' ? 'Commodity Categories (Select all that apply) *' : 'Kategori Komoditas (Pilih yang sesuai) *'}
+                  </span>
+                  <div className={styles.categoryGrid}>
+                    {SUPPLIER_CATEGORIES.map((cat) => {
+                      const active = supplierCategories.includes(cat);
+                      return (
+                        <label
+                          key={cat}
+                          className={`${styles.categoryChip} ${active ? styles.categoryChipActive : ''}`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={active}
+                            onChange={() => toggleSupplierCategory(cat)}
+                          />
+                          <span>{cat}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className={`${styles.field} ${styles.fieldFull}`}>
+                  <label htmlFor="inq-sup-origin" className={styles.label}>
+                    {lang === 'en'
+                      ? 'Product Names, Grade / Spec & Country/Region of Origin *'
+                      : 'Nama Produk, Grade/Spesifikasi & Asal Wilayah/Negara *'}
+                  </label>
+                  <textarea
+                    id="inq-sup-origin"
+                    className={styles.textarea}
+                    style={{ minHeight: 82 }}
+                    value={supplierOrigin}
+                    onChange={(e) => setSupplierOrigin(e.target.value)}
+                    placeholder={
+                      lang === 'en'
+                        ? 'e.g., Sulphur — Granular 99.5% (Cilacap, Central Java); Nickel Ore — Ni 1.8% (Morowali, Central Sulawesi)'
+                        : 'mis. Sulphur — Granular 99.5% (Cilacap, Jawa Tengah); Nickel Ore — Ni 1.8% (Morowali, Sulawesi Tengah)'
+                    }
+                  />
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-sup-cap" className={styles.label}>
+                    {lang === 'en' ? 'Production / Stock / Supply Capacity *' : 'Kapasitas Produksi / Stok / Pasokan *'}
+                  </label>
+                  <input
+                    id="inq-sup-cap"
+                    type="text"
+                    className={styles.input}
+                    value={supplierCapacity}
+                    onChange={(e) => setSupplierCapacity(e.target.value)}
+                    placeholder="e.g., 5,000 MT/month · MOQ 1 FCL"
+                  />
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-sup-pol" className={styles.label}>
+                    {lang === 'en' ? 'Loading Port (POL) & Incoterms' : 'Pelabuhan Muat (POL) & Incoterms'}
+                  </label>
+                  <input
+                    id="inq-sup-pol"
+                    type="text"
+                    className={styles.input}
+                    value={supplierPol}
+                    onChange={(e) => setSupplierPol(e.target.value)}
+                    placeholder="e.g., Tanjung Perak / Dumai (FOB, CIF)"
+                  />
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-sup-markets" className={styles.label}>
+                    {lang === 'en' ? 'Markets / Countries Served' : 'Negara / Pasar yang Dilayani'}
+                  </label>
+                  <input
+                    id="inq-sup-markets"
+                    type="text"
+                    className={styles.input}
+                    value={supplierMarkets}
+                    onChange={(e) => setSupplierMarkets(e.target.value)}
+                    placeholder="e.g., China, Japan, UAE, EU"
+                  />
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-sup-certs" className={styles.label}>
+                    {lang === 'en' ? 'Licenses / Certifications (Optional)' : 'Izin / Sertifikasi (Opsional)'}
+                  </label>
+                  <input
+                    id="inq-sup-certs"
+                    type="text"
+                    className={styles.input}
+                    value={supplierCerts}
+                    onChange={(e) => setSupplierCerts(e.target.value)}
+                    placeholder="e.g., NIB, IUP, ISCC, ISO, SVLK, Halal"
+                  />
+                </div>
+              </>
+            )}
+
+            {/* Section 2: SERVICE PARTNER */}
+            {role === 'partner' && (
+              <>
+                <div className={styles.sectionDivider}>
+                  <span className={styles.sectionDividerTitle}>
+                    {lang === 'en' ? '02 / Service Capability & Accreditation' : '02 / Kapabilitas & Akreditasi Layanan'}
+                  </span>
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-partner-cat" className={styles.label}>
+                    {lang === 'en' ? 'Service Category *' : 'Kategori Layanan *'}
+                  </label>
+                  <select
+                    id="inq-partner-cat"
+                    className={styles.select}
+                    value={partnerCategory}
+                    onChange={(e) => setPartnerCategory(e.target.value)}
+                  >
+                    {PARTNER_CATEGORIES.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o[lang]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-partner-reg" className={styles.label}>
+                    {lang === 'en' ? 'Operating Ports / Regions *' : 'Pelabuhan / Wilayah Cakupan *'}
+                  </label>
+                  <input
+                    id="inq-partner-reg"
+                    type="text"
+                    className={styles.input}
+                    value={partnerRegions}
+                    onChange={(e) => setPartnerRegions(e.target.value)}
+                    placeholder="e.g., All Indonesia POLs, Singapore, Dubai"
+                  />
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-partner-lic" className={styles.label}>
+                    {lang === 'en' ? 'Licenses / Accreditations' : 'Lisensi / Akreditasi'}
+                  </label>
+                  <input
+                    id="inq-partner-lic"
+                    type="text"
+                    className={styles.input}
+                    value={partnerLicenses}
+                    onChange={(e) => setPartnerLicenses(e.target.value)}
+                    placeholder="e.g., SIUJPT, PPJK, ISO/IEC 17025, KAN"
+                  />
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-partner-sla" className={styles.label}>
+                    {lang === 'en' ? 'Core Services & Indicative SLA' : 'Layanan Utama & SLA Indikatif'}
+                  </label>
+                  <input
+                    id="inq-partner-sla"
+                    type="text"
+                    className={styles.input}
+                    value={partnerSla}
+                    onChange={(e) => setPartnerSla(e.target.value)}
+                    placeholder="e.g., Vessel chartering, pre-shipment COA 48h"
+                  />
+                </div>
+              </>
+            )}
+
+            {/* Section 2: TRADEVANCE OS */}
+            {role === 'os' && (
+              <>
+                <div className={styles.sectionDivider}>
+                  <span className={styles.sectionDividerTitle}>
+                    {lang === 'en' ? '02 / Tradevance OS Interest' : '02 / Minat Tradevance OS'}
+                  </span>
+                </div>
+                <div className={`${styles.field} ${styles.fieldFull}`}>
+                  <label htmlFor="inq-os-interest" className={styles.label}>
+                    {lang === 'en' ? 'Primary Workspace Focus' : 'Fokus Utama Workspace'}
+                  </label>
+                  <select
+                    id="inq-os-interest"
+                    className={styles.select}
+                    value={osInterest}
+                    onChange={(e) => setOsInterest(e.target.value)}
+                  >
+                    {OS_INTEREST_OPTIONS.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o[lang]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </>
+            )}
+
+            {/* Document Upload Section (Role-specific) */}
+            {docSlots.length > 0 && (
+              <>
+                <div className={styles.sectionDivider}>
+                  <span className={styles.sectionDividerTitle}>
+                    {lang === 'en'
+                      ? 'Initial Verification Documents (Private Google Drive)'
+                      : 'Dokumen Tahap Awal (Google Drive Privat)'}
+                  </span>
+                  <span className={styles.sectionDividerHint}>
+                    {formatFileSize(totalBytes)} / 10 MB
+                  </span>
+                </div>
+
+                <div className={`${styles.field} ${styles.fieldFull}`}>
+                  <div className={styles.uploadGrid}>
+                    {docSlots.map((slot) => {
+                      const existing = attachedFiles.find((f) => f.slotId === slot.id);
+                      const inputId = `upload-${slot.id}`;
+                      const slotLabel = lang === 'en' ? slot.labelEn : slot.labelId;
+                      return (
+                        <div
+                          key={slot.id}
+                          className={`${styles.uploadCard} ${existing ? styles.uploadCardFilled : ''}`}
+                        >
+                          <div className={styles.uploadTitle}>{slotLabel}</div>
+                          <div className={styles.uploadHint}>
+                            {lang === 'en' ? slot.hintEn : slot.hintId}
+                          </div>
+                          {existing ? (
+                            <div className={styles.filePill}>
+                              <span className={styles.fileName}>
+                                {existing.name} ({formatFileSize(existing.size)})
+                              </span>
+                              <button
+                                type="button"
+                                className={styles.removeFileBtn}
+                                onClick={() => removeFile(slot.id)}
+                                aria-label={`Remove ${existing.name}`}
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          ) : (
+                            <div className={styles.uploadBtnRow}>
+                              <label htmlFor={inputId} className={styles.uploadTrigger}>
+                                <Upload size={12} />
+                                {lang === 'en' ? 'Choose File' : 'Pilih File'}
+                              </label>
+                              <input
+                                id={inputId}
+                                type="file"
+                                accept={slot.accept}
+                                style={{ display: 'none' }}
+                                onChange={(e) => handleFileChange(slot.id, slot.labelEn.replace(' *', ''), e)}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {fileError && (
+                    <div className={styles.errorBanner} role="alert" style={{ marginTop: '0.65rem' }}>
+                      {fileError}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            {/* Notes / Message */}
             <div className={`${styles.field} ${styles.fieldFull}`}>
               <label htmlFor="inq-message" className={styles.label}>
-                {UI_COPY.contact.fields.message[lang]}
+                {lang === 'en' ? 'Additional Notes / Commercial Context *' : 'Catatan Tambahan / Konteks Komersial *'}
               </label>
               <textarea
                 id="inq-message"
@@ -445,24 +1269,86 @@ function ContactFormInner() {
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder={
                   lang === 'en'
-                    ? 'Share required specs, target delivery window, inspection requirements, or partnership details.'
-                    : 'Tuliskan spesifikasi yang diinginkan, target jadwal pengiriman, kebutuhan inspeksi, atau rincian kemitraan.'
+                    ? 'Include key technical parameters, packaging preferences, inspection timing, or any relevant context.'
+                    : 'Tuliskan parameter teknis utama, kemasan, jadwal inspeksi, atau informasi relevan lainnya.'
                 }
               />
             </div>
           </div>
 
-          <label className={styles.consentRow} htmlFor="inq-consent">
+          {/* Live Fase 1 Pre-Screening Readiness Score Card */}
+          <div className={styles.screeningCard} id="pre-screening-card">
+            <div className={styles.screeningTop}>
+              <div>
+                <div className={styles.sectionDividerTitle}>
+                  {lang === 'en'
+                    ? 'Pre-Screening / Initial Triage Score'
+                    : 'Skor Kesiapan Awal (Pre-Screening)'}
+                </div>
+                <div className={styles.sectionDividerHint} style={{ marginTop: '0.2rem' }}>
+                  {lang === 'en'
+                    ? 'Automated initial check only — final verification is conducted by our team.'
+                    : 'Validasi kelengkapan awal otomatis (Fase 1) — verifikasi akhir dilakukan oleh tim.'}
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                <span className={styles.scoreNumber}>{screening.score}/100</span>
+                <span className={`${styles.tierBadge} ${styles[`tier_${screening.tier}`]}`}>
+                  {lang === 'en' ? screening.tierLabelEn : screening.tierLabelId}
+                </span>
+              </div>
+            </div>
+
+            <div className={styles.scoreTrack} aria-hidden="true">
+              <div className={styles.scoreFill} style={{ width: `${screening.score}%` }} />
+            </div>
+
+            <div className={styles.checkGrid}>
+              {screening.checks.map((c) => (
+                <div key={c.id} className={`${styles.checkItem} ${styles[`check_${c.status}`]}`}>
+                  {c.status === 'pass' ? (
+                    <CheckCircle2 size={14} style={{ flexShrink: 0, marginTop: 2 }} />
+                  ) : c.status === 'warn' ? (
+                    <AlertTriangle size={14} style={{ flexShrink: 0, marginTop: 2 }} />
+                  ) : (
+                    <Circle size={13} style={{ flexShrink: 0, marginTop: 2 }} />
+                  )}
+                  <span>{lang === 'en' ? c.en : c.idLabel}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Dual Declarations (from official Supplier Form + Global KYB Standard) */}
+          <label className={styles.consentRow} htmlFor="inq-consent-accuracy">
             <input
-              id="inq-consent"
+              id="inq-consent-accuracy"
               type="checkbox"
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
+              checked={consentAccuracy}
+              onChange={(e) => setConsentAccuracy(e.target.checked)}
             />
-            <span>{UI_COPY.contact.fields.consent[lang]}</span>
+            <span>
+              {lang === 'en'
+                ? 'I declare that all submitted information is true, accurate, and accountable, and that I am authorized to represent my company in this initial registration/inquiry.'
+                : 'Saya menyatakan bahwa seluruh informasi yang disampaikan benar, akurat, dapat dipertanggungjawabkan, dan saya berwenang mewakili perusahaan dalam proses ini.'}
+            </span>
           </label>
 
-          <label className={styles.consentRow} htmlFor="inq-auto-wa" style={{ marginTop: '0.85rem' }}>
+          <label className={styles.consentRow} htmlFor="inq-consent-data" style={{ marginTop: '0.75rem' }}>
+            <input
+              id="inq-consent-data"
+              type="checkbox"
+              checked={consentData}
+              onChange={(e) => setConsentData(e.target.checked)}
+            />
+            <span>
+              {lang === 'en'
+                ? 'I consent to PT Tradevance Global Resources collecting, storing, and processing these details and documents for pre-screening, verification, and business communication (subject to contract & verification).'
+                : 'Saya menyetujui PT Tradevance Global Resources mengumpulkan, menyimpan, dan memproses informasi serta dokumen untuk pra-seleksi, verifikasi, dan komunikasi bisnis (tunduk pada kontrak & verifikasi).'}
+            </span>
+          </label>
+
+          <label className={styles.consentRow} htmlFor="inq-auto-wa" style={{ marginTop: '0.75rem' }}>
             <input
               id="inq-auto-wa"
               type="checkbox"
@@ -471,8 +1357,8 @@ function ContactFormInner() {
             />
             <span>
               {lang === 'en'
-                ? 'Automatically open WhatsApp (+62 819-1111-0339) after saving my inquiry.'
-                : 'Otomatis buka WhatsApp (+62 819-1111-0339) setelah permintaan tersimpan.'}
+                ? 'Automatically open WhatsApp (+62 819-1111-0339) after recording this inquiry.'
+                : 'Otomatis buka WhatsApp (+62 819-1111-0339) setelah permintaan tercatat.'}
             </span>
           </label>
 
@@ -499,67 +1385,58 @@ function ContactFormInner() {
               <h2 className={styles.formTitle} style={{ marginBottom: '0.15rem' }}>
                 {UI_COPY.contact.successTitle[lang]}
               </h2>
-              <p className={styles.formNote}>{UI_COPY.contact.successLead[lang]}</p>
+              <span className={styles.refBadge}>
+                REF: {submitted.payload.referenceId} · {submitted.score}/100
+              </span>
             </div>
           </div>
 
-          <span className={styles.refBadge}>
-            {lang === 'en' ? 'Reference ID:' : 'Kode Referensi:'} {submitted.payload.referenceId}
-          </span>
-
-          <div className={styles.channelGrid} aria-label="Delivery channels status">
-            <span className={`${styles.channelChip} ${dbSaved ? styles.channelOk : styles.channelWarn}`}>
-              {dbSaved ? '✓ CRM Database' : '• CRM Pending / Local'}
-            </span>
-            {SITE_CONFIG.formspreeEndpoint && (
-              <span className={`${styles.channelChip} ${emailSaved ? styles.channelOk : styles.channelWarn}`}>
-                {emailSaved ? '✓ Auto-Email Sent' : '• Auto-Email Fallback'}
-              </span>
-            )}
-            {SITE_CONFIG.sheetsWebhookUrl && (
-              <span className={`${styles.channelChip} ${sheetSaved ? styles.channelOk : styles.channelWarn}`}>
-                {sheetSaved ? '✓ Google Sheet Logged' : '• Sheet Pending'}
-              </span>
-            )}
-            <span className={`${styles.channelChip} ${styles.channelOk}`}>
-              ✓ Local Backup
-            </span>
-          </div>
-
           <div className={styles.storageNote}>
+            <strong>{submitted.tierLabel}</strong> —{' '}
+            {lang === 'en'
+              ? `Initial triage recorded${submitted.uploadedCount > 0 ? ` with ${submitted.uploadedCount} document(s)` : ''}. `
+              : `Pra-seleksi awal tercatat${submitted.uploadedCount > 0 ? ` beserta ${submitted.uploadedCount} dokumen` : ''}. `}
             {cloudStored
               ? lang === 'en'
-                ? 'Your inquiry has been logged in our system. For the fastest commercial desk response, click Send via WhatsApp (+62 819-1111-0339) below.'
-                : 'Permintaan Anda telah tercatat di sistem kami. Untuk tindak lanjut tercepat dari tim komersial, klik Kirim via WhatsApp (+62 819-1111-0339) di bawah.'
+                ? 'Our team will verify all details and respond within business hours.'
+                : 'Tim kami akan memverifikasi seluruh data dan menghubungi pada jam kerja.'
               : lang === 'en'
-                ? 'A formatted RFQ record is saved in this browser session. To deliver it directly to our team, click Send via WhatsApp or Send via Email below.'
-                : 'Ringkasan RFQ telah tersimpan pada sesi browser ini. Untuk meneruskannya langsung ke tim kami, silakan klik Kirim via WhatsApp atau Kirim via Email di bawah.'}
+              ? 'Please forward via WhatsApp or Email below to ensure immediate delivery.'
+              : 'Mohon teruskan melalui tombol WhatsApp atau Email di bawah agar segera diproses.'}
           </div>
+
+          <div className={styles.channelGrid}>
+            <span className={`${styles.channelChip} ${dbSaved ? styles.channelOk : styles.channelWarn}`}>
+              {dbSaved ? '✓ CRM Saved' : '• CRM Offline Fallback'}
+            </span>
+            <span className={`${styles.channelChip} ${sheetSaved ? styles.channelOk : styles.channelWarn}`}>
+              {sheetSaved ? '✓ Sheets / Drive / Email Queued' : '• Webhook Offline Fallback'}
+            </span>
+          </div>
+
+          <pre className={styles.summaryPre}>{submitted.summary}</pre>
 
           <div className={styles.dispatchGrid}>
             <a
               href={buildWhatsAppUrl(submitted.summary)}
               target="_blank"
               rel="noopener noreferrer"
-              id="dispatch-whatsapp-btn"
+              id="btn-dispatch-whatsapp"
               className="btn btn-whatsapp"
-              onClick={() => trackEvent('whatsapp_click', { location: 'inquiry_confirmation', ref: submitted.payload.referenceId })}
             >
               <MessageCircle size={17} />
               {UI_COPY.contact.sendWhatsapp[lang]}
+              <ExternalLink size={14} />
             </a>
             <a
               href={buildMailtoUrl(submitted.payload, submitted.summary)}
-              id="dispatch-email-btn"
+              id="btn-dispatch-email"
               className="btn btn-primary"
-              onClick={() => trackEvent('email_click', { location: 'inquiry_confirmation', ref: submitted.payload.referenceId })}
             >
               <Mail size={17} />
               {UI_COPY.contact.sendEmail[lang]}
             </a>
           </div>
-
-          <pre className={styles.summaryPre}>{submitted.summary}</pre>
 
           <div className={styles.secondaryDispatch}>
             <button type="button" onClick={handleCopy} className="btn btn-secondary">
@@ -574,8 +1451,7 @@ function ContactFormInner() {
               type="button"
               onClick={() => {
                 setSubmitted(null);
-                setMessage('');
-                setConsent(false);
+                setAttachedFiles([]);
               }}
               className="btn btn-secondary"
             >
@@ -597,7 +1473,7 @@ export function ContactView() {
         <div className="page-hero-bg">
           <img
             src="/images/jakarta-hq.webp"
-            alt="Jakarta HR Rasuna Said financial district at blue hour"
+            alt="Jakarta Kuningan financial district corporate headquarters"
           />
         </div>
         <div className="page-hero-scrim" />
@@ -613,14 +1489,14 @@ export function ContactView() {
       <section className="section">
         <div className="container">
           <div className={styles.contactGrid}>
-            <Suspense fallback={<div className={styles.formPanel}>Loading form…</div>}>
+            <Suspense fallback={<div className={styles.formPanel}>Loading inquiry form…</div>}>
               <ContactFormInner />
             </Suspense>
 
             <aside className={styles.sidebar}>
               <div className={styles.infoCard}>
                 <h3 className={styles.infoCardTitle}>
-                  {lang === 'en' ? 'Direct Channels' : 'Saluran Langsung'}
+                  {lang === 'en' ? 'Direct Channels' : 'Kanal Langsung'}
                 </h3>
 
                 <div className={styles.infoRow}>
@@ -640,15 +1516,6 @@ export function ContactView() {
                         ? SITE_CONFIG.addressLine3
                         : 'Jakarta Selatan, DKI Jakarta 12920, Indonesia'}
                     </p>
-                    <a
-                      href={SITE_CONFIG.mapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.infoLink}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', marginTop: '0.4rem', fontSize: '0.82rem' }}
-                    >
-                      Google Maps <ExternalLink size={12} />
-                    </a>
                   </div>
                 </div>
 
