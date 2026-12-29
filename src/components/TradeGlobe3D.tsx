@@ -353,7 +353,9 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
 
     const resize = () => {
       const parent = canvas.parentElement;
-      const size = Math.min(parent?.clientWidth || 480, 560);
+      const pw = parent?.clientWidth || 480;
+      const isNarrow = window.innerWidth < 640;
+      const size = isNarrow ? Math.min(Math.max(260, pw - 24), 360) : Math.min(pw, 560);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(size * dpr);
       canvas.height = Math.round(size * dpr);
@@ -742,18 +744,73 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
       rafId = requestAnimationFrame(drawFrame);
     };
 
+    const pointers = new Map<number, { x: number; y: number }>();
+    let prevPinchDist: number | null = null;
+    let pinchHappened = false;
+    let lastTapAt = 0;
+    let lastZoomHudText = '1.0×';
+
+    const syncZoomHud = (val: number) => {
+      const txt = `${val.toFixed(1)}×`;
+      if (txt !== lastZoomHudText) {
+        lastZoomHudText = txt;
+        setZoomLabel(txt);
+      }
+    };
+
+    const getPinchDist = () => {
+      const pts = Array.from(pointers.values());
+      if (pts.length < 2) return null;
+      return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    };
+
     const onPointerDown = (e: PointerEvent) => {
-      dragging = true;
-      dragDist = 0;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      velLon = 0;
-      velLat = 0;
-      cameraRef.current.autoSpin = false;
+      if (e.pointerType === 'touch') e.preventDefault();
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       canvas.setPointerCapture?.(e.pointerId);
+      cameraRef.current.autoSpin = false;
+
+      if (pointers.size === 1) {
+        dragging = true;
+        pinchHappened = false;
+        prevPinchDist = null;
+        dragDist = 0;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        velLon = 0;
+        velLat = 0;
+      } else if (pointers.size >= 2) {
+        dragging = false;
+        pinchHappened = true;
+        velLon = 0;
+        velLat = 0;
+        prevPinchDist = getPinchDist();
+      }
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (pointers.has(e.pointerId)) {
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+
+      // Two-finger pinch-to-zoom (touch / trackpad touchpoints)
+      if (pointers.size >= 2) {
+        if (e.cancelable) e.preventDefault();
+        const dist = getPinchDist();
+        if (dist !== null && prevPinchDist !== null && prevPinchDist > 8) {
+          const ratio = dist / prevPinchDist;
+          const next = Math.max(
+            MIN_ZOOM,
+            Math.min(MAX_ZOOM, cameraRef.current.targetZoom * ratio)
+          );
+          cameraRef.current.targetZoom = next;
+          cameraRef.current.autoSpin = false;
+          syncZoomHud(next);
+        }
+        prevPinchDist = dist;
+        return;
+      }
+
       if (!dragging) {
         const rect = canvas.getBoundingClientRect();
         const mx = e.clientX - rect.left;
@@ -762,12 +819,14 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
         canvas.style.cursor = hit ? 'pointer' : 'grab';
         return;
       }
+
+      if (e.pointerType === 'touch' && e.cancelable) e.preventDefault();
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
       dragDist += Math.hypot(dx, dy);
       lastX = e.clientX;
       lastY = e.clientY;
-      const sens = 0.34 / Math.max(1, zoom * 0.85);
+      const sens = (e.pointerType === 'touch' ? 0.42 : 0.34) / Math.max(1, zoom * 0.85);
       velLon = dx * sens;
       velLat = -dy * sens;
       rotLon += velLon;
@@ -777,16 +836,35 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
     };
 
     const onPointerUp = (e: PointerEvent) => {
-      dragging = false;
+      pointers.delete(e.pointerId);
       canvas.releasePointerCapture?.(e.pointerId);
-      if (dragDist < 6) {
+
+      if (pointers.size >= 2) {
+        prevPinchDist = getPinchDist();
+        return;
+      }
+      if (pointers.size === 1) {
+        // Transition seamlessly back to 1-finger drag after lifting one pinch finger
+        const rem = Array.from(pointers.values())[0];
+        lastX = rem.x;
+        lastY = rem.y;
+        dragging = true;
+        prevPinchDist = null;
+        return;
+      }
+
+      dragging = false;
+      prevPinchDist = null;
+
+      if (!pinchHappened && dragDist < 8) {
         const rect = canvas.getBoundingClientRect();
         const mx = e.clientX - rect.left;
         const my = e.clientY - rect.top;
+        const tapRadius = e.pointerType === 'touch' ? 24 : 16;
         let closest: { port: Port; d: number } | null = null;
         for (const p of lastRenderedPorts) {
           const d = Math.hypot(p.x - mx, p.y - my);
-          if (d < 16 && (!closest || d < closest.d)) {
+          if (d < tapRadius && (!closest || d < closest.d)) {
             closest = { port: p.port, d };
           }
         }
@@ -795,8 +873,22 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
           cameraRef.current.targetLon = -closest.port.lon;
           cameraRef.current.targetLat = -closest.port.lat;
           cameraRef.current.autoSpin = false;
+          lastTapAt = 0;
+        } else {
+          // Double-tap empty globe area to toggle smooth zoom (1.0x <-> 2.2x)
+          const now = Date.now();
+          if (now - lastTapAt < 300) {
+            const next = cameraRef.current.targetZoom > 1.4 ? 1.0 : 2.2;
+            cameraRef.current.targetZoom = next;
+            cameraRef.current.autoSpin = next <= 1.05 && !cameraRef.current.selectedId;
+            syncZoomHud(next);
+            lastTapAt = 0;
+          } else {
+            lastTapAt = now;
+          }
         }
       }
+      pinchHappened = false;
     };
 
     const onWheel = (e: WheelEvent) => {
@@ -806,14 +898,19 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
       const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, cameraRef.current.targetZoom + delta));
       cameraRef.current.targetZoom = next;
       cameraRef.current.autoSpin = false;
-      setZoomLabel(`${next.toFixed(1)}×`);
+      syncZoomHud(next);
     };
 
-    canvas.addEventListener('pointerdown', onPointerDown);
-    canvas.addEventListener('pointermove', onPointerMove);
+    // Prevent legacy iOS Safari gesture zoom conflicts on the canvas
+    const preventGesture = (ev: Event) => ev.preventDefault();
+
+    canvas.addEventListener('pointerdown', onPointerDown, { passive: false });
+    canvas.addEventListener('pointermove', onPointerMove, { passive: false });
     canvas.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('pointercancel', onPointerUp);
     canvas.addEventListener('wheel', onWheel, { passive: false });
+    canvas.addEventListener('gesturestart', preventGesture, { passive: false });
+    canvas.addEventListener('gesturechange', preventGesture, { passive: false });
 
     drawNowRef = drawFrame;
     drawFrame(performance.now());
@@ -826,6 +923,8 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
       canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('pointercancel', onPointerUp);
       canvas.removeEventListener('wheel', onWheel);
+      canvas.removeEventListener('gesturestart', preventGesture);
+      canvas.removeEventListener('gesturechange', preventGesture);
     };
   }, []);
 

@@ -47,8 +47,8 @@ export function HomeView() {
       <section ref={heroRef} className={styles.hero} id="hero">
         <motion.div className={styles.heroBg} style={{ y: bgY, scale: bgScale }}>
           <img
-            src="/images/hero-port.webp"
-            alt="International deep-water bulk cargo and maritime energy port at twilight"
+            src="/images/bg-gold-logistics.webp"
+            alt="Aerial view of an international container shipping terminal illuminated by amber-gold quay lights at blue hour"
           />
         </motion.div>
         <div className={styles.heroScrim} />
@@ -176,14 +176,22 @@ export function HomeView() {
       </div>
 
       {/* 01 / Company Overview */}
-      <section className="section">
-        <div className="container">
+      <section className={`section ${styles.photoBand}`}>
+        <img
+          src="/images/jakarta-hq.webp"
+          alt=""
+          aria-hidden="true"
+          className={styles.bandImg}
+          style={{ objectPosition: 'center 35%' }}
+        />
+        <div className={styles.bandScrimStrong} />
+        <div className={`container ${styles.bandContent}`}>
           <div className={styles.overviewGrid}>
             <MotionReveal className={styles.overviewCopy}>
               <span className="section-index">{UI_COPY.home.overviewIndex[lang]}</span>
               <h2 className="section-title">{UI_COPY.home.overviewTitle[lang]}</h2>
               <p className="section-lead">{UI_COPY.home.overviewBody[lang]}</p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem', alignItems: 'center' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.25rem', alignItems: 'center' }}>
                 <Link href="/about/" className={styles.textLink} id="home-overview-link">
                   {UI_COPY.home.overviewLink[lang]}
                   <ArrowRight size={15} />
@@ -218,8 +226,16 @@ export function HomeView() {
       </section>
 
       {/* 02 / Core Commodity Divisions (3D Tilt + Gold Spotlight) */}
-      <section className="section section-elevated">
-        <div className="container">
+      <section className={`section section-elevated ${styles.photoBand}`}>
+        <img
+          src="/images/bg-maritime-horizon.webp"
+          alt=""
+          aria-hidden="true"
+          className={styles.bandImg}
+          style={{ objectPosition: 'center 25%' }}
+        />
+        <div className={styles.bandScrimSoft} />
+        <div className={`container ${styles.bandContent}`}>
           <MotionReveal className={styles.sectionHeadRow}>
             <div>
               <span className="section-index">{UI_COPY.home.divisionsIndex[lang]}</span>
@@ -295,8 +311,15 @@ export function HomeView() {
       </section>
 
       {/* 03 / Procurement Solutions */}
-      <section className="section">
-        <div className="container">
+      <section className={`section ${styles.photoBand}`}>
+        <img
+          src="/images/bg-trade-architecture.webp"
+          alt=""
+          aria-hidden="true"
+          className={styles.bandImg}
+        />
+        <div className={styles.bandScrimStrong} />
+        <div className={`container ${styles.bandContent}`}>
           <MotionReveal>
             <span className="section-index">{UI_COPY.home.solutionsIndex[lang]}</span>
             <h2 className="section-title" style={{ maxWidth: '18ch' }}>
@@ -317,8 +340,16 @@ export function HomeView() {
       </section>
 
       {/* 04 / Interactive 01/07 Trading Process Carousel */}
-      <section className="section section-elevated">
-        <div className="container">
+      <section className={`section section-elevated ${styles.photoBand}`}>
+        <img
+          src="/images/hero-port.webp"
+          alt=""
+          aria-hidden="true"
+          className={styles.bandImg}
+          style={{ objectPosition: 'center 60%' }}
+        />
+        <div className={styles.bandScrimSoft} />
+        <div className={`container ${styles.bandContent}`}>
           <MotionReveal>
             <span className="section-index">{UI_COPY.home.workflowIndex[lang]}</span>
             <h2 className="section-title" style={{ maxWidth: '20ch' }}>
@@ -339,8 +370,9 @@ export function HomeView() {
       </section>
 
       {/* 05 / Quality, Compliance & Governance */}
-      <section className="section">
-        <div className="container">
+      <section className={`section ${styles.photoBand} ${styles.gridTextureBand}`}>
+        <div className={styles.bandGridOverlay} aria-hidden="true" />
+        <div className={`container ${styles.bandContent}`}>
           <MotionReveal>
             <span className="section-index">{UI_COPY.home.complianceIndex[lang]}</span>
             <h2 className="section-title">{UI_COPY.home.complianceTitle[lang]}</h2>
@@ -381,14 +413,21 @@ export function HomeView() {
       <section className="section">
         <div className="container">
           <MotionReveal className={`${styles.osBox} border-beam`}>
-            <div>
+            <img
+              src="/images/bg-trade-architecture.webp"
+              alt=""
+              aria-hidden="true"
+              className={styles.osBoxBg}
+            />
+            <div className={styles.osBoxScrim} />
+            <div className={styles.bandContent}>
               <span className="section-index">{UI_COPY.home.osIndex[lang]}</span>
               <h2 className="section-title" style={{ marginBottom: '1rem' }}>
                 {UI_COPY.home.osTitle[lang]}
               </h2>
               <p className="section-lead">{UI_COPY.home.osBody[lang]}</p>
             </div>
-            <div className={styles.osMeta}>
+            <div className={`${styles.osMeta} ${styles.bandContent}`}>
               <span className={styles.osStatus}>
                 {lang === 'en'
                   ? 'In Development · Separate Digital Layer'
@@ -420,8 +459,16 @@ export function HomeView() {
       </section>
 
       {/* 08 / Global Partnership CTA */}
-      <section className="section section-elevated">
-        <div className="container">
+      <section className={`section section-elevated ${styles.photoBand}`}>
+        <img
+          src="/images/bg-maritime-horizon.webp"
+          alt=""
+          aria-hidden="true"
+          className={styles.bandImg}
+          style={{ objectPosition: 'center 35%' }}
+        />
+        <div className={styles.bandScrimCta} />
+        <div className={`container ${styles.bandContent}`}>
           <div className={styles.ctaGrid}>
             <MotionReveal>
               <span className="section-index">{UI_COPY.home.ctaEyebrow[lang]}</span>

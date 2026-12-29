@@ -655,6 +655,60 @@ textarea {
   background-color: rgba(255, 255, 255, 0.96);
 }
 
+/* Mobile Ergonomics — crisp, compact typography & buttons */
+@media (max-width: 640px) {
+  .container,
+  .container-narrow {
+    padding-inline: 1rem;
+  }
+
+  .section {
+    padding-block: clamp(2.85rem, 7vw, 3.85rem);
+  }
+
+  .section-index {
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    gap: 0.55rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .section-index::before {
+    width: 20px;
+  }
+
+  .section-title {
+    font-size: clamp(1.68rem, 6.2vw, 2.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  .section-lead {
+    font-size: 0.88rem;
+    line-height: 1.62;
+  }
+
+  .conditional-note {
+    font-size: 0.76rem;
+    padding: 0.5rem 0 0.5rem 0.8rem;
+  }
+
+  .btn {
+    min-height: 41px;
+    padding: 0.58rem 1.15rem;
+    font-size: 0.71rem;
+    letter-spacing: 0.06em;
+    gap: 0.45rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .page-hero {
+    padding-top: 5.5rem;
+    padding-bottom: 2.75rem;
+  }
+}
+
 /* Reduce motion respect */
 @media (prefers-reduced-motion: reduce) {
   *,

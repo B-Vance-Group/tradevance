@@ -37,8 +37,10 @@ export function Header() {
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : '';
+    document.body.dataset.menuOpen = menuOpen ? 'true' : 'false';
     return () => {
       document.body.style.overflow = '';
+      delete document.body.dataset.menuOpen;
     };
   }, [menuOpen]);
 
@@ -135,7 +137,7 @@ export function Header() {
               aria-expanded={menuOpen}
               style={onDarkHero ? { color: '#f1f2f5' } : undefined}
             >
-              {menuOpen ? <X size={19} /> : <Menu size={19} />}
+              {menuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </div>
@@ -143,33 +145,53 @@ export function Header() {
 
       {menuOpen && (
         <div className={styles.mobileDrawer} role="dialog" aria-modal="true" aria-label="Mobile menu">
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`${styles.mobileLink} ${isActive(item.href) ? styles.mobileLinkActive : ''}`}
-              onClick={() => setMenuOpen(false)}
-            >
-              <span>{UI_COPY.nav[item.key][lang]}</span>
-              <ArrowUpRight size={20} strokeWidth={1.5} />
-            </Link>
-          ))}
-          <div className={styles.mobileFooter}>
-            <Link
-              href="/contact/"
-              className="btn btn-primary"
-              onClick={() => setMenuOpen(false)}
-            >
-              {UI_COPY.home.heroPrimaryCta[lang]}
-            </Link>
-            <a
-              href={`https://wa.me/${SITE_CONFIG.whatsappNumber}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-secondary"
-            >
-              WhatsApp · {SITE_CONFIG.whatsappDisplay}
-            </a>
+          <img
+            src="/images/bg-trade-architecture.webp"
+            alt=""
+            aria-hidden="true"
+            className={styles.drawerBgImg}
+          />
+          <div className={styles.drawerScrim} />
+
+          <div className={styles.drawerInner}>
+            <div className={styles.drawerList}>
+              {NAV_ITEMS.map((item, idx) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`${styles.mobileLink} ${isActive(item.href) ? styles.mobileLinkActive : ''}`}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <span className={styles.mobileLinkLeft}>
+                    <span className={styles.mobileNum}>{String(idx + 1).padStart(2, '0')}</span>
+                    <span>{UI_COPY.nav[item.key][lang]}</span>
+                  </span>
+                  <ArrowUpRight size={16} strokeWidth={1.6} />
+                </Link>
+              ))}
+            </div>
+
+            <div className={styles.mobileFooter}>
+              <Link
+                href="/contact/"
+                className={`btn btn-primary ${styles.drawerCta}`}
+                onClick={() => setMenuOpen(false)}
+              >
+                {UI_COPY.home.heroPrimaryCta[lang]}
+              </Link>
+              <a
+                href={`https://wa.me/${SITE_CONFIG.whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`btn btn-secondary ${styles.drawerCta}`}
+              >
+                WhatsApp · {SITE_CONFIG.whatsappDisplay}
+              </a>
+              <div className={styles.drawerMeta}>
+                <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>
+                <span>{lang === 'en' ? SITE_CONFIG.officeHoursEn : SITE_CONFIG.officeHoursId}</span>
+              </div>
+            </div>
           </div>
         </div>
       )}

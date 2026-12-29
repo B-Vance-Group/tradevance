@@ -918,3 +918,217 @@
     flex: 1 1 auto;
   }
 }
+
+/* ---------- ATMOSPHERIC PHOTO BANDS (No flat solid sections!) ---------- */
+.photoBand {
+  position: relative;
+  overflow: hidden;
+}
+
+.bandImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.34;
+  pointer-events: none;
+  z-index: 0;
+  filter: saturate(0.92);
+}
+
+.bandScrimStrong {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 70% 60% at 80% 20%, rgba(216, 165, 55, 0.12), transparent 68%),
+    linear-gradient(180deg, rgba(4, 6, 10, 0.88) 0%, rgba(5, 8, 14, 0.78) 50%, rgba(4, 6, 10, 0.92) 100%);
+}
+
+.bandScrimSoft {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 65% 55% at 18% 25%, rgba(216, 165, 55, 0.1), transparent 65%),
+    linear-gradient(180deg, rgba(7, 10, 16, 0.84) 0%, rgba(8, 12, 20, 0.72) 52%, rgba(6, 9, 15, 0.9) 100%);
+}
+
+.bandScrimCta {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 55% 60% at 62% 28%, rgba(242, 207, 111, 0.16), transparent 65%),
+    linear-gradient(180deg, rgba(5, 8, 14, 0.78) 0%, rgba(6, 10, 18, 0.6) 52%, rgba(4, 6, 10, 0.92) 100%);
+}
+
+.gridTextureBand {
+  background:
+    radial-gradient(ellipse 70% 55% at 22% 18%, rgba(216, 165, 55, 0.11), transparent 65%),
+    radial-gradient(ellipse 60% 50% at 88% 82%, rgba(56, 189, 248, 0.08), transparent 65%),
+    linear-gradient(180deg, #05080f 0%, #09101d 55%, #05070c 100%);
+}
+
+.bandGridOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.22;
+  background-image:
+    linear-gradient(to right, rgba(242, 207, 111, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 207, 111, 0.1) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 50%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 50%, #000 35%, transparent 100%);
+}
+
+.bandContent {
+  position: relative;
+  z-index: 2;
+}
+
+.ctaCard {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background-color: rgba(11, 15, 24, 0.78);
+}
+
+:global([data-theme='light']) .bandImg {
+  opacity: 0.15;
+  filter: grayscale(0.18) brightness(1.08);
+}
+
+:global([data-theme='light']) .bandScrimStrong {
+  background:
+    radial-gradient(ellipse 70% 60% at 80% 20%, rgba(184, 132, 28, 0.12), transparent 68%),
+    linear-gradient(180deg, rgba(248, 244, 236, 0.92) 0%, rgba(246, 242, 233, 0.85) 50%, rgba(242, 236, 224, 0.95) 100%);
+}
+
+:global([data-theme='light']) .bandScrimSoft {
+  background:
+    radial-gradient(ellipse 65% 55% at 18% 25%, rgba(184, 132, 28, 0.1), transparent 65%),
+    linear-gradient(180deg, rgba(252, 250, 245, 0.92) 0%, rgba(248, 244, 236, 0.84) 52%, rgba(244, 239, 229, 0.94) 100%);
+}
+
+:global([data-theme='light']) .bandScrimCta {
+  background:
+    radial-gradient(ellipse 55% 60% at 62% 28%, rgba(184, 132, 28, 0.16), transparent 65%),
+    linear-gradient(180deg, rgba(248, 244, 236, 0.9) 0%, rgba(246, 242, 233, 0.78) 52%, rgba(240, 233, 219, 0.94) 100%);
+}
+
+:global([data-theme='light']) .gridTextureBand {
+  background:
+    radial-gradient(ellipse 70% 55% at 22% 18%, rgba(184, 132, 28, 0.1), transparent 65%),
+    radial-gradient(ellipse 60% 50% at 88% 82%, rgba(15, 39, 74, 0.06), transparent 65%),
+    linear-gradient(180deg, #f8f4ec 0%, #f2ece0 55%, #f6f3ed 100%);
+}
+
+:global([data-theme='light']) .ctaCard {
+  background-color: rgba(255, 253, 248, 0.86);
+}
+
+/* ---------- COMPACT MOBILE ERGONOMICS ---------- */
+@media (max-width: 640px) {
+  .hero {
+    min-height: auto;
+    padding-top: 84px;
+    padding-bottom: 2.5rem;
+  }
+
+  .heroEyebrow {
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .heroEyebrow::before {
+    width: 18px;
+  }
+
+  .heroTitle {
+    font-size: clamp(2.1rem, 8.8vw, 2.9rem);
+    line-height: 1.04;
+    margin-bottom: 0.9rem;
+  }
+
+  .heroSubtitle {
+    font-size: 0.86rem;
+    line-height: 1.58;
+    margin-bottom: 1.35rem;
+  }
+
+  .heroCapsule {
+    padding: 0.34rem;
+    gap: 0.38rem;
+    margin-bottom: 1rem;
+  }
+
+  .heroDeckLink {
+    font-size: 0.61rem;
+    letter-spacing: 0.07em;
+    gap: 0.38rem;
+    flex-wrap: nowrap;
+  }
+
+  .heroCorridor {
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+  }
+
+  .globeStage {
+    min-height: 300px;
+  }
+
+  .globeHint {
+    font-size: 0.55rem;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    padding-inline: 0.5rem;
+  }
+
+  .ledgerRow {
+    padding-block: 1.15rem;
+    gap: 0.4rem 0.9rem;
+  }
+
+  .ledgerTitle {
+    font-size: 1.25rem;
+  }
+
+  .ledgerDesc {
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+
+  .complianceItem {
+    padding: 1.25rem;
+    gap: 0.5rem;
+  }
+
+  .osBox {
+    padding: 1.4rem;
+    gap: 1.25rem;
+  }
+
+  .ctaCard {
+    padding: 1.35rem;
+    gap: 0.85rem;
+  }
+
+  .ctaDetailValue {
+    font-size: 0.84rem;
+  }
+
+  .charcoalContent {
+    padding-block: 3.25rem;
+  }
+}
