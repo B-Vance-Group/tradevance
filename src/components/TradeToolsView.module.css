@@ -51,13 +51,15 @@
   color: var(--gold);
 }
 
-.tabBtnActive {
+.tabBtnActive,
+.tabBtnActive:hover {
   background: var(--gold-grad);
   border-color: transparent;
   color: #07080a;
 }
 
-:global([data-theme='light']) .tabBtnActive {
+:global([data-theme='light']) .tabBtnActive,
+:global([data-theme='light']) .tabBtnActive:hover {
   color: #ffffff;
 }
 
