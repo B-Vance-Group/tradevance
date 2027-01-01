@@ -120,7 +120,7 @@ export function DivisionsView() {
                     {lang === 'en' ? 'Inquire for This Division' : 'Ajukan Permintaan Divisi Ini'}
                     <ArrowRight size={15} />
                   </Link>
-                  <Link
+                  <a
                     href={`/tools/?tab=spec&template=${
                       div.id === 'energy'
                         ? 'thermal-coal'
@@ -135,7 +135,7 @@ export function DivisionsView() {
                     className="btn btn-secondary"
                   >
                     {lang === 'en' ? 'Use Spec Template' : 'Pakai Template Spec'}
-                  </Link>
+                  </a>
                   <Link
                     href={`/catalog/?sector=${div.id === 'strategic' ? 'packaging' : div.id}`}
                     className="btn btn-secondary"

@@ -145,12 +145,12 @@ export function CharcoalView() {
               {lang === 'en' ? 'Submit Charcoal Inquiry' : 'Ajukan RFQ Arang / Briket'}
               <ArrowRight size={16} />
             </Link>
-            <Link href="/tools/?tab=spec&template=coconut-briquette" className="btn btn-secondary">
+            <a href="/tools/?tab=spec&template=coconut-briquette" className="btn btn-secondary">
               {lang === 'en' ? 'Build Charcoal Spec PDF' : 'Buat Draft RFQ PDF'}
-            </Link>
-            <Link href="/tools/?tab=cost&routeKey=jakarta__dubai" className="btn btn-secondary">
-              {lang === 'en' ? 'Load & CIF Calculator' : 'Kalkulator Load & CIF'}
-            </Link>
+            </a>
+            <a href="/tools/?tab=cost&routeKey=jakarta__dubai" className="btn btn-secondary">
+              {lang === 'en' ? 'CIF Calculation' : 'Kalkulasi CIF'}
+            </a>
             <Link href="/guides/#charcoal-docs" className="btn btn-secondary">
               {lang === 'en' ? 'MSDS & Export Guide' : 'Panduan MSDS Ekspor'}
             </Link>

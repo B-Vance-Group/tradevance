@@ -853,12 +853,12 @@ export function CatalogView() {
                 {lang === 'en' ? 'CIF Calculation' : 'Kalkulasi CIF'}
               </a>
               {activeItem.specTemplateId && (
-                <Link
+                <a
                   href={`/tools/?tab=spec&template=${activeItem.specTemplateId}`}
                   className="btn btn-secondary"
                 >
                   {lang === 'en' ? 'Build Spec PDF' : 'Buat PDF Spec'}
-                </Link>
+                </a>
               )}
             </div>
           </div>
