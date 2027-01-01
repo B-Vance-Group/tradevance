@@ -53,8 +53,8 @@ export function SmartConcierge() {
         sender: 'bot',
         text:
           lang === 'en'
-            ? 'Welcome to **Tradevance Smart Concierge**. Ask me about our commodity divisions, direct supplier registration, buyer RFQ steps, legal registration (NIB/NPWP/KBLI), charcoal vs activated carbon, or Company Profile PDF.'
-            : 'Selamat datang di **Tradevance Smart Concierge**. Silakan tanyakan seputar divisi komoditas, registrasi supplier langsung, alur RFQ pembeli, legalitas (NIB/NPWP/KBLI), arang vs karbon aktif, atau PDF Company Profile.',
+            ? 'Hello! I am the **Tradevance Assistant**. Ask me about our products, charcoal vs activated carbon, buyer RFQ, freight & vessel booking, supplier registration, NIB/NPWP/KBLI, or office contact details.'
+            : 'Halo! Saya **Asisten Tradevance**. Silakan tanyakan seputar produk, arang vs karbon aktif, RFQ pembeli, pengiriman & kapal, pendaftaran supplier, legalitas NIB/NPWP/KBLI, atau kontak kantor.',
       },
     ]);
   }, [lang]);
@@ -86,7 +86,7 @@ export function SmartConcierge() {
 
   return (
     <>
-      {/* Sleek circular AI Concierge FAB positioned directly above the circular WhatsApp logo */}
+      {/* Sleek circular Assistant FAB positioned directly above the circular WhatsApp logo */}
       <button
         type="button"
         id="floating-ai-concierge-btn"
@@ -95,17 +95,17 @@ export function SmartConcierge() {
         aria-label={
           open
             ? lang === 'en'
-              ? 'Close Tradevance Smart Concierge'
-              : 'Tutup Tradevance Smart Concierge'
+              ? 'Close Tradevance Assistant'
+              : 'Tutup Asisten Tradevance'
             : lang === 'en'
-            ? 'Open Tradevance Smart Concierge'
-            : 'Buka Tradevance Smart Concierge'
+            ? 'Open Tradevance Assistant'
+            : 'Buka Asisten Tradevance'
         }
         aria-expanded={open}
-        title={lang === 'en' ? 'Tradevance Smart Concierge' : 'Asisten Cerdas Tradevance'}
+        title={lang === 'en' ? 'Tradevance Assistant' : 'Asisten Tradevance'}
       >
         <span className={styles.tooltip} aria-hidden="true">
-          {lang === 'en' ? 'Smart Concierge' : 'Asisten Tradevance'}
+          {lang === 'en' ? 'Tradevance Assistant' : 'Asisten Tradevance'}
         </span>
         {open ? <X size={22} /> : <Sparkles size={22} />}
       </button>
@@ -116,7 +116,7 @@ export function SmartConcierge() {
             id="concierge-panel"
             role="dialog"
             aria-modal="false"
-            aria-label="Tradevance Smart Concierge"
+            aria-label="Tradevance Assistant"
             className={styles.panel}
             initial={{ opacity: 0, y: 18, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -129,11 +129,11 @@ export function SmartConcierge() {
                   <Sparkles size={15} />
                 </span>
                 <div>
-                  <div className={styles.title}>Tradevance Concierge</div>
+                  <div className={styles.title}>
+                    {lang === 'en' ? 'Tradevance Assistant' : 'Asisten Tradevance'}
+                  </div>
                   <div className={styles.subtitle}>
-                    {lang === 'en'
-                      ? 'Official KB · Instant · No Price Quotes'
-                      : 'Basis Data Resmi · Instan · Non-Harga'}
+                    {lang === 'en' ? 'Global Trade Support' : 'Pusat Informasi Resmi'}
                   </div>
                 </div>
               </div>
@@ -218,7 +218,7 @@ export function SmartConcierge() {
                     : 'Tanya divisi, NIB, daftar supplier…'
                 }
                 className={styles.input}
-                aria-label="Ask Tradevance Smart Concierge"
+                aria-label="Ask Tradevance Assistant"
               />
               <button
                 type="submit"
