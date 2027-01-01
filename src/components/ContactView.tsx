@@ -177,25 +177,23 @@ function ContactFormInner() {
     if (incoParam && ['FOB', 'CFR', 'CIF', 'To Be Discussed'].includes(incoParam)) {
       setIncoterms(incoParam);
     }
-    if (routeParam) {
-      setMessage((prev) =>
-        prev.trim()
-          ? prev
-          : `Inquiry context: ${routeParam}. Please share availability and indicative terms subject to contract & verification.`
-      );
-    }
-    if (topicParam === 'custom-sourcing') {
-      setMessage((prev) =>
-        prev.trim()
-          ? prev
-          : 'Custom Sourcing Mandate request: Please share availability, target HS classification confirmation, and indicative terms subject to contract & verification.'
-      );
-    }
     if (topicParam === 'freight-desk') {
       setMessage((prev) =>
         prev.trim()
           ? prev
           : `Freight & Vessel Coordination request${routeParam ? ` (${routeParam})` : ''}: Please share partner carrier options, space availability, and firm freight quotation subject to cargo specs, schedule, contract & verification.`
+      );
+    } else if (topicParam === 'custom-sourcing') {
+      setMessage((prev) =>
+        prev.trim()
+          ? prev
+          : 'Custom Sourcing Mandate request: Please share availability, target HS classification confirmation, and indicative terms subject to contract & verification.'
+      );
+    } else if (routeParam) {
+      setMessage((prev) =>
+        prev.trim()
+          ? prev
+          : `Inquiry context: ${routeParam}. Please share availability and indicative terms subject to contract & verification.`
       );
     }
     if (divParam === 'charcoal') {
