@@ -28,8 +28,8 @@ export const SITE_CONFIG = {
     'https://script.google.com/macros/s/AKfycbzLHfnJFgOnsxs5wfYHFWHdPIptqJAiQeooYaBqncs07qqYiPUSOhGE_Vwj-YxJoQjwmg/exec',
   profilePdfUrl:
     process.env.NEXT_PUBLIC_PROFILE_PDF_URL || '/docs/Tradevance-Company-Profile.pdf',
-  profilePdfLabelEn: 'Company Profile PDF (17 Pages · 1.2 MB)',
-  profilePdfLabelId: 'PDF Company Profile (17 Halaman · 1,2 MB)',
+  profilePdfLabelEn: 'Company Profile (PDF)',
+  profilePdfLabelId: 'Company Profile (PDF)',
   primaryAdminEmail: 'yusufbsitumorang@gmail.com',
   nib: '0701260053708',
   nibDateEn: '7 January 2026',

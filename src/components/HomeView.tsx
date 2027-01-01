@@ -103,8 +103,8 @@ export function HomeView() {
                 >
                   <Download size={14} />
                   {lang === 'en'
-                    ? 'Download Company Profile PDF · 1.2 MB'
-                    : 'Unduh Company Profile PDF · 1,2 MB'}
+                    ? 'Download Company Profile (PDF)'
+                    : 'Unduh Company Profile (PDF)'}
                   <ArrowRight size={13} />
                 </a>
               </div>
