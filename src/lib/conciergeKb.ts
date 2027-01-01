@@ -288,7 +288,22 @@ export function answerConciergeQuery(rawInput: string, lang: Lang): ConciergeRep
     };
   }
 
-  // 11. Buyer RFQ intent
+  // 11. Global Commodity & HS-Code Catalog
+  if (/\b(hs code|hs-code|hscode|catalog|katalog|index|indeks|commodity list|daftar komoditas|briket|uco|silica|silika|nickel|nikel|coffee|kopi|cocoa|kakao|caustic|cement|semen|steel|baja|bitumen|fibc|flexitank|ppe)\b/.test(q)) {
+    return {
+      text:
+        lang === 'en'
+          ? 'Search our **Global Commodity & HS-Code Sourcing Index** (46 commodities across 8 sectors — Energy, Minerals, Biofuels, Charcoal & Carbon, Agri & Food, Chemicals, Industrial Materials, and Packaging). Filter by HS code, technical specs, compliance docs, and global origin/demand hubs, then jump directly to Buyer RFQ, Register Supply, CIF Calc, or Tradevance OS.'
+          : 'Telusuri **Indeks Komoditas & Kode HS Global** kami (46 komoditas di 8 sektor — Energi, Mineral, Biofuel, Arang & Karbon, Agri & Pangan, Kimia, Material Industri, dan Kemasan). Cari berdasarkan kode HS, spesifikasi teknis, dokumen wajib, lalu langsung ajukan RFQ, Daftar Pasok, Estimasi CIF, atau buka Tradevance OS.',
+      actions: [
+        { labelEn: 'Open HS-Code Catalog', labelId: 'Buka Katalog Kode HS', href: '/catalog/' },
+        { labelEn: 'Submit Custom RFQ', labelId: 'Ajukan RFQ Khusus', href: '/contact/?role=buyer&topic=custom-sourcing' },
+        { labelEn: 'Open Tradevance OS', labelId: 'Buka Tradevance OS', href: SITE_CONFIG.tradevanceOsUrl, external: true },
+      ],
+    };
+  }
+
+  // 12. Buyer RFQ intent
   if (/\b(buyer|beli|buy|import|impor|rfq|loi|order|pesan|need|butuh|cari|pengadaan)\b/.test(q)) {
     return {
       text:

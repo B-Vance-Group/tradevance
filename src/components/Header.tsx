@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { href: '/', key: 'home' },
   { href: '/about/', key: 'about' },
   { href: '/divisions/', key: 'divisions' },
+  { href: '/catalog/', key: 'catalog' },
   { href: '/charcoal/', key: 'charcoal' },
   { href: '/process/', key: 'process' },
   { href: '/tools/', key: 'tools' },

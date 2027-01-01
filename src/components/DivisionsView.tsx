@@ -136,6 +136,12 @@ export function DivisionsView() {
                   >
                     {lang === 'en' ? 'Use Spec Template' : 'Pakai Template Spec'}
                   </Link>
+                  <Link
+                    href={`/catalog/?sector=${div.id === 'strategic' ? 'packaging' : div.id}`}
+                    className="btn btn-secondary"
+                  >
+                    {lang === 'en' ? 'HS-Code Index' : 'Indeks Kode HS'}
+                  </Link>
                 </div>
               </div>
             </article>

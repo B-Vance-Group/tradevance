@@ -154,6 +154,9 @@ export function CharcoalView() {
             <Link href="/guides/#charcoal-docs" className="btn btn-secondary">
               {lang === 'en' ? 'MSDS & Export Guide' : 'Panduan MSDS Ekspor'}
             </Link>
+            <Link href="/catalog/?sector=charcoal" className="btn btn-secondary">
+              {lang === 'en' ? 'HS-Code Matrix' : 'Indeks Kode HS'}
+            </Link>
           </div>
         </div>
       </section>

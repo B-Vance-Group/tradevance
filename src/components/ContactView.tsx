@@ -184,6 +184,13 @@ function ContactFormInner() {
           : `Inquiry context: ${routeParam}. Please share availability and indicative terms subject to contract & verification.`
       );
     }
+    if (topicParam === 'custom-sourcing') {
+      setMessage((prev) =>
+        prev.trim()
+          ? prev
+          : 'Custom Sourcing Mandate request: Please share availability, target HS classification confirmation, and indicative terms subject to contract & verification.'
+      );
+    }
     if (divParam === 'charcoal') {
       setDivision('Charcoal & Carbon Products');
     } else if (divParam) {

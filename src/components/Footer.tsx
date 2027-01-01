@@ -91,6 +91,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/catalog/" className={styles.footerLink}>
+                  {lang === 'en' ? 'HS-Code Catalog' : 'Katalog Kode HS'}
+                </Link>
+              </li>
+              <li>
                 <Link href="/charcoal/" className={styles.footerLink}>
                   {UI_COPY.nav.charcoal[lang]}
                 </Link>

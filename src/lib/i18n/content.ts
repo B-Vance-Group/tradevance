@@ -489,6 +489,7 @@ export const UI_COPY = {
     home: { en: 'Home', id: 'Beranda' },
     about: { en: 'About', id: 'Tentang' },
     divisions: { en: 'Divisions', id: 'Divisi' },
+    catalog: { en: 'Catalog', id: 'Katalog' },
     charcoal: { en: 'Charcoal', id: 'Arang & Karbon' },
     process: { en: 'Process', id: 'Proses' },
     tools: { en: 'Trade Tools', id: 'Trade Tools' },

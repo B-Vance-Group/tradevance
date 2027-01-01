@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/',
     '/about/',
     '/divisions/',
+    '/catalog/',
     '/charcoal/',
     '/process/',
     '/tools/',
@@ -19,7 +20,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return routes.map((route, idx) => ({
     url: `${SITE_CONFIG.domain}${route}`,
     lastModified: now,
-    changeFrequency: idx === 0 ? 'weekly' : 'monthly',
-    priority: idx === 0 ? 1.0 : route === '/contact/' || route === '/tools/' ? 0.9 : 0.8,
+    changeFrequency: idx === 0 || route === '/catalog/' ? 'weekly' : 'monthly',
+    priority:
+      idx === 0
+        ? 1.0
+        : route === '/catalog/' || route === '/contact/' || route === '/tools/'
+        ? 0.9
+        : 0.8,
   }));
 }
