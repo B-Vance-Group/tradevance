@@ -92,12 +92,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/catalog/" className={styles.footerLink}>
-                  {lang === 'en' ? 'Products & HS Index' : 'Produk & Kode HS'}
-                </Link>
-              </li>
-              <li>
-                <Link href="/charcoal/" className={styles.footerLink}>
-                  {UI_COPY.nav.charcoal[lang]}
+                  {UI_COPY.nav.products[lang]}
                 </Link>
               </li>
               <li>
@@ -111,20 +106,28 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/guides/" className={styles.footerLink}>
-                  {lang === 'en' ? 'Trade Guides' : 'Panduan Ekspor'}
-                </Link>
-              </li>
-              <li>
-                <Link href="/track/" className={styles.footerLink}>
-                  {lang === 'en' ? 'Track Reference ID' : 'Lacak Referensi'}
-                </Link>
-              </li>
-              <li>
                 <Link href="/contact/" className={styles.footerLink}>
                   {UI_COPY.nav.contact[lang]}
                 </Link>
               </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className={styles.colTitle}>{UI_COPY.footer.portfolios[lang]}</h3>
+            <ul className={styles.linkList}>
+              <li>
+                <Link href="/charcoal/" className={styles.footerLink}>
+                  {UI_COPY.nav.charcoal[lang]}
+                </Link>
+              </li>
+              {DIVISIONS.map((d) => (
+                <li key={d.id}>
+                  <Link href={`/divisions/#${d.id}`} className={styles.footerLink}>
+                    {d.shortTitle[lang]}
+                  </Link>
+                </li>
+              ))}
               <li>
                 <a
                   href={SITE_CONFIG.profilePdfUrl}
@@ -135,19 +138,6 @@ export function Footer() {
                   {lang === 'en' ? 'Company Profile' : 'Company Profile'}
                 </a>
               </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className={styles.colTitle}>{UI_COPY.footer.portfolios[lang]}</h3>
-            <ul className={styles.linkList}>
-              {DIVISIONS.map((d) => (
-                <li key={d.id}>
-                  <Link href={`/divisions/#${d.id}`} className={styles.footerLink}>
-                    {d.shortTitle[lang]}
-                  </Link>
-                </li>
-              ))}
             </ul>
           </div>
 

@@ -369,28 +369,95 @@
   flex-direction: column;
 }
 
+.mobileGroup {
+  border-bottom: 1px solid var(--border);
+}
+
 .mobileLink {
   font-family: var(--font-display), Georgia, serif;
-  font-size: 1.28rem;
+  font-size: 1.24rem;
   font-weight: 500;
   color: var(--ink);
-  padding: 0.72rem 0.45rem;
-  border-bottom: 1px solid var(--border);
+  padding: 0.42rem 0.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.5rem;
   transition: color 0.2s ease, background-color 0.2s ease;
   border-radius: 6px;
 }
 
-.mobileLink:active {
-  background-color: var(--gold-soft);
-}
-
-.mobileLinkLeft {
+.mobileLinkAnchor {
+  flex: 1;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   gap: 0.85rem;
+  padding: 0.3rem 0.2rem;
+  color: inherit;
+}
+
+.mobileLinkAnchor:active {
+  background-color: var(--gold-soft);
+  border-radius: 6px;
+}
+
+.mobileExpandBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.22s ease, border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.mobileExpandBtn:hover,
+.mobileExpandBtnOpen {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.mobileExpandBtnOpen svg {
+  transform: rotate(180deg);
+}
+
+.mobileExpandBtn svg {
+  transition: transform 0.22s ease;
+}
+
+.mobileSubList {
+  margin: 0.1rem 0 0.72rem 2.05rem;
+  padding-left: 0.85rem;
+  border-left: 1px solid rgba(216, 165, 55, 0.38);
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.mobileSubLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.46rem 0.55rem;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.mobileSubLink:hover,
+.mobileSubLink:active {
+  color: var(--gold);
+  background: var(--gold-soft);
 }
 
 .mobileNum {

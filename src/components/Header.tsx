@@ -3,11 +3,19 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Menu, Moon, Sun, X } from 'lucide-react';
 import { usePreferences } from './PreferencesProvider';
 import { UI_COPY } from '@/lib/i18n/content';
 import { SITE_CONFIG } from '@/lib/config';
 import styles from './Header.module.css';
+
+interface MobileSubItem {
+  labelEn: string;
+  labelId: string;
+  href: string;
+  external?: boolean;
+  hardNav?: boolean;
+}
 
 const NAV_ITEMS = [
   { href: '/', key: 'home' },
@@ -19,11 +27,64 @@ const NAV_ITEMS = [
   { href: '/contact/', key: 'contact' },
 ] as const;
 
+const MOBILE_SUBMENUS: Partial<Record<(typeof NAV_ITEMS)[number]['key'], MobileSubItem[]>> = {
+  about: [
+    { labelEn: 'Company Overview', labelId: 'Profil Perusahaan', href: '/about/' },
+    {
+      labelEn: 'Company Profile',
+      labelId: 'Unduh Company Profile',
+      href: SITE_CONFIG.profilePdfUrl,
+      external: true,
+    },
+    {
+      labelEn: 'Tradevance OS',
+      labelId: 'Tradevance OS',
+      href: SITE_CONFIG.tradevanceOsUrl,
+      external: true,
+    },
+  ],
+  divisions: [
+    { labelEn: 'All Divisions', labelId: 'Semua Divisi', href: '/divisions/' },
+    { labelEn: 'Energy & Petroleum', labelId: 'Energi & Minyak', href: '/divisions/#energy' },
+    { labelEn: 'Minerals & Metals', labelId: 'Mineral & Logam', href: '/divisions/#minerals' },
+    { labelEn: 'Biofuels & Renewables', labelId: 'Biofuel & Terbarukan', href: '/divisions/#biofuels' },
+    { labelEn: 'Agriculture & Commodities', labelId: 'Pertanian & Komoditas', href: '/divisions/#agriculture' },
+    { labelEn: 'Strategic & Industrial', labelId: 'Strategis & Industri', href: '/divisions/#strategic' },
+  ],
+  products: [
+    { labelEn: 'All Products & HS Index', labelId: 'Semua Produk & Kode HS', href: '/catalog/' },
+    { labelEn: 'Charcoal & Carbon (Priority)', labelId: 'Arang & Karbon (Prioritas)', href: '/charcoal/' },
+    { labelEn: 'Energy & Petroleum', labelId: 'Energi & Minyak', href: '/catalog/?sector=energy' },
+    { labelEn: 'Minerals & Metals', labelId: 'Mineral & Logam', href: '/catalog/?sector=minerals' },
+    { labelEn: 'Biofuels & Feedstock', labelId: 'Biofuel & Bahan Baku', href: '/catalog/?sector=biofuels' },
+    { labelEn: 'Agri & Food', labelId: 'Agri & Pangan', href: '/catalog/?sector=agriculture' },
+    { labelEn: 'Industrial Chemicals', labelId: 'Kimia Industri', href: '/catalog/?sector=chemicals' },
+    { labelEn: 'Construction & Metals', labelId: 'Konstruksi & Baja', href: '/catalog/?sector=industrial' },
+    { labelEn: 'Packaging & Supplies', labelId: 'Kemasan & Pasokan', href: '/catalog/?sector=packaging' },
+  ],
+  tools: [
+    { labelEn: 'Load & CIF Calculation', labelId: 'Kalkulasi Load & CIF', href: '/tools/?tab=cost', hardNav: true },
+    { labelEn: 'RFQ Spec PDF Builder', labelId: 'Pembuat PDF Spec RFQ', href: '/tools/?tab=spec', hardNav: true },
+    { labelEn: 'Export Readiness Check', labelId: 'Cek Kesiapan Ekspor', href: '/tools/?tab=readiness', hardNav: true },
+    { labelEn: 'FOB Netback Helper', labelId: 'Hitung Harga FOB (Privat)', href: '/tools/?tab=netback', hardNav: true },
+    { labelEn: 'Sourcing Mandates', labelId: 'Mandat Sourcing Terbuka', href: '/tools/?tab=mandates', hardNav: true },
+    { labelEn: 'Trade Guides (Incoterms)', labelId: 'Panduan Ekspor & Incoterms', href: '/guides/' },
+    { labelEn: 'Track Reference ID', labelId: 'Lacak Referensi', href: '/track/' },
+  ],
+  contact: [
+    { labelEn: 'Buyer / Importer RFQ', labelId: 'RFQ Pembeli / Importir', href: '/contact/?role=buyer' },
+    { labelEn: 'Freight & Vessel Desk', labelId: 'Pengiriman & Kapal', href: '/contact/?role=freight' },
+    { labelEn: 'Producer / Supplier', labelId: 'Produsen / Pemasok', href: '/contact/?role=supplier' },
+    { labelEn: 'Partner & Vendor', labelId: 'Partner & Vendor', href: '/contact/?role=partner' },
+  ],
+};
+
 export function Header() {
   const pathname = usePathname() || '/';
   const { theme, toggleTheme, lang, setLang } = usePreferences();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -34,6 +95,7 @@ export function Header() {
 
   useEffect(() => {
     setMenuOpen(false);
+    setExpandedKey(null);
   }, [pathname]);
 
   useEffect(() => {
@@ -156,20 +218,89 @@ export function Header() {
 
           <div className={styles.drawerInner}>
             <div className={styles.drawerList}>
-              {NAV_ITEMS.map((item, idx) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`${styles.mobileLink} ${isActive(item.href) ? styles.mobileLinkActive : ''}`}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <span className={styles.mobileLinkLeft}>
-                    <span className={styles.mobileNum}>{String(idx + 1).padStart(2, '0')}</span>
-                    <span>{UI_COPY.nav[item.key][lang]}</span>
-                  </span>
-                  <ArrowUpRight size={16} strokeWidth={1.6} />
-                </Link>
-              ))}
+              {NAV_ITEMS.map((item, idx) => {
+                const subItems = MOBILE_SUBMENUS[item.key];
+                const isExpanded = expandedKey === item.key;
+                const active = isActive(item.href);
+
+                return (
+                  <div key={item.href} className={styles.mobileGroup}>
+                    <div className={`${styles.mobileLink} ${active ? styles.mobileLinkActive : ''}`}>
+                      <Link
+                        href={item.href}
+                        className={styles.mobileLinkAnchor}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        <span className={styles.mobileNum}>{String(idx + 1).padStart(2, '0')}</span>
+                        <span>{UI_COPY.nav[item.key][lang]}</span>
+                      </Link>
+                      {subItems ? (
+                        <button
+                          type="button"
+                          id={`mobile-expand-${item.key}`}
+                          className={`${styles.mobileExpandBtn} ${isExpanded ? styles.mobileExpandBtnOpen : ''}`}
+                          onClick={() => setExpandedKey((cur) => (cur === item.key ? null : item.key))}
+                          aria-expanded={isExpanded}
+                          aria-label={
+                            lang === 'en'
+                              ? `Toggle ${UI_COPY.nav[item.key].en} submenu`
+                              : `Buka submenu ${UI_COPY.nav[item.key].id}`
+                          }
+                        >
+                          <ChevronDown size={17} strokeWidth={1.8} />
+                        </button>
+                      ) : (
+                        <Link
+                          href={item.href}
+                          className={styles.mobileExpandBtn}
+                          onClick={() => setMenuOpen(false)}
+                          aria-label={UI_COPY.nav[item.key][lang]}
+                        >
+                          <ArrowUpRight size={15} strokeWidth={1.6} />
+                        </Link>
+                      )}
+                    </div>
+
+                    {subItems && isExpanded && (
+                      <div className={styles.mobileSubList} id={`mobile-submenu-${item.key}`}>
+                        {subItems.map((sub) =>
+                          sub.external ? (
+                            <a
+                              key={sub.href}
+                              href={sub.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={styles.mobileSubLink}
+                              onClick={() => setMenuOpen(false)}
+                            >
+                              <span>{lang === 'en' ? sub.labelEn : sub.labelId}</span>
+                              <ArrowUpRight size={12} />
+                            </a>
+                          ) : sub.hardNav ? (
+                            <a
+                              key={sub.href}
+                              href={sub.href}
+                              className={styles.mobileSubLink}
+                              onClick={() => setMenuOpen(false)}
+                            >
+                              <span>{lang === 'en' ? sub.labelEn : sub.labelId}</span>
+                            </a>
+                          ) : (
+                            <Link
+                              key={sub.href}
+                              href={sub.href}
+                              className={styles.mobileSubLink}
+                              onClick={() => setMenuOpen(false)}
+                            >
+                              <span>{lang === 'en' ? sub.labelEn : sub.labelId}</span>
+                            </Link>
+                          )
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
 
             <div className={styles.mobileFooter}>
