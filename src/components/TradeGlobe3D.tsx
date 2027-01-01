@@ -150,9 +150,12 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
     return () => window.clearInterval(timer);
   }, [selectedPort]);
 
+  const GLOBE_STATE_KEY = 'tvg_globe_state';
+  const hydratedRef = useRef(false);
+
   const cameraRef = useRef({
-    targetLon: -20,
-    targetLat: -10,
+    targetLon: -106.8,
+    targetLat: 6.2,
     targetZoom: 1.0,
     autoSpin: true,
     selectedId: null as string | null,
@@ -160,6 +163,56 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
     division: 'all' as DivisionKey,
     scope: 'all' as NetworkScope,
   });
+
+  // Restore last opened globe view when returning via browser Back button
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(GLOBE_STATE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw) as {
+          portId?: string | null;
+          routeKey?: string | null;
+          region?: string;
+          division?: DivisionKey;
+          scope?: NetworkScope;
+          lon?: number;
+          lat?: number;
+          zoom?: number;
+        };
+        if (saved.region) setActiveRegion(saved.region);
+        if (saved.division) {
+          setActiveDivision(saved.division);
+          cameraRef.current.division = saved.division;
+        }
+        if (saved.scope) {
+          setNetworkScope(saved.scope);
+          cameraRef.current.scope = saved.scope;
+        }
+        if (saved.portId) {
+          const p = PORT_MAP.get(saved.portId);
+          if (p) {
+            setSelectedPort(p);
+            cameraRef.current.selectedId = p.id;
+            cameraRef.current.autoSpin = false;
+            if (saved.routeKey && TRADE_ARCS.some((a) => a.key === saved.routeKey)) {
+              setSelectedRouteKey(saved.routeKey);
+              cameraRef.current.selectedRouteKey = saved.routeKey;
+            }
+            if (typeof saved.lon === 'number') cameraRef.current.targetLon = saved.lon;
+            if (typeof saved.lat === 'number') cameraRef.current.targetLat = saved.lat;
+            if (typeof saved.zoom === 'number') {
+              cameraRef.current.targetZoom = saved.zoom;
+              setZoomLabel(`${saved.zoom.toFixed(1)}×`);
+            }
+          }
+        }
+      }
+    } catch {
+      // ignore storage errors
+    } finally {
+      hydratedRef.current = true;
+    }
+  }, []);
 
   useEffect(() => {
     cameraRef.current.selectedId = selectedPort?.id || null;
@@ -176,6 +229,32 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
   useEffect(() => {
     cameraRef.current.scope = networkScope;
   }, [networkScope]);
+
+  // Persist current explorer state for Back navigation from /contact/ or /tools/
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    try {
+      if (!selectedPort) {
+        window.sessionStorage.removeItem(GLOBE_STATE_KEY);
+        return;
+      }
+      window.sessionStorage.setItem(
+        GLOBE_STATE_KEY,
+        JSON.stringify({
+          portId: selectedPort.id,
+          routeKey: selectedRouteKey,
+          region: activeRegion,
+          division: activeDivision,
+          scope: networkScope,
+          lon: cameraRef.current.targetLon,
+          lat: cameraRef.current.targetLat,
+          zoom: cameraRef.current.targetZoom,
+        })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [selectedPort, selectedRouteKey, activeRegion, activeDivision, networkScope]);
 
   const matchesScope = (arc: TradeArc, scope: NetworkScope) => {
     if (scope === 'cross') return !arc.touchesIndonesia;
@@ -282,8 +361,13 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
     setActiveRegion('all');
     setActiveDivision('all');
     setNetworkScope('all');
-    cameraRef.current.targetLon = -20;
-    cameraRef.current.targetLat = -10;
+    try {
+      window.sessionStorage.removeItem(GLOBE_STATE_KEY);
+    } catch {
+      // ignore storage errors
+    }
+    cameraRef.current.targetLon = -106.8;
+    cameraRef.current.targetLat = 6.2;
     cameraRef.current.targetZoom = 1.0;
     cameraRef.current.autoSpin = true;
     setZoomLabel('1.0×');
@@ -299,9 +383,9 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let rotLon = -20;
-    let rotLat = -10;
-    let zoom = 1.0;
+    let rotLon = cameraRef.current.targetLon;
+    let rotLat = cameraRef.current.targetLat;
+    let zoom = cameraRef.current.targetZoom;
     let velLon = 0;
     let velLat = 0;
     let dragging = false;
@@ -371,7 +455,9 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
 
       if (!dragging) {
         if (cam.autoSpin && !reducedMotion && !selId) {
-          cam.targetLon -= 0.1;
+          if (elapsed > 1.5) {
+            cam.targetLon -= 0.095;
+          }
           rotLon = cam.targetLon;
           rotLat += (cam.targetLat - rotLat) * 0.08;
         } else {
@@ -1100,7 +1186,7 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
                       {activeRouteDetail.carriers.map((c, idx) => (
                         <Link
                           key={`${c.mode}-${idx}`}
-                          href={`/contact/?role=buyer&topic=freight-desk&${routeQueryBase}`}
+                          href={`/contact/?role=freight&topic=freight-desk&${routeQueryBase}`}
                           className={styles.carrierCard}
                           title={
                             lang === 'en'
@@ -1132,7 +1218,7 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
                       ))}
                     </div>
                     <Link
-                      href={`/contact/?role=buyer&topic=freight-desk&${routeQueryBase}`}
+                      href={`/contact/?role=freight&topic=freight-desk&${routeQueryBase}`}
                       className={styles.freightQuoteBtn}
                       id="globe-freight-quote-cta"
                     >
@@ -1180,32 +1266,33 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
                   </div>
                 </div>
 
-                {/* Neutral Dual-Role Action Bar (works for Buyer, Supplier, or CIF Calculator) */}
+                {/* Neutral Dual-Role Action Bar (works for Buyer, Supplier, or CIF Calculation) */}
                 <div className={styles.dualCtaRow}>
                   <Link
                     href={`/contact/?role=buyer&${routeQueryBase}`}
                     className={styles.portCta}
                     id="globe-port-inquire-cta"
-                    style={{ flex: 1 }}
+                    style={{ flex: '1 1 92px' }}
                   >
-                    {lang === 'en' ? 'RFQ' : 'RFQ'}
+                    RFQ
                     <ArrowRight size={11} />
                   </Link>
                   <Link
                     href={`/contact/?role=supplier&${routeQueryBase}`}
                     className={styles.portCtaSecondary}
                     id="globe-route-supply-cta"
-                    style={{ flex: 1 }}
+                    style={{ flex: '1 1 92px' }}
                   >
                     {lang === 'en' ? 'Supply' : 'Pasok'}
                   </Link>
-                  <Link
+                  <a
                     href={`/tools/?tab=cost&routeKey=${encodeURIComponent(activeRouteDetail.arc.key)}`}
                     className={styles.portCtaCyan}
                     id="globe-route-estimate-cta"
+                    style={{ flex: '1 1 132px' }}
                   >
-                    {lang === 'en' ? 'CIF Calc' : 'Hitung CIF'}
-                  </Link>
+                    {lang === 'en' ? 'CIF Calculation' : 'Kalkulasi CIF'}
+                  </a>
                 </div>
               </>
             ) : (

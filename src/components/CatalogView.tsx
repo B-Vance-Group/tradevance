@@ -162,8 +162,8 @@ export function CatalogView() {
         <div className="container page-hero-content">
           <span className="section-index">
             {lang === 'en'
-              ? 'Global Commodity & HS-Code Index'
-              : 'Indeks Komoditas & Kode HS Global'}
+              ? 'Products · Global Commodity & HS-Code Index'
+              : 'Produk · Indeks Komoditas & Kode HS Global'}
           </span>
           <h1 className="section-title" style={{ maxWidth: '22ch', marginBottom: '1.05rem' }}>
             {lang === 'en'
@@ -312,6 +312,61 @@ export function CatalogView() {
               : 'Referensi indikatif — tunduk pada kontrak, verifikasi & konfirmasi PPJK/customs broker.'}
           </span>
         </div>
+
+        {(sector === 'all' || sector === 'charcoal') && !query.trim() && (
+          <div
+            id="catalog-charcoal-spotlight"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '0.85rem',
+              padding: '0.95rem 1.2rem',
+              marginBottom: '1.15rem',
+              borderRadius: '14px',
+              border: '1px solid rgba(245, 158, 11, 0.4)',
+              background:
+                'linear-gradient(125deg, rgba(245, 158, 11, 0.12), rgba(216, 165, 55, 0.04))',
+            }}
+          >
+            <div style={{ flex: '1 1 280px', minWidth: 0 }}>
+              <span
+                style={{
+                  display: 'block',
+                  fontFamily: 'var(--font-mono), monospace',
+                  fontSize: '0.6rem',
+                  letterSpacing: '0.13em',
+                  textTransform: 'uppercase',
+                  color: '#f59e0b',
+                  marginBottom: '0.2rem',
+                }}
+              >
+                {lang === 'en'
+                  ? 'Phase 01 Strategic Priority'
+                  : 'Prioritas Strategis Tahap 01'}
+              </span>
+              <strong style={{ display: 'block', fontSize: '0.95rem', color: 'var(--ink)' }}>
+                {lang === 'en'
+                  ? 'Charcoal & Carbon Products — Shown First'
+                  : 'Arang & Produk Karbon — Ditampilkan Pertama'}
+              </strong>
+              <span style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)' }}>
+                {lang === 'en'
+                  ? 'Separate qualification pathways for Coconut Shell Briquettes (HS 4402.20), Hardwood Lump, Activated Carbon (HS 3802.10), and Biochar.'
+                  : 'Jalur kualifikasi terpisah untuk Briket Tempurung Kelapa (HS 4402.20), Arang Kayu Keras, Karbon Aktif (HS 3802.10), dan Biochar.'}
+              </span>
+            </div>
+            <Link
+              href="/charcoal/"
+              className="btn btn-secondary"
+              style={{ flexShrink: 0, fontSize: '0.74rem' }}
+            >
+              {lang === 'en' ? 'Full Charcoal Specs' : 'Detail Teknis Arang'}
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+        )}
 
         {filtered.length === 0 ? (
           <div className={styles.emptyBox}>
@@ -789,14 +844,14 @@ export function CatalogView() {
               >
                 {lang === 'en' ? 'Register Supply' : 'Daftarkan Pasokan'}
               </Link>
-              <Link
+              <a
                 href={`/tools/?tab=cost&routeKey=${activeItem.defaultRouteKey}`}
                 className="btn btn-secondary"
                 id="catalog-modal-cif-cta"
               >
                 <Calculator size={14} />
-                {lang === 'en' ? 'Estimate Route / CIF' : 'Estimasi Rute / CIF'}
-              </Link>
+                {lang === 'en' ? 'CIF Calculation' : 'Kalkulasi CIF'}
+              </a>
               {activeItem.specTemplateId && (
                 <Link
                   href={`/tools/?tab=spec&template=${activeItem.specTemplateId}`}

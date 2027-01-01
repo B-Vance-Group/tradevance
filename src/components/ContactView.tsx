@@ -1,9 +1,10 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowLeft,
   CheckCircle2,
   Circle,
   Clock,
@@ -75,10 +76,18 @@ function fileToBase64(file: File): Promise<string> {
 
 function ContactFormInner() {
   const { lang } = usePreferences();
+  const router = useRouter();
   const searchParams = useSearchParams();
 
   // Common identity fields
   const [role, setRole] = useState<InquiryRole>('buyer');
+  const [freightMode, setFreightMode] = useState(false);
+  const [freightService, setFreightService] = useState('Container FCL (Port-to-Port)');
+  const [freightPol, setFreightPol] = useState('');
+  const [freightPod, setFreightPod] = useState('');
+  const [freightDgStatus, setFreightDgStatus] = useState('Non-DG / General Cargo');
+  const [freightLaycan, setFreightLaycan] = useState('');
+  const [freightPacking, setFreightPacking] = useState("20' / 40' HC Container");
   const [fullName, setFullName] = useState('');
   const [jobTitle, setJobTitle] = useState('');
   const [company, setCompany] = useState('');
@@ -153,18 +162,28 @@ function ContactFormInner() {
     const volumeParam = searchParams.get('volume');
     const incoParam = searchParams.get('incoterms');
     if (topicParam === 'tradevance-os' || roleParam === 'os') {
+      setFreightMode(false);
       setRole('os');
       setDivision('Tradevance OS Early Access');
       return;
     }
-    if (roleParam === 'buyer' || roleParam === 'supplier' || roleParam === 'partner') {
+    if (roleParam === 'freight' || topicParam === 'freight-desk') {
+      setRole('buyer');
+      setFreightMode(true);
+      setDivision('Freight & Vessel Chartering');
+      if (polParam) setFreightPol(polParam);
+      if (portParam) setFreightPod(portParam);
+    } else if (roleParam === 'buyer' || roleParam === 'supplier' || roleParam === 'partner') {
+      setFreightMode(false);
       setRole(roleParam);
     }
     if (portParam) {
       setDestination(portParam);
+      setFreightPod((prev) => (prev.trim() ? prev : portParam));
     }
     if (polParam) {
       setSupplierPol(polParam);
+      setFreightPol((prev) => (prev.trim() ? prev : polParam));
     }
     if (specParam) {
       setProductSpec(specParam);
@@ -177,7 +196,7 @@ function ContactFormInner() {
     if (incoParam && ['FOB', 'CFR', 'CIF', 'To Be Discussed'].includes(incoParam)) {
       setIncoterms(incoParam);
     }
-    if (topicParam === 'freight-desk') {
+    if (topicParam === 'freight-desk' || roleParam === 'freight') {
       setMessage((prev) =>
         prev.trim()
           ? prev
@@ -196,11 +215,13 @@ function ContactFormInner() {
           : `Inquiry context: ${routeParam}. Please share availability and indicative terms subject to contract & verification.`
       );
     }
-    if (divParam === 'charcoal') {
-      setDivision('Charcoal & Carbon Products');
-    } else if (divParam) {
-      const matched = DIVISIONS.find((d) => d.id === divParam);
-      if (matched) setDivision(matched.shortTitle.en);
+    if (roleParam !== 'freight' && topicParam !== 'freight-desk') {
+      if (divParam === 'charcoal') {
+        setDivision('Charcoal & Carbon Products');
+      } else if (divParam) {
+        const matched = DIVISIONS.find((d) => d.id === divParam);
+        if (matched) setDivision(matched.shortTitle.en);
+      }
     }
   }, [searchParams]);
 
@@ -436,7 +457,17 @@ function ContactFormInner() {
     let packedDest = destination.trim();
     let packedPayment = paymentTerm;
 
-    if (role === 'buyer') {
+    if (role === 'buyer' && freightMode) {
+      packedDivision = 'Freight & Vessel Chartering';
+      packedDest = [freightPol.trim(), freightPod.trim()].filter(Boolean).join(' → ');
+      packedPayment = freightService;
+      roleDetailLines.push(`Service: ${freightService}`);
+      if (freightPol.trim()) roleDetailLines.push(`POL: ${freightPol.trim()}`);
+      if (freightPod.trim()) roleDetailLines.push(`POD: ${freightPod.trim()}`);
+      roleDetailLines.push(`DG Status: ${freightDgStatus}`);
+      roleDetailLines.push(`Packing/Gear: ${freightPacking}`);
+      if (freightLaycan.trim()) roleDetailLines.push(`Target Laycan/ETD: ${freightLaycan.trim()}`);
+    } else if (role === 'buyer') {
       roleDetailLines.push(`Entity Type: ${buyerEntity}`);
       roleDetailLines.push(`Frequency: ${buyerFrequency}`);
       roleDetailLines.push(`Inspection: ${inspectionPref}`);
@@ -626,31 +657,90 @@ function ContactFormInner() {
     <div className={styles.formPanel}>
       {!submitted ? (
         <form onSubmit={handleSubmit} noValidate id="trade-inquiry-form">
+          <div style={{ marginBottom: '0.85rem' }}>
+            <button
+              type="button"
+              id="contact-back-btn"
+              onClick={() => {
+                if (typeof window !== 'undefined' && window.history.length > 1) {
+                  router.back();
+                } else {
+                  router.push('/');
+                }
+              }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                background: 'transparent',
+                border: '1px solid var(--border-strong)',
+                borderRadius: '999px',
+                padding: '0.32rem 0.78rem',
+                color: 'var(--ink-secondary)',
+                fontFamily: 'var(--font-mono), monospace',
+                fontSize: '0.64rem',
+                letterSpacing: '0.07em',
+                textTransform: 'uppercase',
+                cursor: 'pointer',
+              }}
+            >
+              <ArrowLeft size={13} />
+              {lang === 'en' ? 'Back to Previous View' : 'Kembali ke Tampilan Sebelumnya'}
+            </button>
+          </div>
+
           <div className={styles.formHeader}>
             <h2 className={styles.formTitle}>{UI_COPY.contact.formTitle[lang]}</h2>
-            <p className={styles.formNote}>{roleHeaderDesc[role][lang]}</p>
+            <p className={styles.formNote}>
+              {freightMode
+                ? lang === 'en'
+                  ? 'Dedicated desk for container FCL, dry bulk charter, liquid parcel tankers, and port-to-port shipping coordination via verified partner carriers.'
+                  : 'Formulir khusus kebutuhan pengiriman kontainer FCL, charter curah kering, tanker parsel cair, dan koordinasi pelayaran melalui jaringan armada mitra.'
+                : roleHeaderDesc[role][lang]}
+            </p>
           </div>
 
           <div className={styles.roleRow} role="radiogroup" aria-label="Inquiry role">
-            {UI_COPY.contact.roles.map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                id={`role-${r.id}`}
-                role="radio"
-                aria-checked={role === r.id}
-                onClick={() => {
-                  setRole(r.id);
-                  setAttachedFiles([]);
-                  setFileError('');
-                  setError('');
-                  if (r.id === 'os') setDivision('Tradevance OS Early Access');
-                }}
-                className={`${styles.roleBtn} ${role === r.id ? styles.roleBtnActive : ''}`}
-              >
-                {r.label[lang]}
-              </button>
-            ))}
+            {UI_COPY.contact.roles.map((r) => {
+              const active = r.id === 'buyer' ? role === 'buyer' && !freightMode : role === r.id;
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  id={`role-${r.id}`}
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => {
+                    setFreightMode(false);
+                    setRole(r.id);
+                    setAttachedFiles([]);
+                    setFileError('');
+                    setError('');
+                    if (r.id === 'os') setDivision('Tradevance OS Early Access');
+                  }}
+                  className={`${styles.roleBtn} ${active ? styles.roleBtnActive : ''}`}
+                >
+                  {r.label[lang]}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              id="role-freight"
+              role="radio"
+              aria-checked={freightMode}
+              onClick={() => {
+                setRole('buyer');
+                setFreightMode(true);
+                setDivision('Freight & Vessel Chartering');
+                setAttachedFiles([]);
+                setFileError('');
+                setError('');
+              }}
+              className={`${styles.roleBtn} ${freightMode ? styles.roleBtnActive : ''}`}
+            >
+              {lang === 'en' ? 'Freight & Vessel' : 'Pengiriman & Kapal'}
+            </button>
           </div>
 
           {role === 'supplier' && (
@@ -666,7 +756,20 @@ function ContactFormInner() {
             </div>
           )}
 
-          {role === 'buyer' && (
+          {role === 'buyer' && freightMode && (
+            <div className={styles.policyBanner} id="freight-policy-banner">
+              <strong>
+                {lang === 'en'
+                  ? 'Freight Coordination Desk:'
+                  : 'Freight Coordination Desk:'}
+              </strong>{' '}
+              {lang === 'en'
+                ? 'Partner carrier identities and firm freight quotations are issued strictly after route, cargo specs, DG/SHT eligibility, and vessel space verification. Vessel owners / NVOCCs wishing to offer tonnage can switch to Partner & Vendor.'
+                : 'Identitas penyedia armada & penawaran tarif resmi diberikan setelah verifikasi rute, spesifikasi kargo, status DG/SHT, dan ketersediaan ruang kapal. Pemilik kapal / NVOCC yang ingin menawarkan armada dapat berpindah ke tab Partner & Vendor.'}
+            </div>
+          )}
+
+          {role === 'buyer' && !freightMode && (
             <div className={styles.policyBanner}>
               <strong>
                 {lang === 'en' ? 'Initial Triage Only:' : 'Penyaringan Awal (Tahap 1):'}
@@ -806,8 +909,181 @@ function ContactFormInner() {
               </>
             )}
 
+            {/* Section 2: FREIGHT & VESSEL COORDINATION */}
+            {role === 'buyer' && freightMode && (
+              <>
+                <div className={styles.sectionDivider} id="freight-section-divider">
+                  <span className={styles.sectionDividerTitle}>
+                    {lang === 'en'
+                      ? '02 / Freight & Vessel Requirement'
+                      : '02 / Kebutuhan Pengiriman & Armada Kapal'}
+                  </span>
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-freight-service" className={styles.label}>
+                    {lang === 'en' ? 'Shipping / Vessel Service' : 'Jenis Layanan Kapal'}
+                  </label>
+                  <select
+                    id="inq-freight-service"
+                    className={styles.select}
+                    value={freightService}
+                    onChange={(e) => setFreightService(e.target.value)}
+                  >
+                    <option value="Container FCL (Port-to-Port)">Container FCL (Port-to-Port)</option>
+                    <option value="Dry Bulk Charter (Handysize / Supramax / Panamax)">
+                      Dry Bulk Charter (Handysize / Supramax / Panamax)
+                    </option>
+                    <option value="Liquid / Parcel Tanker">Liquid / Parcel Tanker</option>
+                    <option value="Breakbulk / Project Cargo">Breakbulk / Project Cargo</option>
+                    <option value="Coastal Barge / Tug Feeder">Coastal Barge / Tug Feeder</option>
+                    <option value="Integrated Export / Import Coordination">
+                      Integrated Export / Import Coordination
+                    </option>
+                  </select>
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-freight-dg" className={styles.label}>
+                    {lang === 'en' ? 'Cargo Class / DG Status' : 'Status Kargo / DG'}
+                  </label>
+                  <select
+                    id="inq-freight-dg"
+                    className={styles.select}
+                    value={freightDgStatus}
+                    onChange={(e) => setFreightDgStatus(e.target.value)}
+                  >
+                    <option value="Non-DG / General Cargo">Non-DG / General Cargo</option>
+                    <option value="Charcoal — SHT / UN N.4 Required">
+                      Charcoal — SHT / UN N.4 Required
+                    </option>
+                    <option value="DG / Hazmat (MSDS / IMDG Required)">
+                      DG / Hazmat (MSDS / IMDG Required)
+                    </option>
+                    <option value="To Be Verified">To Be Verified</option>
+                  </select>
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-freight-pol" className={styles.label}>
+                    {lang === 'en' ? 'Loading Port (POL)' : 'Pelabuhan Muat (POL)'}
+                  </label>
+                  <input
+                    id="inq-freight-pol"
+                    type="text"
+                    className={styles.input}
+                    value={freightPol}
+                    onChange={(e) => setFreightPol(e.target.value)}
+                    placeholder="e.g., JAKARTA, Indonesia / ROTTERDAM"
+                  />
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-freight-pod" className={styles.label}>
+                    {lang === 'en' ? 'Discharge Port (POD)' : 'Pelabuhan Tujuan (POD)'}
+                  </label>
+                  <input
+                    id="inq-freight-pod"
+                    type="text"
+                    className={styles.input}
+                    value={freightPod}
+                    onChange={(e) => setFreightPod(e.target.value)}
+                    placeholder="e.g., SINGAPORE / SANTOS / DUBAI"
+                  />
+                </div>
+
+                <div className={`${styles.field} ${styles.fieldFull}`}>
+                  <label htmlFor="inq-freight-cargo" className={styles.label}>
+                    {lang === 'en'
+                      ? 'Cargo Description & Reference HS Code'
+                      : 'Jenis Kargo & Referensi Kode HS'}
+                  </label>
+                  <input
+                    id="inq-freight-cargo"
+                    type="text"
+                    className={styles.input}
+                    value={productSpec}
+                    onChange={(e) => setProductSpec(e.target.value)}
+                    placeholder="e.g., Coconut shell charcoal briquettes (HS 4402.20) / Thermal Coal / UCO"
+                  />
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-freight-vol" className={styles.label}>
+                    {lang === 'en'
+                      ? 'Volume / Container Count / MT'
+                      : 'Volume / Jumlah Kontainer / MT'}
+                  </label>
+                  <input
+                    id="inq-freight-vol"
+                    type="text"
+                    className={styles.input}
+                    value={volume}
+                    onChange={(e) => setVolume(e.target.value)}
+                    placeholder="e.g., 2 × 40' HC or 25,000 MT"
+                  />
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-freight-laycan" className={styles.label}>
+                    {lang === 'en'
+                      ? 'Target Laycan / Ready-to-Load Date'
+                      : 'Target Laycan / Tanggal Siap Muat'}
+                  </label>
+                  <input
+                    id="inq-freight-laycan"
+                    type="text"
+                    className={styles.input}
+                    value={freightLaycan}
+                    onChange={(e) => setFreightLaycan(e.target.value)}
+                    placeholder="e.g., 15–25 Jan 2027"
+                  />
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-freight-packing" className={styles.label}>
+                    {lang === 'en' ? 'Packing / Vessel Gear' : 'Kemasan / Tipe Muatan'}
+                  </label>
+                  <select
+                    id="inq-freight-packing"
+                    className={styles.select}
+                    value={freightPacking}
+                    onChange={(e) => setFreightPacking(e.target.value)}
+                  >
+                    <option value="20' / 40' HC Container">20&apos; / 40&apos; HC Container</option>
+                    <option value="Flexitank (20' FCL)">Flexitank (20&apos; FCL)</option>
+                    <option value="ISO Tank">ISO Tank</option>
+                    <option value="FIBC Jumbo Bags">FIBC Jumbo Bags</option>
+                    <option value="Bulk (Geared Vessel)">Bulk (Geared Vessel)</option>
+                    <option value="Bulk (Gearless Vessel)">Bulk (Gearless Vessel)</option>
+                    <option value="Liquid Tanker (Heated / Stainless)">
+                      Liquid Tanker (Heated / Stainless)
+                    </option>
+                    <option value="Drums / Pallets / Breakbulk">Drums / Pallets / Breakbulk</option>
+                  </select>
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="inq-freight-inco" className={styles.label}>
+                    {lang === 'en' ? 'Incoterms / Basis' : 'Incoterms / Basis Pengiriman'}
+                  </label>
+                  <select
+                    id="inq-freight-inco"
+                    className={styles.select}
+                    value={incoterms}
+                    onChange={(e) => setIncoterms(e.target.value)}
+                  >
+                    <option value="To Be Discussed">To Be Discussed</option>
+                    <option value="FOB">FOB</option>
+                    <option value="CFR">CFR</option>
+                    <option value="CIF">CIF</option>
+                  </select>
+                </div>
+              </>
+            )}
+
             {/* Section 2: BUYER RFQ */}
-            {role === 'buyer' && (
+            {role === 'buyer' && !freightMode && (
               <>
                 <div className={styles.sectionDivider}>
                   <span className={styles.sectionDividerTitle}>

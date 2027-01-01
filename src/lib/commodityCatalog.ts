@@ -62,8 +62,19 @@ export interface CommodityItem {
 
 export const CATALOG_SECTORS: CatalogSectorMeta[] = [
   {
-    id: 'energy',
+    id: 'charcoal',
     num: '01',
+    accent: '#f59e0b',
+    label: { en: 'Charcoal & Carbon Products', id: 'Arang & Produk Karbon' },
+    shortLabel: { en: 'Charcoal & Carbon', id: 'Arang & Karbon' },
+    description: {
+      en: 'Distinct carbon families: briquettes, natural lump charcoal, activated carbon, and biochar.',
+      id: 'Rumpun karbon terpisah: briket, arang alami, karbon aktif, dan biochar dengan standar berbeda.',
+    },
+  },
+  {
+    id: 'energy',
+    num: '02',
     accent: '#e5b84b',
     label: { en: 'Energy & Petroleum', id: 'Energi & Minyak Bumi' },
     shortLabel: { en: 'Energy', id: 'Energi' },
@@ -74,7 +85,7 @@ export const CATALOG_SECTORS: CatalogSectorMeta[] = [
   },
   {
     id: 'minerals',
-    num: '02',
+    num: '03',
     accent: '#60a5fa',
     label: { en: 'Minerals & Metals', id: 'Mineral & Logam' },
     shortLabel: { en: 'Minerals', id: 'Mineral' },
@@ -85,24 +96,13 @@ export const CATALOG_SECTORS: CatalogSectorMeta[] = [
   },
   {
     id: 'biofuels',
-    num: '03',
+    num: '04',
     accent: '#34d399',
     label: { en: 'Biofuels & Feedstock', id: 'Biofuel & Bahan Baku' },
     shortLabel: { en: 'Biofuels', id: 'Biofuel' },
     description: {
       en: 'Renewable liquid feedstocks, FAME biodiesel, biomass pellets, and traceable energy residues.',
       id: 'Bahan baku cair terbarukan, biodiesel FAME, pelet biomassa, dan residu energi tertelusur.',
-    },
-  },
-  {
-    id: 'charcoal',
-    num: '04',
-    accent: '#f59e0b',
-    label: { en: 'Charcoal & Carbon Products', id: 'Arang & Produk Karbon' },
-    shortLabel: { en: 'Charcoal & Carbon', id: 'Arang & Karbon' },
-    description: {
-      en: 'Distinct carbon families: briquettes, natural lump charcoal, activated carbon, and biochar.',
-      id: 'Rumpun karbon terpisah: briket, arang alami, karbon aktif, dan biochar dengan standar berbeda.',
     },
   },
   {
@@ -172,6 +172,150 @@ export const PRIORITY_META: Record<
 };
 
 export const COMMODITY_CATALOG: CommodityItem[] = [
+  // ===================== 01. CHARCOAL & CARBON PRODUCTS (PHASE 1 PRIORITY) =====================
+  {
+    id: 'coconut-briquettes',
+    sector: 'charcoal',
+    contactDivision: 'charcoal',
+    hsCode: '4402.20',
+    hsChapter: '44',
+    name: { en: 'Coconut Shell Charcoal Briquettes (Shisha / BBQ)', id: 'Briket Arang Tempurung Kelapa (Shisha / BBQ)' },
+    shortDesc: {
+      en: 'Primary strategic export family: high-density cube, hexagonal, and finger briquettes made from 100% coconut shell charcoal.',
+      id: 'Lini ekspor strategis utama: briket kubus, heksagonal, dan finger dari 100% arang tempurung kelapa.',
+    },
+    priority: 'core',
+    specs: {
+      en: ['Ash Content 1.8% – 2.5% (Premium Shisha)', 'Fixed Carbon ≥ 75% – 82%', 'Moisture ≤ 5%–7% · VM 12%–16%', 'Calorific ≥ 7,000–7,500 kcal/kg · Burn ≥ 90–120 min'],
+      id: ['Kadar Abu 1,8% – 2,5% (Shisha Premium)', 'Fixed Carbon ≥ 75% – 82%', 'Kelembapan ≤ 5%–7% · VM 12%–16%', 'Kalori ≥ 7.000–7.500 kcal/kg · Nyala ≥ 90–120 mnt'],
+    },
+    packingModes: { en: '20\' FCL (~18–20 MT) · 40\' HC (~25–26 MT) OEM Boxes', id: 'FCL 20\' (~18–20 MT) · 40\' HC (~25–26 MT) Dus OEM' },
+    typicalMoq: { en: '1 × 20\' FCL (~18 MT)', id: '1 × FCL 20\' (~18 MT)' },
+    primaryDocs: {
+      en: ['Self-Heating Test (UN N.4 / 4.2 Exemption)', 'ROA / Independent Lab COA', 'SDS (16-Section) & Factory Statement', 'COO & Bill of Lading', 'ISPM 15 / Fumigation (if palletized)'],
+      id: ['Self-Heating Test (UN N.4 / Pembebasan 4.2)', 'COA Lab Independen / ROA', 'SDS (16 Bagian) & Surat Pabrik', 'COO & Bill of Lading', 'ISPM 15 / Fumigasi (bila berpalet)'],
+    },
+    originHubs: ['Surabaya', 'Semarang', 'Jakarta', 'Makassar'],
+    demandHubs: ['Dubai', 'Jeddah', 'Rotterdam', 'Hamburg', 'Los Angeles', 'Sydney'],
+    inspectionStandards: ['SGS', 'Sucofindo', 'Carsurin', 'Intertek'],
+    incoterms: ['FOB', 'CFR', 'CIF'],
+    defaultRouteKey: 'surabaya__dubai',
+    specTemplateId: 'coconut-briquette',
+    osCapability: {
+      en: 'OEM box artwork vault, carrier DG/SHT pre-clearance tracker & sample-to-FCL QA log.',
+      id: 'Vault desain dus OEM, pelacak izin DG/SHT pelayaran & log QA dari sampel ke FCL.',
+    },
+    complianceNote: {
+      en: 'Ordinary briquette charcoal (HS 4402.20) is strictly distinct from Activated Carbon (HS 3802) and Biochar. Ocean carriers require valid Self-Heating Test (SHT) documentation prior to loading.',
+      id: 'Briket arang biasa (HS 4402.20) berbeda secara teknis dari Karbon Aktif (HS 3802) dan Biochar. Maskapai pelayaran mewajibkan dokumen Self-Heating Test (SHT) yang masih berlaku sebelum muat.',
+    },
+  },
+  {
+    id: 'hardwood-lump',
+    sector: 'charcoal',
+    contactDivision: 'charcoal',
+    hsCode: '4402.90',
+    hsChapter: '44',
+    name: { en: 'Hardwood & Biomass Lump Charcoal (BBQ)', id: 'Arang Kayu Keras & Biomassa (Lump BBQ)' },
+    shortDesc: {
+      en: 'Natural hardwood lump charcoal (tamarind, halaban, mangrove-compliant/legal wood) for HoReCa, retail, and grilling.',
+      id: 'Arang kayu keras alami (asam, halaban, kayu legal bersertifikat) untuk HoReCa, ritel, dan BBQ.',
+    },
+    priority: 'expansion',
+    specs: {
+      en: ['Fixed Carbon ≥ 72% – 80%', 'Ash 3% – 5% · Moisture ≤ 6%–8%', 'Lump Size 30–150 mm (graded)', 'Zero spark, smokeless/low odor'],
+      id: ['Fixed Carbon ≥ 72% – 80%', 'Abu 3% – 5% · Kelembapan ≤ 6%–8%', 'Ukuran 30–150 mm (tersaring)', 'Minim percikan, rendah asap & bau'],
+    },
+    packingModes: { en: '40\' HC (~18–22 MT) in 5–20 kg PP/Kraft Sacks', id: 'FCL 40\' HC (~18–22 MT) dalam Sak PP/Kraft 5–20 kg' },
+    typicalMoq: { en: '1 × 40\' HC (~18–22 MT)', id: '1 × FCL 40\' HC (~18–22 MT)' },
+    primaryDocs: {
+      en: ['SVLK / FSC / Legal Timber Statement', 'SHT (DG Class 4.2 Compliance)', 'COA & Sieve Report', 'COO & Phytosanitary Cert', 'SDS & B/L'],
+      id: ['SVLK / FSC / Pernyataan Legalitas Kayu', 'SHT (Kepatuhan DG Kelas 4.2)', 'COA & Laporan Ayakan', 'COO & Sertifikat Fitosanitari', 'SDS & B/L'],
+    },
+    originHubs: ['Jakarta', 'Surabaya', 'Bitung', 'Paraguay / Brazil', 'Nigeria'],
+    demandHubs: ['Jeddah', 'Dubai', 'Rotterdam', 'Melbourne', 'Houston'],
+    inspectionStandards: ['SGS', 'Sucofindo', 'Intertek'],
+    incoterms: ['FOB', 'CFR', 'CIF'],
+    defaultRouteKey: 'surabaya__jeddah',
+    specTemplateId: 'hardwood-charcoal',
+    osCapability: {
+      en: 'Timber legality (SVLK/EUDR) evidence vault & container loading photo audits.',
+      id: 'Vault bukti legalitas kayu (SVLK/EUDR) & audit foto stuffing kontainer.',
+    },
+  },
+  {
+    id: 'activated-carbon',
+    sector: 'charcoal',
+    contactDivision: 'charcoal',
+    hsCode: '3802.10',
+    hsChapter: '38',
+    name: { en: 'Activated Carbon (Coconut Shell / Coal-Based)', id: 'Karbon Aktif (Tempurung Kelapa / Batubara)' },
+    shortDesc: {
+      en: 'High-surface-area steam-activated carbon (GAC / PAC / Pellet) for gold recovery, water treatment, air filtration & pharma.',
+      id: 'Karbon aktif uap berluas permukaan tinggi (GAC/PAC/Pelet) untuk ekstraksi emas, air, udara & farmasi.',
+    },
+    priority: 'specialist',
+    specs: {
+      en: ['Iodine Value 800 – 1,200+ mg/g', 'BET Surface Area 900 – 1,250 m²/g', 'Ball-Pan Hardness ≥ 97%–99% (gold)', 'Mesh 6×12, 8×30, 12×40, or 200/325 PAC'],
+      id: ['Bilangan Iodin 800 – 1.200+ mg/g', 'Luas Permukaan BET 900 – 1.250 m²/g', 'Kekerasan Ball-Pan ≥ 97%–99% (emas)', 'Mesh 6×12, 8×30, 12×40, atau PAC 200/325'],
+    },
+    packingModes: { en: '25 kg Kraft/PP Bags · 500–550 kg FIBC Jumbo Bags', id: 'Sak Kraft/PP 25 kg · Jumbo Bag FIBC 500–550 kg' },
+    typicalMoq: { en: '10 – 20 MT (1 × 20\' / 40\' FCL)', id: '10 – 20 MT (1 × FCL 20\' / 40\')' },
+    primaryDocs: {
+      en: ['ASTM D4607 / AWWA B604 Lab COA', 'NSF / Halal / Food-Grade Cert (if water/F&B)', 'SDS (Non-DG Verification)', 'COO & Packing List', 'Lot Traceability Sheet'],
+      id: ['COA Lab ASTM D4607 / AWWA B604', 'Sertifikat NSF / Halal / Food-Grade (bila perlu)', 'SDS (Verifikasi Non-DG)', 'COO & Packing List', 'Lembar Keterlusuran Lot'],
+    },
+    originHubs: ['India (Chennai/Cochin)', 'Sri Lanka (Colombo)', 'Indonesia', 'Philippines', 'China'],
+    demandHubs: ['Fremantle (AU)', 'Durban (ZA)', 'Rotterdam', 'Houston', 'Tokyo'],
+    inspectionStandards: ['SGS', 'Intertek', 'Sucofindo'],
+    incoterms: ['FOB', 'CFR', 'CIF'],
+    defaultRouteKey: 'jakarta__fremantle',
+    osCapability: {
+      en: 'Application-specific iodine/CTC/hardness matching & factory-direct lab qualification.',
+      id: 'Pencocokan parameter iodin/CTC/kekerasan per aplikasi & kualifikasi lab pabrik.',
+    },
+    complianceNote: {
+      en: 'NOT interchangeable with ordinary charcoal (HS 4402). Requires kiln activation equipment, BET/Iodine laboratory verification, and application-specific certification (e.g., NSF/AWWA for potable water).',
+      id: 'TIDAK dapat disamakan dengan arang biasa (HS 4402). Membutuhkan proses aktivasi khusus, uji lab BET/Iodin, dan sertifikasi aplikasi (mis. NSF/AWWA untuk air minum).',
+    },
+  },
+  {
+    id: 'biochar',
+    sector: 'charcoal',
+    contactDivision: 'charcoal',
+    hsCode: '4402.90',
+    hsChapter: '44',
+    name: { en: 'Agricultural Biochar (Carbon Removal / Soil)', id: 'Biochar Pertanian (Sekuestrasi Karbon / Tanah)' },
+    shortDesc: {
+      en: 'Pyrolyzed biomass carbon soil amendment engineered for EBC/IBI specs, agriculture, and carbon-credit projects.',
+      id: 'Material karbon hasil pirolisis biomassa untuk perbaikan tanah, pertanian, dan proyek kredit karbon (EBC/IBI).',
+    },
+    priority: 'specialist',
+    specs: {
+      en: ['Organic Carbon (Corg) ≥ 60%–85%', 'H/Corg ratio ≤ 0.7 (EBC/IBI standard)', 'Heavy Metals & PAHs within EBC limits', 'Particle Size 0–5 mm / 2–10 mm'],
+      id: ['Karbon Organik (Corg) ≥ 60%–85%', 'Rasio H/Corg ≤ 0,7 (standar EBC/IBI)', 'Logam Berat & PAH di bawah batas EBC', 'Ukuran Partikel 0–5 mm / 2–10 mm'],
+    },
+    packingModes: { en: 'FIBC Jumbo Bags · Palletized Sacks (20\'/40\' HC)', id: 'Jumbo Bag FIBC · Sak Berpalet (20\'/40\' HC)' },
+    typicalMoq: { en: '1 × 40\' HC (~12–18 MT)', id: '1 × FCL 40\' HC (~12–18 MT)' },
+    primaryDocs: {
+      en: ['EBC / IBI Biochar Lab Report (PAH/H:C)', 'Feedstock Origin Declaration', 'Phytosanitary & COO', 'SDS & B/L', 'dMRV Data Pack (if carbon credit)'],
+      id: ['Laporan Lab Biochar EBC / IBI (PAH/H:C)', 'Deklarasi Asal Bahan Baku', 'Fitosanitari & COO', 'SDS & B/L', 'Paket Data dMRV (bila kredit karbon)'],
+    },
+    originHubs: ['Indonesia', 'Thailand', 'Brazil', 'India', 'Europe'],
+    demandHubs: ['Rotterdam', 'Hamburg', 'Sydney', 'Auckland', 'Los Angeles'],
+    inspectionStandards: ['Eurofins', 'SGS', 'Control Union'],
+    incoterms: ['FOB', 'CIF'],
+    defaultRouteKey: 'jakarta__sydney',
+    osCapability: {
+      en: 'Feedstock pyrolysis logging & carbon-removal buyer matching (Puro/Verra alignment).',
+      id: 'Pencatatan batch pirolisis & pencocokan buyer kredit karbon (selaras Puro/Verra).',
+    },
+    complianceNote: {
+      en: 'Biochar is NOT fuel charcoal. Buyers require strict H/Corg stability ratios and low PAH/heavy-metal laboratory verification prior to contract.',
+      id: 'Biochar BUKAN arang bahan bakar. Buyer mewajibkan uji rasio stabilitas H/Corg serta batas PAH/logam berat sebelum kontrak.',
+    },
+  },
+
   // ===================== 01. ENERGY & PETROLEUM =====================
   {
     id: 'thermal-coal',
@@ -822,150 +966,6 @@ export const COMMODITY_CATALOG: CommodityItem[] = [
     osCapability: {
       en: 'Stockpile moisture audits, Japanese FIT sustainability docs & laycan scheduling.',
       id: 'Audit kadar air stockpile, dokumen keberlanjutan FIT Jepang & jadwal laycan.',
-    },
-  },
-
-  // ===================== 04. CHARCOAL & CARBON PRODUCTS =====================
-  {
-    id: 'coconut-briquettes',
-    sector: 'charcoal',
-    contactDivision: 'charcoal',
-    hsCode: '4402.20',
-    hsChapter: '44',
-    name: { en: 'Coconut Shell Charcoal Briquettes (Shisha / BBQ)', id: 'Briket Arang Tempurung Kelapa (Shisha / BBQ)' },
-    shortDesc: {
-      en: 'Primary strategic export family: high-density cube, hexagonal, and finger briquettes made from 100% coconut shell charcoal.',
-      id: 'Lini ekspor strategis utama: briket kubus, heksagonal, dan finger dari 100% arang tempurung kelapa.',
-    },
-    priority: 'core',
-    specs: {
-      en: ['Ash Content 1.8% – 2.5% (Premium Shisha)', 'Fixed Carbon ≥ 75% – 82%', 'Moisture ≤ 5%–7% · VM 12%–16%', 'Calorific ≥ 7,000–7,500 kcal/kg · Burn ≥ 90–120 min'],
-      id: ['Kadar Abu 1,8% – 2,5% (Shisha Premium)', 'Fixed Carbon ≥ 75% – 82%', 'Kelembapan ≤ 5%–7% · VM 12%–16%', 'Kalori ≥ 7.000–7.500 kcal/kg · Nyala ≥ 90–120 mnt'],
-    },
-    packingModes: { en: '20\' FCL (~18–20 MT) · 40\' HC (~25–26 MT) OEM Boxes', id: 'FCL 20\' (~18–20 MT) · 40\' HC (~25–26 MT) Dus OEM' },
-    typicalMoq: { en: '1 × 20\' FCL (~18 MT)', id: '1 × FCL 20\' (~18 MT)' },
-    primaryDocs: {
-      en: ['Self-Heating Test (UN N.4 / 4.2 Exemption)', 'ROA / Independent Lab COA', 'SDS (16-Section) & Factory Statement', 'COO & Bill of Lading', 'ISPM 15 / Fumigation (if palletized)'],
-      id: ['Self-Heating Test (UN N.4 / Pembebasan 4.2)', 'COA Lab Independen / ROA', 'SDS (16 Bagian) & Surat Pabrik', 'COO & Bill of Lading', 'ISPM 15 / Fumigasi (bila berpalet)'],
-    },
-    originHubs: ['Surabaya', 'Semarang', 'Jakarta', 'Makassar'],
-    demandHubs: ['Dubai', 'Jeddah', 'Rotterdam', 'Hamburg', 'Los Angeles', 'Sydney'],
-    inspectionStandards: ['SGS', 'Sucofindo', 'Carsurin', 'Intertek'],
-    incoterms: ['FOB', 'CFR', 'CIF'],
-    defaultRouteKey: 'surabaya__dubai',
-    specTemplateId: 'coconut-briquette',
-    osCapability: {
-      en: 'OEM box artwork vault, carrier DG/SHT pre-clearance tracker & sample-to-FCL QA log.',
-      id: 'Vault desain dus OEM, pelacak izin DG/SHT pelayaran & log QA dari sampel ke FCL.',
-    },
-    complianceNote: {
-      en: 'Ordinary briquette charcoal (HS 4402.20) is strictly distinct from Activated Carbon (HS 3802) and Biochar. Ocean carriers require valid Self-Heating Test (SHT) documentation prior to loading.',
-      id: 'Briket arang biasa (HS 4402.20) berbeda secara teknis dari Karbon Aktif (HS 3802) dan Biochar. Maskapai pelayaran mewajibkan dokumen Self-Heating Test (SHT) yang masih berlaku sebelum muat.',
-    },
-  },
-  {
-    id: 'hardwood-lump',
-    sector: 'charcoal',
-    contactDivision: 'charcoal',
-    hsCode: '4402.90',
-    hsChapter: '44',
-    name: { en: 'Hardwood & Biomass Lump Charcoal (BBQ)', id: 'Arang Kayu Keras & Biomassa (Lump BBQ)' },
-    shortDesc: {
-      en: 'Natural hardwood lump charcoal (tamarind, halaban, mangrove-compliant/legal wood) for HoReCa, retail, and grilling.',
-      id: 'Arang kayu keras alami (asam, halaban, kayu legal bersertifikat) untuk HoReCa, ritel, dan BBQ.',
-    },
-    priority: 'expansion',
-    specs: {
-      en: ['Fixed Carbon ≥ 72% – 80%', 'Ash 3% – 5% · Moisture ≤ 6%–8%', 'Lump Size 30–150 mm (graded)', 'Zero spark, smokeless/low odor'],
-      id: ['Fixed Carbon ≥ 72% – 80%', 'Abu 3% – 5% · Kelembapan ≤ 6%–8%', 'Ukuran 30–150 mm (tersaring)', 'Minim percikan, rendah asap & bau'],
-    },
-    packingModes: { en: '40\' HC (~18–22 MT) in 5–20 kg PP/Kraft Sacks', id: 'FCL 40\' HC (~18–22 MT) dalam Sak PP/Kraft 5–20 kg' },
-    typicalMoq: { en: '1 × 40\' HC (~18–22 MT)', id: '1 × FCL 40\' HC (~18–22 MT)' },
-    primaryDocs: {
-      en: ['SVLK / FSC / Legal Timber Statement', 'SHT (DG Class 4.2 Compliance)', 'COA & Sieve Report', 'COO & Phytosanitary Cert', 'SDS & B/L'],
-      id: ['SVLK / FSC / Pernyataan Legalitas Kayu', 'SHT (Kepatuhan DG Kelas 4.2)', 'COA & Laporan Ayakan', 'COO & Sertifikat Fitosanitari', 'SDS & B/L'],
-    },
-    originHubs: ['Jakarta', 'Surabaya', 'Bitung', 'Paraguay / Brazil', 'Nigeria'],
-    demandHubs: ['Jeddah', 'Dubai', 'Rotterdam', 'Melbourne', 'Houston'],
-    inspectionStandards: ['SGS', 'Sucofindo', 'Intertek'],
-    incoterms: ['FOB', 'CFR', 'CIF'],
-    defaultRouteKey: 'surabaya__jeddah',
-    specTemplateId: 'hardwood-charcoal',
-    osCapability: {
-      en: 'Timber legality (SVLK/EUDR) evidence vault & container loading photo audits.',
-      id: 'Vault bukti legalitas kayu (SVLK/EUDR) & audit foto stuffing kontainer.',
-    },
-  },
-  {
-    id: 'activated-carbon',
-    sector: 'charcoal',
-    contactDivision: 'charcoal',
-    hsCode: '3802.10',
-    hsChapter: '38',
-    name: { en: 'Activated Carbon (Coconut Shell / Coal-Based)', id: 'Karbon Aktif (Tempurung Kelapa / Batubara)' },
-    shortDesc: {
-      en: 'High-surface-area steam-activated carbon (GAC / PAC / Pellet) for gold recovery, water treatment, air filtration & pharma.',
-      id: 'Karbon aktif uap berluas permukaan tinggi (GAC/PAC/Pelet) untuk ekstraksi emas, air, udara & farmasi.',
-    },
-    priority: 'specialist',
-    specs: {
-      en: ['Iodine Value 800 – 1,200+ mg/g', 'BET Surface Area 900 – 1,250 m²/g', 'Ball-Pan Hardness ≥ 97%–99% (gold)', 'Mesh 6×12, 8×30, 12×40, or 200/325 PAC'],
-      id: ['Bilangan Iodin 800 – 1.200+ mg/g', 'Luas Permukaan BET 900 – 1.250 m²/g', 'Kekerasan Ball-Pan ≥ 97%–99% (emas)', 'Mesh 6×12, 8×30, 12×40, atau PAC 200/325'],
-    },
-    packingModes: { en: '25 kg Kraft/PP Bags · 500–550 kg FIBC Jumbo Bags', id: 'Sak Kraft/PP 25 kg · Jumbo Bag FIBC 500–550 kg' },
-    typicalMoq: { en: '10 – 20 MT (1 × 20\' / 40\' FCL)', id: '10 – 20 MT (1 × FCL 20\' / 40\')' },
-    primaryDocs: {
-      en: ['ASTM D4607 / AWWA B604 Lab COA', 'NSF / Halal / Food-Grade Cert (if water/F&B)', 'SDS (Non-DG Verification)', 'COO & Packing List', 'Lot Traceability Sheet'],
-      id: ['COA Lab ASTM D4607 / AWWA B604', 'Sertifikat NSF / Halal / Food-Grade (bila perlu)', 'SDS (Verifikasi Non-DG)', 'COO & Packing List', 'Lembar Keterlusuran Lot'],
-    },
-    originHubs: ['India (Chennai/Cochin)', 'Sri Lanka (Colombo)', 'Indonesia', 'Philippines', 'China'],
-    demandHubs: ['Fremantle (AU)', 'Durban (ZA)', 'Rotterdam', 'Houston', 'Tokyo'],
-    inspectionStandards: ['SGS', 'Intertek', 'Sucofindo'],
-    incoterms: ['FOB', 'CFR', 'CIF'],
-    defaultRouteKey: 'jakarta__fremantle',
-    osCapability: {
-      en: 'Application-specific iodine/CTC/hardness matching & factory-direct lab qualification.',
-      id: 'Pencocokan parameter iodin/CTC/kekerasan per aplikasi & kualifikasi lab pabrik.',
-    },
-    complianceNote: {
-      en: 'NOT interchangeable with ordinary charcoal (HS 4402). Requires kiln activation equipment, BET/Iodine laboratory verification, and application-specific certification (e.g., NSF/AWWA for potable water).',
-      id: 'TIDAK dapat disamakan dengan arang biasa (HS 4402). Membutuhkan proses aktivasi khusus, uji lab BET/Iodin, dan sertifikasi aplikasi (mis. NSF/AWWA untuk air minum).',
-    },
-  },
-  {
-    id: 'biochar',
-    sector: 'charcoal',
-    contactDivision: 'charcoal',
-    hsCode: '4402.90',
-    hsChapter: '44',
-    name: { en: 'Agricultural Biochar (Carbon Removal / Soil)', id: 'Biochar Pertanian (Sekuestrasi Karbon / Tanah)' },
-    shortDesc: {
-      en: 'Pyrolyzed biomass carbon soil amendment engineered for EBC/IBI specs, agriculture, and carbon-credit projects.',
-      id: 'Material karbon hasil pirolisis biomassa untuk perbaikan tanah, pertanian, dan proyek kredit karbon (EBC/IBI).',
-    },
-    priority: 'specialist',
-    specs: {
-      en: ['Organic Carbon (Corg) ≥ 60%–85%', 'H/Corg ratio ≤ 0.7 (EBC/IBI standard)', 'Heavy Metals & PAHs within EBC limits', 'Particle Size 0–5 mm / 2–10 mm'],
-      id: ['Karbon Organik (Corg) ≥ 60%–85%', 'Rasio H/Corg ≤ 0,7 (standar EBC/IBI)', 'Logam Berat & PAH di bawah batas EBC', 'Ukuran Partikel 0–5 mm / 2–10 mm'],
-    },
-    packingModes: { en: 'FIBC Jumbo Bags · Palletized Sacks (20\'/40\' HC)', id: 'Jumbo Bag FIBC · Sak Berpalet (20\'/40\' HC)' },
-    typicalMoq: { en: '1 × 40\' HC (~12–18 MT)', id: '1 × FCL 40\' HC (~12–18 MT)' },
-    primaryDocs: {
-      en: ['EBC / IBI Biochar Lab Report (PAH/H:C)', 'Feedstock Origin Declaration', 'Phytosanitary & COO', 'SDS & B/L', 'dMRV Data Pack (if carbon credit)'],
-      id: ['Laporan Lab Biochar EBC / IBI (PAH/H:C)', 'Deklarasi Asal Bahan Baku', 'Fitosanitari & COO', 'SDS & B/L', 'Paket Data dMRV (bila kredit karbon)'],
-    },
-    originHubs: ['Indonesia', 'Thailand', 'Brazil', 'India', 'Europe'],
-    demandHubs: ['Rotterdam', 'Hamburg', 'Sydney', 'Auckland', 'Los Angeles'],
-    inspectionStandards: ['Eurofins', 'SGS', 'Control Union'],
-    incoterms: ['FOB', 'CIF'],
-    defaultRouteKey: 'jakarta__sydney',
-    osCapability: {
-      en: 'Feedstock pyrolysis logging & carbon-removal buyer matching (Puro/Verra alignment).',
-      id: 'Pencatatan batch pirolisis & pencocokan buyer kredit karbon (selaras Puro/Verra).',
-    },
-    complianceNote: {
-      en: 'Biochar is NOT fuel charcoal. Buyers require strict H/Corg stability ratios and low PAH/heavy-metal laboratory verification prior to contract.',
-      id: 'Biochar BUKAN arang bahan bakar. Buyer mewajibkan uji rasio stabilitas H/Corg serta batas PAH/logam berat sebelum kontrak.',
     },
   },
 

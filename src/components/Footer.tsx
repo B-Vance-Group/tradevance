@@ -92,7 +92,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/catalog/" className={styles.footerLink}>
-                  {lang === 'en' ? 'HS-Code Catalog' : 'Katalog Kode HS'}
+                  {lang === 'en' ? 'Products & HS Index' : 'Produk & Kode HS'}
                 </Link>
               </li>
               <li>
