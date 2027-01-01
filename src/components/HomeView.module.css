@@ -218,13 +218,13 @@
 }
 
 .pillTL {
-  top: 8%;
+  top: 20%;
   left: -2%;
   animation: floatSlow 6.2s ease-in-out infinite;
 }
 
 .pillTR {
-  top: 19%;
+  top: 27%;
   right: -2%;
   animation: floatSlowAlt 7s ease-in-out infinite;
 }
