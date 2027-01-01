@@ -253,8 +253,8 @@ export function answerConciergeQuery(rawInput: string, lang: Lang): ConciergeRep
           : `**Kantor Pusat:** ${SITE_CONFIG.addressShortId}\n• Email Umum: **${SITE_CONFIG.email}**\n• Email RFQ / Sales: **${SITE_CONFIG.salesEmail}**\n• Telepon Kantor: **${SITE_CONFIG.phoneLandline}**\n• WhatsApp: **${SITE_CONFIG.whatsappDisplay}**\n• Jam Kerja: ${SITE_CONFIG.officeHoursId}`,
       actions: [
         {
-          labelEn: 'Download Company Profile (PDF)',
-          labelId: 'Unduh Company Profile (PDF)',
+          labelEn: 'Download Company Profile',
+          labelId: 'Unduh Company Profile',
           href: SITE_CONFIG.profilePdfUrl,
           external: true,
         },

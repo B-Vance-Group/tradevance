@@ -103,8 +103,8 @@ export function HomeView() {
                 >
                   <Download size={14} />
                   {lang === 'en'
-                    ? 'Download Company Profile (PDF)'
-                    : 'Unduh Company Profile (PDF)'}
+                    ? 'Download Company Profile'
+                    : 'Unduh Company Profile'}
                   <ArrowRight size={13} />
                 </a>
               </div>
@@ -204,7 +204,7 @@ export function HomeView() {
                   className={styles.textLink}
                   onClick={() => trackEvent('profile_pdf_download', { location: 'overview' })}
                 >
-                  {lang === 'en' ? 'Download Company Profile (PDF)' : 'Unduh Company Profile (PDF)'}
+                  {lang === 'en' ? 'Download Company Profile' : 'Unduh Company Profile'}
                   <Download size={14} />
                 </a>
               </div>

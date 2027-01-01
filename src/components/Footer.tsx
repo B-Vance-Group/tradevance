@@ -132,7 +132,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className={styles.footerLink}
                 >
-                  {lang === 'en' ? 'Company Profile (PDF)' : 'Company Profile (PDF)'}
+                  {lang === 'en' ? 'Company Profile' : 'Company Profile'}
                 </a>
               </li>
             </ul>

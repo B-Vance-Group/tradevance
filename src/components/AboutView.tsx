@@ -105,7 +105,7 @@ export function AboutView() {
                 className="btn btn-primary"
                 style={{ alignSelf: 'flex-start', marginTop: '0.75rem' }}
               >
-                {lang === 'en' ? 'Download Company Profile (PDF)' : 'Unduh Company Profile (PDF)'}
+                {lang === 'en' ? 'Download Company Profile' : 'Unduh Company Profile'}
                 <ArrowUpRight size={15} />
               </a>
             </div>

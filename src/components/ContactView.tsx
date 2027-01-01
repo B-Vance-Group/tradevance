@@ -191,6 +191,13 @@ function ContactFormInner() {
           : 'Custom Sourcing Mandate request: Please share availability, target HS classification confirmation, and indicative terms subject to contract & verification.'
       );
     }
+    if (topicParam === 'freight-desk') {
+      setMessage((prev) =>
+        prev.trim()
+          ? prev
+          : `Freight & Vessel Coordination request${routeParam ? ` (${routeParam})` : ''}: Please share partner carrier options, space availability, and firm freight quotation subject to cargo specs, schedule, contract & verification.`
+      );
+    }
     if (divParam === 'charcoal') {
       setDivision('Charcoal & Carbon Products');
     } else if (divParam) {

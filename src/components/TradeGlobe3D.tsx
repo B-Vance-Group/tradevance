@@ -10,7 +10,7 @@ import {
   ArrowRight,
   ChevronRight,
   Clock,
-  ExternalLink,
+  Lock,
   RotateCcw,
   Search,
   Ship,
@@ -1088,32 +1088,76 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
                       <span className={styles.corridorHead} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem' }}>
                         <Ship size={11} />
                         {lang === 'en'
-                          ? 'Reference Shipping Lines / Carriers'
-                          : 'Rekomendasi Referensi Armada Kapal'}
+                          ? 'Partner Vessel & Carrier Network'
+                          : 'Jaringan Referensi Armada Kapal'}
+                      </span>
+                      <span className={styles.carrierLockPill}>
+                        <Lock size={8} />
+                        {lang === 'en' ? 'Desk Arranged' : 'Via Desk'}
                       </span>
                     </div>
                     <div className={styles.carrierList}>
-                      {activeRouteDetail.carriers.map((c) => (
-                        <a
-                          key={c.name}
-                          href={c.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                      {activeRouteDetail.carriers.map((c, idx) => (
+                        <Link
+                          key={`${c.mode}-${idx}`}
+                          href={`/contact/?role=buyer&topic=freight-desk&${routeQueryBase}`}
                           className={styles.carrierCard}
+                          title={
+                            lang === 'en'
+                              ? 'Request vessel options via Tradevance Freight Desk'
+                              : 'Ajukan kebutuhan kapal melalui Freight Desk Tradevance'
+                          }
                         >
                           <div className={styles.carrierInfo}>
                             <div className={styles.carrierTop}>
-                              <span className={styles.carrierName}>{c.name}</span>
+                              <span
+                                className={styles.carrierNameMasked}
+                                aria-hidden="true"
+                              >
+                                {`Partner Line 0${idx + 1}`}
+                              </span>
+                              <span className={styles.srOnly}>
+                                {lang === 'en'
+                                  ? `Verified ${c.mode} carrier — identity disclosed via Tradevance Freight Desk`
+                                  : `Armada ${c.mode} terverifikasi — identitas dibuka melalui Freight Desk Tradevance`}
+                              </span>
                               <span className={styles.carrierMode}>{c.mode}</span>
                             </div>
                             <span className={styles.carrierNote}>
                               {lang === 'en' ? c.noteEn : c.noteId}
                             </span>
                           </div>
-                          <ExternalLink size={12} className={styles.carrierExt} />
-                        </a>
+                          <Lock size={11} className={styles.carrierExt} />
+                        </Link>
                       ))}
                     </div>
+                    <Link
+                      href={`/contact/?role=buyer&topic=freight-desk&${routeQueryBase}`}
+                      className={styles.freightQuoteBtn}
+                      id="globe-freight-quote-cta"
+                    >
+                      {lang === 'en'
+                        ? 'Request Freight / Vessel Quote'
+                        : 'Ajukan Kebutuhan Kapal / Freight'}
+                      <ArrowRight size={11} />
+                    </Link>
+                    <p className={styles.fleetNoteLine}>
+                      {lang === 'en' ? (
+                        <>
+                          Vessel owner / NVOCC?{' '}
+                          <Link href="/contact/?role=partner" className={styles.fleetNoteLink}>
+                            Register fleet
+                          </Link>
+                        </>
+                      ) : (
+                        <>
+                          Pemilik kapal / NVOCC?{' '}
+                          <Link href="/contact/?role=partner" className={styles.fleetNoteLink}>
+                            Daftarkan armada
+                          </Link>
+                        </>
+                      )}
+                    </p>
                   </div>
 
                   <div className={styles.corridorBox}>
@@ -1131,8 +1175,8 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
 
                   <div className={styles.portNote}>
                     {lang === 'en'
-                      ? 'Indicative global market benchmark & independent carrier references — final freight, schedule & nomination are subject to cargo specs, space, BAF, contract & verification.'
-                      : 'Estimasi referensi pasar global & pelayaran independen (bukan tarif mengikat) — tarif akhir, jadwal & armada tunduk pada kargo, ruang kapal, BAF, kontrak & verifikasi.'}
+                      ? 'Carrier names & firm freight rates are disclosed exclusively through the Tradevance Freight Coordination Desk after route & RFQ verification (subject to space, BAF, contract & compliance).'
+                      : 'Nama penyedia armada & tarif final dibuka eksklusif melalui Freight Coordination Desk Tradevance setelah verifikasi rute & RFQ (tunduk pada ruang kapal, BAF, kontrak & verifikasi).'}
                   </div>
                 </div>
 
