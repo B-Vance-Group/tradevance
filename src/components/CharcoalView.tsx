@@ -140,13 +140,19 @@ export function CharcoalView() {
             </div>
           </div>
 
-          <div style={{ marginTop: '2.5rem', display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
+          <div style={{ marginTop: '2.5rem', display: 'flex', flexWrap: 'wrap', gap: '0.85rem' }}>
             <Link href="/contact/?division=charcoal" id="charcoal-cta-rfq" className="btn btn-primary">
               {lang === 'en' ? 'Submit Charcoal Inquiry' : 'Ajukan RFQ Arang / Briket'}
               <ArrowRight size={16} />
             </Link>
-            <Link href="/process/" className="btn btn-secondary">
-              {lang === 'en' ? 'Review Qualification Process' : 'Lihat Proses Kualifikasi'}
+            <Link href="/tools/?tab=spec&template=coconut-briquette" className="btn btn-secondary">
+              {lang === 'en' ? 'Build Charcoal Spec PDF' : 'Buat Draft RFQ PDF'}
+            </Link>
+            <Link href="/tools/?tab=cost&routeKey=jakarta__dubai" className="btn btn-secondary">
+              {lang === 'en' ? 'Load & CIF Calculator' : 'Kalkulator Load & CIF'}
+            </Link>
+            <Link href="/guides/#charcoal-docs" className="btn btn-secondary">
+              {lang === 'en' ? 'MSDS & Export Guide' : 'Panduan MSDS Ekspor'}
             </Link>
           </div>
         </div>

@@ -1098,10 +1098,24 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
                   </div>
                 </div>
 
-                <Link href={inquireHref} className={styles.portCta} id="globe-port-inquire-cta">
-                  {lang === 'en' ? 'Request RFQ for This Route' : 'Ajukan RFQ Rute Ini'}
-                  <ArrowRight size={12} />
-                </Link>
+                <div style={{ display: 'flex', gap: '0.42rem', flexShrink: 0 }}>
+                  <Link href={inquireHref} className={styles.portCta} id="globe-port-inquire-cta" style={{ flex: 1 }}>
+                    {lang === 'en' ? 'Request RFQ' : 'Ajukan RFQ'}
+                    <ArrowRight size={12} />
+                  </Link>
+                  <Link
+                    href={`/tools/?tab=cost&routeKey=${encodeURIComponent(activeRouteDetail.arc.key)}`}
+                    className={styles.portCta}
+                    id="globe-route-estimate-cta"
+                    style={{
+                      background: 'rgba(147, 216, 250, 0.14)',
+                      color: '#bae6fd',
+                      border: '1px solid rgba(147, 216, 250, 0.4)',
+                    }}
+                  >
+                    {lang === 'en' ? 'CIF Calc' : 'Hitung CIF'}
+                  </Link>
+                </div>
               </>
             ) : (
               /* ---------- FULL PORT ROUTE LIST VIEW (ALL CORRIDORS) ---------- */

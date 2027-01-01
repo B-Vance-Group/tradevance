@@ -101,6 +101,21 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/tools/" className={styles.footerLink}>
+                  {UI_COPY.nav.tools[lang]}
+                </Link>
+              </li>
+              <li>
+                <Link href="/guides/" className={styles.footerLink}>
+                  {lang === 'en' ? 'Trade Guides' : 'Panduan Ekspor'}
+                </Link>
+              </li>
+              <li>
+                <Link href="/track/" className={styles.footerLink}>
+                  {lang === 'en' ? 'Track Reference ID' : 'Lacak Referensi'}
+                </Link>
+              </li>
+              <li>
                 <Link href="/contact/" className={styles.footerLink}>
                   {UI_COPY.nav.contact[lang]}
                 </Link>

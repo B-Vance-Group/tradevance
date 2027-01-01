@@ -1,0 +1,559 @@
+.toolsWrap {
+  position: relative;
+  padding-bottom: clamp(3.5rem, 6vw, 5.5rem);
+}
+
+.tabBar {
+  position: sticky;
+  top: 76px;
+  z-index: 30;
+  background: var(--bg-glass);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding-block: 0.7rem;
+}
+
+.tabRow {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.45rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.tabRow::-webkit-scrollbar {
+  display: none;
+}
+
+.tabBtn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  height: 36px;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.tabBtn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.tabBtnActive {
+  background: var(--gold-grad);
+  border-color: transparent;
+  color: #07080a;
+}
+
+:global([data-theme='light']) .tabBtnActive {
+  color: #ffffff;
+}
+
+.roleTag {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.08rem 0.38rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.tabBtnActive .roleTag {
+  background: rgba(7, 8, 10, 0.16);
+}
+
+:global([data-theme='light']) .tabBtnActive .roleTag {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.panelSection {
+  padding-top: clamp(2rem, 4vw, 3.25rem);
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: clamp(1.25rem, 3vw, 2.25rem);
+  align-items: start;
+}
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: clamp(1.25rem, 2.4vw, 1.85rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cardEyebrow {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.cardTitle {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.45rem, 2.6vw, 1.9rem);
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.cardSub {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+}
+
+.fieldFull {
+  grid-column: 1 / -1;
+}
+
+.label {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.63rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.input,
+.select {
+  width: 100%;
+  height: 40px;
+  padding: 0 0.8rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-size: 0.84rem;
+}
+
+.input:focus,
+.select:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+/* KPI Tiles */
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.65rem;
+}
+
+.kpiTile {
+  padding: 0.8rem 0.95rem;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.kpiTileGold {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+}
+
+.kpiLabel {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.kpiValue {
+  font-family: var(--font-mono), monospace;
+  font-size: clamp(1rem, 2vw, 1.28rem);
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 0.18rem;
+}
+
+.kpiTileGold .kpiValue {
+  color: var(--gold);
+}
+
+.kpiHint {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  margin-top: 0.1rem;
+}
+
+/* Cost Breakdown Stacked Bar */
+.barWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.stackedBar {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  background: var(--border);
+}
+
+.segFob { background: #d8a537; }
+.segFreight { background: #38bdf8; }
+.segIns { background: #4ade80; }
+.segDocs { background: #a78bfa; }
+
+.breakdownList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+}
+
+.breakdownRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.breakdownTotal {
+  font-weight: 700;
+  color: var(--gold);
+  border-top: 1px dashed var(--border-strong);
+  padding-top: 0.5rem;
+  margin-top: 0.15rem;
+  font-size: 0.9rem;
+}
+
+.dotLegend {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+  margin-right: 0.45rem;
+}
+
+.privacyBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.78rem;
+  border-radius: 8px;
+  background: var(--status-ok-bg);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  color: var(--status-ok);
+  font-size: 0.74rem;
+  font-weight: 500;
+}
+
+.disclaimer {
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  border-left: 2px solid var(--gold);
+  padding-left: 0.72rem;
+  font-style: italic;
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding-top: 0.25rem;
+}
+
+/* Readiness Quiz Cards */
+.quizList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.quizItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.82rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.quizItem:hover {
+  border-color: var(--gold-line);
+}
+
+.quizItemActive {
+  border-color: var(--status-ok);
+  background: var(--status-ok-bg);
+}
+
+.quizCheck {
+  margin-top: 2px;
+  flex-shrink: 0;
+  color: var(--ink-muted);
+}
+
+.quizItemActive .quizCheck {
+  color: var(--status-ok);
+}
+
+.quizTitle {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.quizWeight {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.58rem;
+  color: var(--gold);
+  padding: 0.08rem 0.36rem;
+  border-radius: 999px;
+  background: var(--gold-soft);
+}
+
+.quizDesc {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  margin-top: 0.15rem;
+  line-height: 1.45;
+}
+
+.scoreTrack {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.scoreFill {
+  height: 100%;
+  background: var(--gold-grad);
+  transition: width 0.3s ease;
+}
+
+.fixList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.fixItem {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  padding: 0.5rem 0.72rem;
+  border-radius: 8px;
+  background: var(--status-warn-bg);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  line-height: 1.45;
+}
+
+/* Spec Builder Preview Box */
+.specPreview {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.specPreviewRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.42rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+
+.specPreviewKey {
+  color: var(--ink-muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+}
+
+.specPreviewVal {
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+}
+
+.docChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.34rem;
+}
+
+.docChip {
+  font-size: 0.68rem;
+  padding: 0.2rem 0.56rem;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-line);
+  color: var(--gold);
+}
+
+/* Demand Board (Sourcing Mandates) */
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1.2rem;
+}
+
+.filterPill {
+  height: 30px;
+  padding: 0 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.63rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.filterPillActive {
+  background: var(--gold-grad);
+  border-color: transparent;
+  color: #07080a;
+  font-weight: 700;
+}
+
+:global([data-theme='light']) .filterPillActive {
+  color: #ffffff;
+}
+
+.mandateGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.15rem;
+}
+
+.mandateCard {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  justify-content: space-between;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.mandateCard:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.mandateBadge {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.52rem;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-line);
+  color: var(--gold);
+  display: inline-block;
+  align-self: flex-start;
+}
+
+.mandateTitle {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.35rem;
+  color: var(--ink);
+  line-height: 1.18;
+}
+
+.mandateMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.mandateMeta strong {
+  color: var(--ink);
+}
+
+@media (max-width: 960px) {
+  .grid2,
+  .mandateGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .tabBar {
+    top: 64px;
+  }
+
+  .fieldGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .kpiGrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+  }
+
+  .kpiTile {
+    padding: 0.65rem 0.72rem;
+  }
+}

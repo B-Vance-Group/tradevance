@@ -491,6 +491,7 @@ export const UI_COPY = {
     divisions: { en: 'Divisions', id: 'Divisi' },
     charcoal: { en: 'Charcoal', id: 'Arang & Karbon' },
     process: { en: 'Process', id: 'Proses' },
+    tools: { en: 'Trade Tools', id: 'Trade Tools' },
     contact: { en: 'Contact', id: 'Kontak' },
     inquireCta: { en: 'Trade Inquiry', id: 'Kirim RFQ' },
     osBadge: { en: 'Tradevance OS', id: 'Tradevance OS' },

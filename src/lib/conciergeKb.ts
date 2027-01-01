@@ -269,7 +269,26 @@ export function answerConciergeQuery(rawInput: string, lang: Lang): ConciergeRep
     };
   }
 
-  // 10. Buyer RFQ intent
+  // 10. Trade Tools / Calculators / Guides / Mandates / Track Status
+  if (
+    /\b(tool|tools|calculator|kalkulator|hitung|load|container|kontainer|cbm|netback|readiness|kesiapan|mandate|mandat|demand board|guide|panduan|track|lacak|status|reference)\b/.test(
+      q
+    )
+  ) {
+    return {
+      text:
+        lang === 'en'
+          ? 'Explore our free **Trade Tools & Guides** suite:\n• **Load & CIF Estimator:** Convert MT to containers/bulk & benchmark FOB/CFR/CIF.\n• **RFQ Spec PDF Builder:** Build technical spec sheets & save printable PDF briefs.\n• **Export Readiness Check (60s):** Score your factory/mine readiness & missing docs.\n• **FOB Netback Helper:** 100% private in-browser export cost calculation.\n• **Sourcing Mandates & Reference Tracker:** Browse open target mandates or check a `TVG-` Reference ID.'
+          : 'Gunakan rangkaian **Trade Tools & Panduan** gratis kami:\n• **Kalkulator Load & CIF:** Konversi MT ke kontainer/kapal & estimasi FOB/CFR/CIF.\n• **Pembuat Draft RFQ PDF:** Susun spesifikasi teknis & simpan PDF.\n• **Cek Kesiapan Ekspor (60 detik):** Skor kesiapan pabrik/tambang & checklist dokumen.\n• **Hitung Harga FOB (Privat):** 100% dihitung lokal di browser Anda.\n• **Mandat Sourcing & Lacak Referensi:** Lihat peluang pasokan terbuka atau cek status `TVG-`.',
+      actions: [
+        { labelEn: 'Open Trade Tools', labelId: 'Buka Trade Tools', href: '/tools/' },
+        { labelEn: 'Trade Guides', labelId: 'Panduan Ekspor', href: '/guides/' },
+        { labelEn: 'Track Reference ID', labelId: 'Lacak Referensi', href: '/track/' },
+      ],
+    };
+  }
+
+  // 11. Buyer RFQ intent
   if (/\b(buyer|beli|buy|import|impor|rfq|loi|order|pesan|need|butuh|cari|pengadaan)\b/.test(q)) {
     return {
       text:

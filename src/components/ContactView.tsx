@@ -149,6 +149,9 @@ function ContactFormInner() {
     const portParam = searchParams.get('port');
     const polParam = searchParams.get('pol');
     const routeParam = searchParams.get('route');
+    const specParam = searchParams.get('spec');
+    const volumeParam = searchParams.get('volume');
+    const incoParam = searchParams.get('incoterms');
     if (topicParam === 'tradevance-os' || roleParam === 'os') {
       setRole('os');
       setDivision('Tradevance OS Early Access');
@@ -163,11 +166,22 @@ function ContactFormInner() {
     if (polParam) {
       setSupplierPol(polParam);
     }
+    if (specParam) {
+      setProductSpec(specParam);
+      setSupplierOrigin((prev) => (prev.trim() ? prev : specParam));
+    }
+    if (volumeParam) {
+      setVolume(volumeParam);
+      setSupplierCapacity((prev) => (prev.trim() ? prev : volumeParam));
+    }
+    if (incoParam && ['FOB', 'CFR', 'CIF', 'To Be Discussed'].includes(incoParam)) {
+      setIncoterms(incoParam);
+    }
     if (routeParam) {
       setMessage((prev) =>
         prev.trim()
           ? prev
-          : `Interested in route: ${routeParam}. Please share availability and indicative terms subject to contract & verification.`
+          : `Inquiry context: ${routeParam}. Please share availability and indicative terms subject to contract & verification.`
       );
     }
     if (divParam === 'charcoal') {
@@ -512,6 +526,24 @@ function ContactFormInner() {
       firestore_saved: result.storedChannels.includes('firestore'),
       sheets_saved: result.storedChannels.includes('sheets'),
     });
+
+    try {
+      const key = 'tvg_recent_inquiries';
+      const existing = JSON.parse(window.localStorage.getItem(key) || '[]');
+      const nextList = [
+        {
+          referenceId: payload.referenceId,
+          role: payload.role,
+          division: payload.division,
+          createdAtIso: payload.createdAtIso,
+          score: screening.score,
+        },
+        ...(Array.isArray(existing) ? existing : []),
+      ].slice(0, 5);
+      window.localStorage.setItem(key, JSON.stringify(nextList));
+    } catch {
+      // ignore storage errors
+    }
 
     setSubmitted({
       payload,

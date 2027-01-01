@@ -76,7 +76,7 @@
 .nav {
   display: flex;
   align-items: center;
-  gap: 1.65rem;
+  gap: 1.25rem;
 }
 
 .navLink {

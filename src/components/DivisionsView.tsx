@@ -111,7 +111,7 @@ export function DivisionsView() {
 
                 <p className="conditional-note">{div.disclaimer[lang]}</p>
 
-                <div style={{ marginTop: '0.5rem' }}>
+                <div style={{ marginTop: '0.5rem', display: 'flex', flexWrap: 'wrap', gap: '0.7rem' }}>
                   <Link
                     href={`/contact/?division=${div.id}`}
                     id={`inquire-div-${div.id}`}
@@ -119,6 +119,22 @@ export function DivisionsView() {
                   >
                     {lang === 'en' ? 'Inquire for This Division' : 'Ajukan Permintaan Divisi Ini'}
                     <ArrowRight size={15} />
+                  </Link>
+                  <Link
+                    href={`/tools/?tab=spec&template=${
+                      div.id === 'energy'
+                        ? 'thermal-coal'
+                        : div.id === 'minerals'
+                        ? 'industrial-minerals'
+                        : div.id === 'biofuels'
+                        ? 'uco-biofuel'
+                        : div.id === 'agriculture'
+                        ? 'spices-agri'
+                        : 'coconut-briquette'
+                    }`}
+                    className="btn btn-secondary"
+                  >
+                    {lang === 'en' ? 'Use Spec Template' : 'Pakai Template Spec'}
                   </Link>
                 </div>
               </div>
