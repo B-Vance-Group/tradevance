@@ -107,7 +107,12 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/contact/" className={styles.footerLink}>
-                  {UI_COPY.nav.contact[lang]}
+                  {UI_COPY.nav.inquiry[lang]}
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact-us/" className={styles.footerLink}>
+                  {UI_COPY.nav.contactUs[lang]}
                 </Link>
               </li>
             </ul>

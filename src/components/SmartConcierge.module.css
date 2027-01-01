@@ -9,13 +9,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(145deg, #1b2232 0%, #0d121d 60%, #070a12 100%);
-  color: #f2cf6f;
-  border: 1.5px solid rgba(242, 207, 111, 0.56);
+  background: linear-gradient(145deg, #2d3852 0%, #1b2438 58%, #101624 100%);
+  color: #f7d97e;
+  border: 1.5px solid rgba(245, 212, 119, 0.78);
   box-shadow:
-    0 12px 30px rgba(0, 0, 0, 0.44),
-    0 0 22px rgba(216, 165, 55, 0.22),
-    inset 0 1px 0 rgba(255, 240, 195, 0.25);
+    0 12px 30px rgba(0, 0, 0, 0.46),
+    0 0 24px rgba(242, 207, 111, 0.34),
+    inset 0 1px 0 rgba(255, 244, 206, 0.35);
   cursor: pointer;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.28s ease,

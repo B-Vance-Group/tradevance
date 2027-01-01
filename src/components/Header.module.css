@@ -76,14 +76,14 @@
 .nav {
   display: flex;
   align-items: center;
-  gap: clamp(0.68rem, 1.05vw, 1.12rem);
+  gap: clamp(0.5rem, 0.78vw, 0.88rem);
 }
 
 .navLink {
   position: relative;
-  font-size: clamp(0.68rem, 0.74vw, 0.75rem);
+  font-size: clamp(0.64rem, 0.69vw, 0.72rem);
   font-weight: 500;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-secondary);
   padding-block: 0.3rem;
@@ -503,7 +503,7 @@
   color: var(--gold);
 }
 
-@media (max-width: 1140px) {
+@media (max-width: 1180px) {
   .nav {
     display: none;
   }

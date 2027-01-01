@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/guides/',
     '/track/',
     '/contact/',
+    '/contact-us/',
   ];
   const now = new Date();
   return routes.map((route, idx) => ({

@@ -24,7 +24,8 @@ const NAV_ITEMS = [
   { href: '/catalog/', key: 'products' },
   { href: '/process/', key: 'process' },
   { href: '/tools/', key: 'tools' },
-  { href: '/contact/', key: 'contact' },
+  { href: '/contact/', key: 'inquiry' },
+  { href: '/contact-us/', key: 'contactUs' },
 ] as const;
 
 const MOBILE_SUBMENUS: Partial<Record<(typeof NAV_ITEMS)[number]['key'], MobileSubItem[]>> = {
@@ -71,7 +72,7 @@ const MOBILE_SUBMENUS: Partial<Record<(typeof NAV_ITEMS)[number]['key'], MobileS
     { labelEn: 'Trade Guides (Incoterms)', labelId: 'Panduan Ekspor & Incoterms', href: '/guides/' },
     { labelEn: 'Track Reference ID', labelId: 'Lacak Referensi', href: '/track/' },
   ],
-  contact: [
+  inquiry: [
     { labelEn: 'Buyer / Importer RFQ', labelId: 'RFQ Pembeli / Importir', href: '/contact/?role=buyer' },
     { labelEn: 'Freight & Vessel Desk', labelId: 'Pengiriman & Kapal', href: '/contact/?role=freight' },
     { labelEn: 'Producer / Supplier', labelId: 'Produsen / Pemasok', href: '/contact/?role=supplier' },
@@ -109,7 +110,8 @@ export function Header() {
 
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/' || pathname === '';
-    return pathname.startsWith(href.replace(/\/$/, ''));
+    const clean = href.replace(/\/$/, '');
+    return pathname === clean || pathname === `${clean}/` || pathname.startsWith(`${clean}/`);
   };
 
   const isHome = pathname === '/' || pathname === '';

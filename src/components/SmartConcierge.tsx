@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Send, Sparkles, X } from 'lucide-react';
+import { ArrowUpRight, MessageCircleQuestion, Send, X } from 'lucide-react';
 import { usePreferences } from './PreferencesProvider';
 import {
   answerConciergeQuery,
@@ -107,7 +107,7 @@ export function SmartConcierge() {
         <span className={styles.tooltip} aria-hidden="true">
           {lang === 'en' ? 'Tradevance Assistant' : 'Asisten Tradevance'}
         </span>
-        {open ? <X size={22} /> : <Sparkles size={22} />}
+        {open ? <X size={22} /> : <MessageCircleQuestion size={23} strokeWidth={2} />}
       </button>
 
       <AnimatePresence>
@@ -126,7 +126,7 @@ export function SmartConcierge() {
             <div className={styles.header}>
               <div className={styles.headerBrand}>
                 <span className={styles.avatar}>
-                  <Sparkles size={15} />
+                  <MessageCircleQuestion size={16} strokeWidth={2} />
                 </span>
                 <div>
                   <div className={styles.title}>

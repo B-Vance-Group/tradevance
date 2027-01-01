@@ -494,8 +494,10 @@ export const UI_COPY = {
     charcoal: { en: 'Charcoal', id: 'Arang & Karbon' },
     process: { en: 'Process', id: 'Proses' },
     tools: { en: 'Trade Tools', id: 'Trade Tools' },
+    inquiry: { en: 'Trade Inquiry', id: 'Formulir Inquiry' },
+    contactUs: { en: 'Contact Us', id: 'Hubungi Kami' },
     contact: { en: 'Contact', id: 'Kontak' },
-    inquireCta: { en: 'Trade Inquiry', id: 'Kirim RFQ' },
+    inquireCta: { en: 'Submit RFQ', id: 'Kirim RFQ' },
     osBadge: { en: 'Tradevance OS', id: 'Tradevance OS' },
   },
   footer: {
