@@ -10,7 +10,6 @@ import {
   ArrowRight,
   ChevronRight,
   Clock,
-  Compass,
   ExternalLink,
   RotateCcw,
   Search,
@@ -31,20 +30,30 @@ import {
   PORTS,
   ROUTES,
   type DivisionKey,
+  type NetworkScope,
   type Port,
   type RouteDef,
 } from '@/lib/tradeRoutes';
 import styles from './TradeGlobe3D.module.css';
 
 const REGIONS = [
-  { id: 'all', label: 'ALL', lon: -108, lat: 6, zoom: 1.0 },
-  { id: 'id', label: 'ID', lon: -113, lat: 3.5, zoom: 2.8 },
+  { id: 'all', label: 'ALL', lon: -20, lat: -10, zoom: 1.0 },
   { id: 'asia', label: 'ASIA', lon: -108, lat: -18, zoom: 1.65 },
-  { id: 'me', label: 'ME·AF', lon: -48, lat: -12, zoom: 1.55 },
-  { id: 'eu', label: 'EU', lon: -12, lat: -46, zoom: 1.9 },
-  { id: 'am', label: 'AM', lon: 84, lat: -18, zoom: 1.45 },
-  { id: 'au', label: 'AU', lon: -134, lat: 24, zoom: 1.85 },
+  { id: 'id', label: 'ID', lon: -113, lat: 3.5, zoom: 2.75 },
+  { id: 'me', label: 'ME', lon: -50, lat: -22, zoom: 2.1 },
+  { id: 'af', label: 'AF', lon: -18, lat: 0, zoom: 1.55 },
+  { id: 'eu', label: 'EU', lon: -10, lat: -46, zoom: 2.0 },
+  { id: 'am', label: 'AM', lon: 84, lat: -10, zoom: 1.35 },
+  { id: 'au', label: 'AU', lon: -140, lat: 26, zoom: 1.85 },
 ] as const;
+
+const QUICK_HUBS: { id: string; label: string; region: string; zoom: number }[] = [
+  { id: 'singapore', label: 'Singapore', region: 'asia', zoom: 1.9 },
+  { id: 'dubai', label: 'Dubai', region: 'me', zoom: 2.0 },
+  { id: 'rotterdam', label: 'Rotterdam', region: 'eu', zoom: 2.0 },
+  { id: 'shanghai', label: 'Shanghai', region: 'asia', zoom: 1.85 },
+  { id: 'jakarta', label: 'Jakarta', region: 'id', zoom: 2.65 },
+];
 
 const topology = worldAtlas as unknown as Topology<{
   countries: GeometryCollection;
@@ -60,7 +69,7 @@ interface TradeArc extends RouteDef {
   to: Port;
   coords: [number, number][];
   geo: { type: 'LineString'; coordinates: [number, number][] };
-  isPrimary: boolean;
+  touchesIndonesia: boolean;
   speed: number;
   phase: number;
   distanceNm: number;
@@ -83,12 +92,15 @@ const TRADE_ARCS: TradeArc[] = ROUTES.map((route, idx) => {
     to,
     coords,
     geo: { type: 'LineString' as const, coordinates: coords },
-    isPrimary: from.id === 'jakarta',
-    speed: 0.16 + (idx % 4) * 0.045,
+    touchesIndonesia: from.region === 'id' || to.region === 'id',
+    speed: 0.14 + (idx % 4) * 0.04,
     phase: (idx * 0.13) % 1,
     distanceNm: estimateSeaNm(from, to, route.seaFactor ?? 1.2),
   };
 }).filter((a): a is TradeArc => a !== null);
+
+const ID_PORT_COUNT = PORTS.filter((p) => p.region === 'id').length;
+const GLOBAL_PORT_COUNT = PORTS.length - ID_PORT_COUNT;
 
 const MIN_ZOOM = 1.0;
 const MAX_ZOOM = 3.6;
@@ -119,15 +131,14 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
   const [routeSearch, setRouteSearch] = useState<string>('');
   const [activeRegion, setActiveRegion] = useState<string>('all');
   const [activeDivision, setActiveDivision] = useState<DivisionKey>('all');
+  const [networkScope, setNetworkScope] = useState<NetworkScope>('all');
   const [zoomLabel, setZoomLabel] = useState<string>('1.0×');
   const [localClock, setLocalClock] = useState<string>('');
 
-  // Notify parent (HomeView) so floating pills fade smoothly while panel is open
   useEffect(() => {
     onPortOpenChange?.(Boolean(selectedPort));
   }, [selectedPort, onPortOpenChange]);
 
-  // Real-time local port clock while a port card is open
   useEffect(() => {
     if (!selectedPort) {
       setLocalClock('');
@@ -140,13 +151,14 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
   }, [selectedPort]);
 
   const cameraRef = useRef({
-    targetLon: -108,
-    targetLat: 6,
+    targetLon: -20,
+    targetLat: -10,
     targetZoom: 1.0,
     autoSpin: true,
     selectedId: null as string | null,
     selectedRouteKey: null as string | null,
     division: 'all' as DivisionKey,
+    scope: 'all' as NetworkScope,
   });
 
   useEffect(() => {
@@ -161,17 +173,28 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
     cameraRef.current.division = activeDivision;
   }, [activeDivision]);
 
+  useEffect(() => {
+    cameraRef.current.scope = networkScope;
+  }, [networkScope]);
+
+  const matchesScope = (arc: TradeArc, scope: NetworkScope) => {
+    if (scope === 'cross') return !arc.touchesIndonesia;
+    if (scope === 'indonesia') return arc.touchesIndonesia;
+    return true;
+  };
+
   const linkedRoutes = useMemo(() => {
     if (!selectedPort) return [];
     return TRADE_ARCS.filter((arc) => {
       const touchesPort = arc.from.id === selectedPort.id || arc.to.id === selectedPort.id;
       const matchesDiv = activeDivision === 'all' || arc.divisions.includes(activeDivision);
-      return touchesPort && matchesDiv;
+      const inScope = matchesScope(arc, networkScope);
+      return touchesPort && matchesDiv && inScope;
     }).map((arc) => {
       const peer = arc.from.id === selectedPort.id ? arc.to : arc.from;
       return { arc, peer };
     });
-  }, [selectedPort, activeDivision]);
+  }, [selectedPort, activeDivision, networkScope]);
 
   const filteredLinkedRoutes = useMemo(() => {
     const q = routeSearch.trim().toLowerCase();
@@ -196,40 +219,39 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
     };
   }, [selectedRouteKey, lang]);
 
-  const activeRouteCount = useMemo(() => {
-    if (activeDivision === 'all') return TRADE_ARCS.length;
-    return TRADE_ARCS.filter((a) => a.divisions.includes(activeDivision)).length;
-  }, [activeDivision]);
+  const activeRouteCount = useMemo(
+    () =>
+      TRADE_ARCS.filter(
+        (a) =>
+          (activeDivision === 'all' || a.divisions.includes(activeDivision)) &&
+          matchesScope(a, networkScope)
+      ).length,
+    [activeDivision, networkScope]
+  );
 
-  const openPort = (port: Port, zoomVal?: number) => {
+  const openQuickHub = (hub: (typeof QUICK_HUBS)[number]) => {
+    const port = PORT_MAP.get(hub.id);
+    if (!port) return;
+    setActiveRegion(hub.region);
+    setActiveDivision('all');
+    setNetworkScope('all');
     setSelectedPort(port);
     setSelectedRouteKey(null);
     setRouteSearch('');
     cameraRef.current.targetLon = -port.lon;
     cameraRef.current.targetLat = -port.lat;
+    cameraRef.current.targetZoom = hub.zoom;
     cameraRef.current.autoSpin = false;
-    if (typeof zoomVal === 'number') {
-      cameraRef.current.targetZoom = zoomVal;
-      setZoomLabel(`${zoomVal.toFixed(1)}×`);
-    }
-  };
-
-  const handleInspectJakarta = () => {
-    const jkt = PORT_MAP.get('jakarta');
-    if (!jkt) return;
-    setActiveRegion('id');
-    setActiveDivision('all');
-    openPort(jkt, 2.8);
+    setZoomLabel(`${hub.zoom.toFixed(1)}×`);
   };
 
   const handleSelectRoute = (arc: TradeArc) => {
     setSelectedRouteKey(arc.key);
-    // Focus globe gently on the corridor midpoint so both ends are contextualized
     const mid = arc.coords[Math.floor(arc.coords.length / 2)];
     if (mid) {
       cameraRef.current.targetLon = -mid[0];
       cameraRef.current.targetLat = -mid[1];
-      const targetZ = arc.distanceNm > 4000 ? 1.25 : arc.distanceNm > 1800 ? 1.65 : 2.3;
+      const targetZ = arc.distanceNm > 4000 ? 1.2 : arc.distanceNm > 1800 ? 1.65 : 2.25;
       cameraRef.current.targetZoom = targetZ;
       setZoomLabel(`${targetZ.toFixed(1)}×`);
       cameraRef.current.autoSpin = false;
@@ -259,8 +281,9 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
     setRouteSearch('');
     setActiveRegion('all');
     setActiveDivision('all');
-    cameraRef.current.targetLon = -108;
-    cameraRef.current.targetLat = 6;
+    setNetworkScope('all');
+    cameraRef.current.targetLon = -20;
+    cameraRef.current.targetLat = -10;
     cameraRef.current.targetZoom = 1.0;
     cameraRef.current.autoSpin = true;
     setZoomLabel('1.0×');
@@ -276,8 +299,8 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let rotLon = -108;
-    let rotLat = 6;
+    let rotLon = -20;
+    let rotLat = -10;
     let zoom = 1.0;
     let velLon = 0;
     let velLat = 0;
@@ -335,6 +358,7 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
         document.documentElement.getAttribute('data-theme') === 'light';
       const cam = cameraRef.current;
       const divFilter = cam.division;
+      const scopeFilter = cam.scope;
       const selId = cam.selectedId;
       const selRouteKey = cam.selectedRouteKey;
       const size = logicalSize;
@@ -347,7 +371,7 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
 
       if (!dragging) {
         if (cam.autoSpin && !reducedMotion && !selId) {
-          cam.targetLon -= 0.11;
+          cam.targetLon -= 0.1;
           rotLon = cam.targetLon;
           rotLat += (cam.targetLat - rotLat) * 0.08;
         } else {
@@ -369,7 +393,7 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
       projection.scale(radius).translate([cx, cy]).rotate([rotLon, rotLat, 0]);
       ctx.clearRect(0, 0, size, size);
 
-      // 1. Ambient outer halo
+      // Ambient halo
       const haloR = Math.min(size * 0.5, baseRadius * 1.24);
       const halo = ctx.createRadialGradient(cx, cy, baseRadius * 0.65, cx, cy, haloR);
       if (isLight) {
@@ -405,7 +429,7 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
         ctx.restore();
       }
 
-      // 3. Rich Deep Dark Navy 3D Ocean Sphere
+      // Ocean sphere
       const oceanGrad = ctx.createRadialGradient(
         cx - radius * 0.3,
         cy - radius * 0.3,
@@ -427,14 +451,14 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.clip();
 
-      // 4. Graticule
+      // Graticule
       ctx.beginPath();
       path(graticuleGeo);
       ctx.strokeStyle = 'rgba(160, 190, 235, 0.095)';
       ctx.lineWidth = 0.55;
       ctx.stroke();
 
-      // 5. Landmass brushed gold fill
+      // Brushed gold continents
       const landGrad = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
       landGrad.addColorStop(0, 'rgba(244, 212, 124, 0.42)');
       landGrad.addColorStop(0.5, 'rgba(216, 165, 55, 0.32)');
@@ -444,22 +468,20 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
       ctx.fillStyle = landGrad;
       ctx.fill();
 
-      // 6. Country borders
       ctx.beginPath();
       path(bordersGeo);
-      ctx.strokeStyle = 'rgba(248, 224, 150, 0.24)';
-      ctx.lineWidth = 0.55;
+      ctx.strokeStyle = 'rgba(248, 224, 150, 0.22)';
+      ctx.lineWidth = 0.5;
       ctx.stroke();
 
-      // 7. Coastline outlines
       ctx.beginPath();
       path(landGeo);
-      ctx.strokeStyle = 'rgba(246, 216, 128, 0.94)';
-      ctx.lineWidth = zoom > 1.8 ? 1.15 : 0.95;
+      ctx.strokeStyle = 'rgba(246, 216, 128, 0.92)';
+      ctx.lineWidth = zoom > 1.8 ? 1.15 : 0.9;
       ctx.lineJoin = 'round';
       ctx.stroke();
 
-      // 8. Great-circle trade routes
+      // Trade routes — clean, balanced neutral rendering (never tangled spaghetti!)
       const activePortIds = new Set<string>();
       const selRouteArc = selRouteKey
         ? TRADE_ARCS.find((a) => a.key === selRouteKey) || null
@@ -467,7 +489,11 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
 
       for (let i = 0; i < TRADE_ARCS.length; i++) {
         const arc = TRADE_ARCS[i];
-        const matchesDiv = divFilter === 'all' || arc.divisions.includes(divFilter);
+        const inScope =
+          scopeFilter === 'all' ||
+          (scopeFilter === 'cross' ? !arc.touchesIndonesia : arc.touchesIndonesia);
+        const matchesDiv =
+          inScope && (divFilter === 'all' || arc.divisions.includes(divFilter));
         if (matchesDiv) {
           activePortIds.add(arc.from.id);
           activePortIds.add(arc.to.id);
@@ -483,38 +509,46 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
             ctx.strokeStyle = 'rgba(255, 236, 153, 1)';
             ctx.lineWidth = 2.6;
           } else {
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
-            ctx.lineWidth = 0.45;
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.045)';
+            ctx.lineWidth = 0.35;
           }
         } else if (!matchesDiv) {
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
-          ctx.lineWidth = 0.45;
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.04)';
+          ctx.lineWidth = 0.35;
         } else if (selId && connected) {
           ctx.strokeStyle =
             divFilter !== 'all'
               ? DIVISION_STROKE[divFilter].line
-              : 'rgba(255, 232, 148, 0.95)';
-          ctx.lineWidth = 2.0;
+              : 'rgba(255, 232, 148, 0.92)';
+          ctx.lineWidth = 1.9;
         } else if (selId && !connected) {
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
-          ctx.lineWidth = 0.55;
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.055)';
+          ctx.lineWidth = 0.38;
         } else if (divFilter !== 'all') {
-          ctx.strokeStyle = DIVISION_STROKE[divFilter].line;
-          ctx.lineWidth = 1.45;
+          ctx.strokeStyle = arc.trunk
+            ? DIVISION_STROKE[divFilter].line
+            : DIVISION_STROKE[divFilter].line.replace(/0\.\d+\)$/, '0.32)');
+          ctx.lineWidth = arc.trunk ? 1.35 : 0.65;
+        } else if (arc.trunk) {
+          ctx.strokeStyle = arc.touchesIndonesia
+            ? 'rgba(255, 226, 138, 0.56)'
+            : 'rgba(147, 216, 250, 0.44)';
+          ctx.lineWidth = 1.15;
         } else {
-          ctx.strokeStyle = arc.isPrimary
-            ? 'rgba(255, 226, 138, 0.62)'
-            : 'rgba(125, 211, 252, 0.32)';
-          ctx.lineWidth = arc.isPrimary ? 1.25 : 0.85;
+          ctx.strokeStyle = arc.touchesIndonesia
+            ? 'rgba(245, 205, 108, 0.14)'
+            : 'rgba(147, 216, 250, 0.13)';
+          ctx.lineWidth = 0.52;
         }
         ctx.stroke();
 
+        // Keep pulse packets sleek: exact route, selected port, or global trunks only
         const showPulse =
           !reducedMotion &&
           highlighted &&
-          (Boolean(selRouteKey) || Boolean(selId) || divFilter !== 'all' || arc.isPrimary || i % 2 === 0);
+          (isExactRoute || Boolean(selId) || (arc.trunk && i % 2 === 0));
         if (showPulse) {
-          const speedMult = isExactRoute ? 1.6 : 1;
+          const speedMult = isExactRoute ? 1.65 : 1;
           const rawT = elapsed * arc.speed * speedMult + arc.phase;
           const t = ((rawT % 1) + 1) % 1;
           const idx = Math.max(
@@ -525,7 +559,7 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
           if (pt && isFront(pt[0], pt[1])) {
             const xy = projection(pt);
             if (xy) {
-              const pulseR = isExactRoute ? 8.8 : selId || divFilter !== 'all' ? 7.2 : 6.0;
+              const pulseR = isExactRoute ? 8.8 : selId ? 7.0 : 5.6;
               const g = ctx.createRadialGradient(xy[0], xy[1], 0, xy[0], xy[1], pulseR);
               g.addColorStop(0, 'rgba(255, 252, 235, 1)');
               g.addColorStop(
@@ -534,9 +568,9 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
                   ? 'rgba(255, 220, 96, 0.95)'
                   : divFilter !== 'all'
                   ? DIVISION_STROKE[divFilter].glow
-                  : selId || arc.isPrimary
+                  : arc.touchesIndonesia || selId
                   ? 'rgba(242, 207, 111, 0.85)'
-                  : 'rgba(125, 211, 252, 0.65)'
+                  : 'rgba(125, 211, 252, 0.72)'
               );
               g.addColorStop(1, 'rgba(242, 207, 111, 0)');
               ctx.fillStyle = g;
@@ -550,7 +584,7 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
 
       ctx.restore(); // sphere clip
 
-      // 9. Port markers
+      // Port markers
       const visiblePorts: { port: Port; x: number; y: number; active: boolean }[] = [];
       for (const port of PORTS) {
         if (!isFront(port.lon, port.lat)) continue;
@@ -563,7 +597,7 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
           : false;
         const active = selRouteArc
           ? inSelRoute
-          : divFilter === 'all' || activePortIds.has(port.id) || port.id === selId;
+          : activePortIds.has(port.id) || port.id === selId;
         visiblePorts.push({ port, x, y, active });
       }
       lastRenderedPorts = visiblePorts.map(({ port, x, y }) => ({ port, x, y }));
@@ -573,39 +607,39 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
           port.id === selId ||
           (selRouteArc ? port.id === selRouteArc.from.id || port.id === selRouteArc.to.id : false);
         ctx.save();
-        if (!active) ctx.globalAlpha = 0.22;
+        if (!active) ctx.globalAlpha = 0.2;
         if (port.kind === 'hq' || isSel) {
           const pulse = reducedMotion ? 0.35 : (((elapsed * 0.85) % 1) + 1) % 1;
           ctx.strokeStyle = isSel
             ? `rgba(255, 234, 150, ${(1 - pulse) * 0.95})`
-            : `rgba(255, 224, 128, ${(1 - pulse) * 0.9})`;
-          ctx.lineWidth = isSel ? 2.1 : 1.5;
+            : `rgba(255, 224, 128, ${(1 - pulse) * 0.85})`;
+          ctx.lineWidth = isSel ? 2.1 : 1.4;
           ctx.beginPath();
-          ctx.arc(x, y, 5 + pulse * 20, 0, Math.PI * 2);
+          ctx.arc(x, y, 5 + pulse * 18, 0, Math.PI * 2);
           ctx.stroke();
 
           ctx.fillStyle = isSel ? '#ffffff' : '#fff9de';
           ctx.beginPath();
-          ctx.arc(x, y, isSel ? 5.2 : 4.4, 0, Math.PI * 2);
+          ctx.arc(x, y, isSel ? 5.0 : 4.2, 0, Math.PI * 2);
           ctx.fill();
-        } else if (port.kind === 'pol') {
+        } else if (port.region === 'id') {
           ctx.fillStyle = '#f5c542';
           ctx.beginPath();
-          ctx.arc(x, y, zoom > 1.8 ? 3.8 : 2.75, 0, Math.PI * 2);
+          ctx.arc(x, y, zoom > 1.8 ? 3.7 : 2.55, 0, Math.PI * 2);
           ctx.fill();
           ctx.strokeStyle = 'rgba(5, 10, 20, 0.78)';
-          ctx.lineWidth = 0.8;
+          ctx.lineWidth = 0.75;
           ctx.stroke();
         } else {
-          ctx.fillStyle = '#93d8fa';
+          ctx.fillStyle = port.priority >= 75 ? '#bae6fd' : '#7dd3fc';
           ctx.beginPath();
-          ctx.arc(x, y, zoom > 1.8 ? 3.3 : 2.45, 0, Math.PI * 2);
+          ctx.arc(x, y, zoom > 1.8 ? 3.3 : port.priority >= 75 ? 2.85 : 2.25, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
       }
 
-      // 10. Adaptive collision-free labels
+      // Adaptive collision-free labels
       visiblePorts.sort((a, b) => {
         const aFocus =
           a.port.id === selId ||
@@ -619,20 +653,22 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
       });
       const placedBoxes: { x1: number; y1: number; x2: number; y2: number }[] = [];
       for (const { port, x, y, active } of visiblePorts) {
-        if (!active && !port.id.includes('jakarta')) continue;
-        if (zoom < 1.5 && port.priority < 52 && size < 440 && !active) continue;
+        if (!active) continue;
+        if (zoom < 1.35 && port.priority < 64 && !selId && !selRouteArc) continue;
+        if (zoom < 1.65 && port.priority < 55 && size < 440 && !selId && !selRouteArc) continue;
         const isSel =
           port.id === selId ||
           (selRouteArc ? port.id === selRouteArc.from.id || port.id === selRouteArc.to.id : false);
         ctx.font =
           port.kind === 'hq' || isSel
-            ? '700 9.5px ui-monospace, SFMono-Regular, monospace'
+            ? '700 9.4px ui-monospace, SFMono-Regular, monospace'
             : zoom > 1.9
-            ? '600 8.8px ui-monospace, SFMono-Regular, monospace'
-            : '600 8.1px ui-monospace, SFMono-Regular, monospace';
-        const tw = ctx.measureText(port.name).width;
-        const padX = isSel || port.kind === 'hq' ? 10 : 6;
-        const h = isSel || port.kind === 'hq' ? 14.5 : 12;
+            ? '600 8.6px ui-monospace, SFMono-Regular, monospace'
+            : '600 7.9px ui-monospace, SFMono-Regular, monospace';
+        const shortLabel = port.name.replace(/\s*\(.*?\)/, '');
+        const tw = ctx.measureText(shortLabel).width;
+        const padX = isSel || port.kind === 'hq' ? 9 : 6;
+        const h = isSel || port.kind === 'hq' ? 14 : 11.5;
         const box = { x1: x + 6, y1: y - h / 2, x2: x + 6 + tw + padX, y2: y + h / 2 };
 
         const collides = placedBoxes.some(
@@ -646,35 +682,33 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
           ? 'rgba(216, 165, 55, 0.96)'
           : port.kind === 'hq'
           ? 'rgba(5, 10, 20, 0.86)'
-          : 'rgba(5, 10, 20, 0.72)';
+          : 'rgba(5, 10, 20, 0.7)';
         ctx.fillRect(box.x1, box.y1, box.x2 - box.x1, box.y2 - box.y1);
         ctx.fillStyle = isSel
           ? '#070a10'
-          : port.kind === 'hq'
+          : port.kind === 'hq' || port.region === 'id'
           ? '#f5d477'
-          : port.kind === 'pol'
-          ? '#fde68a'
           : '#e0f2fe';
-        ctx.fillText(port.name, box.x1 + (isSel || port.kind === 'hq' ? 5 : 3), y + 3);
+        ctx.fillText(shortLabel, box.x1 + (isSel || port.kind === 'hq' ? 4.5 : 3), y + 2.8);
       }
 
       ctx.restore(); // viewport clip
 
-      // 11. Outer crisp Fresnel rim
+      // Fresnel rim
       ctx.strokeStyle = 'rgba(242, 207, 111, 0.48)';
       ctx.lineWidth = zoom > 1.08 ? 1.8 : 1.35;
       ctx.beginPath();
       ctx.arc(cx, cy, Math.min(viewR, radius), 0, Math.PI * 2);
       ctx.stroke();
 
-      // 12. Tilted 3D Orbital Telemetry Rings
+      // Subtle orbital telemetry rings
       if (zoom < 1.25) {
         const drawOrbitRing = (rx: number, ry: number, tilt: number, speed: number, color: string) => {
           ctx.save();
           ctx.translate(cx, cy);
           ctx.rotate(tilt);
           ctx.strokeStyle = color;
-          ctx.lineWidth = 0.9;
+          ctx.lineWidth = 0.85;
           ctx.beginPath();
           ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
           ctx.stroke();
@@ -682,13 +716,13 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
             const ang = elapsed * speed;
             const sx = Math.cos(ang) * rx;
             const sy = Math.sin(ang) * ry;
-            const sGlow = ctx.createRadialGradient(sx, sy, 0, sx, sy, 7);
+            const sGlow = ctx.createRadialGradient(sx, sy, 0, sx, sy, 6.5);
             sGlow.addColorStop(0, 'rgba(255, 249, 214, 1)');
             sGlow.addColorStop(0.45, 'rgba(242, 207, 111, 0.8)');
             sGlow.addColorStop(1, 'rgba(242, 207, 111, 0)');
             ctx.fillStyle = sGlow;
             ctx.beginPath();
-            ctx.arc(sx, sy, 7, 0, Math.PI * 2);
+            ctx.arc(sx, sy, 6.5, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.restore();
@@ -894,67 +928,74 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
     };
   }, []);
 
-  const inquireHref = activeRouteDetail
-    ? `/contact/?role=buyer&port=${encodeURIComponent(
+  const routeQueryBase = activeRouteDetail
+    ? `port=${encodeURIComponent(
         `${activeRouteDetail.arc.to.name}, ${activeRouteDetail.arc.to.country}`
       )}&pol=${encodeURIComponent(
         `${activeRouteDetail.arc.from.name}, ${activeRouteDetail.arc.from.country}`
-      )}${
-        activeDivision !== 'all'
-          ? `&division=${activeDivision}`
-          : `&division=${activeRouteDetail.arc.divisions[0]}`
+      )}&division=${
+        activeDivision !== 'all' ? activeDivision : activeRouteDetail.arc.divisions[0]
       }&route=${encodeURIComponent(
         `${activeRouteDetail.arc.from.name} → ${activeRouteDetail.arc.to.name} (${activeRouteDetail.arc.transitDays}, ref. freight ${activeRouteDetail.arc.freightUsdMt}/MT, ${activeRouteDetail.arc.incoterms})`
       )}`
-    : selectedPort
-    ? selectedPort.kind === 'pod'
-      ? `/contact/?role=buyer&port=${encodeURIComponent(
-          `${selectedPort.name}, ${selectedPort.country}`
-        )}${activeDivision !== 'all' ? `&division=${activeDivision}` : ''}`
-      : `/contact/?role=supplier&pol=${encodeURIComponent(
-          `${selectedPort.name}, ${selectedPort.country}`
-        )}${activeDivision !== 'all' ? `&division=${activeDivision}` : ''}`
-    : '/contact/';
+    : '';
+
+  const portInquireBuyerHref = selectedPort
+    ? `/contact/?role=buyer&port=${encodeURIComponent(
+        `${selectedPort.name}, ${selectedPort.country}`
+      )}${activeDivision !== 'all' ? `&division=${activeDivision}` : ''}`
+    : '/contact/?role=buyer';
+
+  const portInquireSupplierHref = selectedPort
+    ? `/contact/?role=supplier&pol=${encodeURIComponent(
+        `${selectedPort.name}, ${selectedPort.country}`
+      )}${activeDivision !== 'all' ? `&division=${activeDivision}` : ''}`
+    : '/contact/?role=supplier';
 
   const shortPortName = selectedPort ? selectedPort.name.replace(/\s*\(.*?\)/, '') : '';
 
   return (
     <div className={styles.wrapper}>
-      {/* Clear Interactive Tool Header ABOVE the 3D Earth */}
+      {/* Neutral Global Interactive Explorer Header */}
       <div className={styles.explorerHeader} id="globe-explorer-header">
-        <div className={styles.explorerTitleWrap}>
-          <span className={styles.explorerEyebrow}>
-            <span className={styles.liveDot} />
-            {lang === 'en' ? 'Interactive Route Explorer' : 'Eksplorer Rute Interaktif'}
-          </span>
-          <span className={styles.explorerSub}>
-            {lang === 'en'
-              ? '47 routes · Est. freight / MT · Shipping lines'
-              : '47 rute · Estimasi freight / MT · Rekomendasi kapal'}
-          </span>
+        <div className={styles.explorerTopRow}>
+          <div className={styles.explorerTitleWrap}>
+            <span className={styles.explorerEyebrow}>
+              <span className={styles.liveDot} />
+              {lang === 'en' ? 'Global Route Explorer' : 'Eksplorer Rute Global'}
+            </span>
+            <span className={styles.explorerSub}>
+              {lang === 'en'
+                ? `${PORTS.length} hubs · ${TRADE_ARCS.length} cross-trade routes · Freight/MT & carriers`
+                : `${PORTS.length} hub · ${TRADE_ARCS.length} rute global · Freight/MT & armada kapal`}
+            </span>
+          </div>
         </div>
-        <button
-          type="button"
-          id="globe-quick-jakarta-btn"
-          className={styles.explorerBtn}
-          onClick={handleInspectJakarta}
-        >
-          <Compass size={12} />
-          {lang === 'en' ? 'Explore Jakarta (17)' : 'Cek Rute Jakarta (17)'}
-        </button>
+        <div className={styles.quickHubRow} aria-label="Quick inspect major global hubs">
+          {QUICK_HUBS.map((h) => (
+            <button
+              key={h.id}
+              type="button"
+              id={`globe-quick-${h.id}-btn`}
+              className={`${styles.quickHubBtn} ${selectedPort?.id === h.id ? styles.quickHubBtnActive : ''}`}
+              onClick={() => openQuickHub(h)}
+            >
+              {h.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className={styles.canvasWrap}>
         <canvas
           ref={canvasRef}
           className={styles.canvas}
-          aria-label="Interactive zoomable 3D Earth trade corridor explorer with full route lists, indicative freight rates per MT, distance, and reference shipping lines"
+          aria-label="Interactive neutral global 3D Earth trade route explorer with 64 strategic ports, 143 cross-trade corridors, freight benchmarks, and reference shipping lines"
         />
 
         {selectedPort && (
           <div className={styles.portCard} id="globe-port-detail-card" role="status">
             {activeRouteDetail ? (
-              /* ---------- ROUTE DETAIL & CARRIER RECOMMENDATIONS VIEW ---------- */
               <>
                 <div className={styles.portCardHead}>
                   <div style={{ minWidth: 0 }}>
@@ -974,11 +1015,11 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
                         : `Semua Rute ${shortPortName} (${linkedRoutes.length})`}
                     </button>
                     <div className={styles.portName}>
-                      {activeRouteDetail.arc.from.name.replace(/\s*\(.*?\)/, '')} →{' '}
+                      {activeRouteDetail.arc.from.name.replace(/\s*\(.*?\)/, '')} ↔{' '}
                       {activeRouteDetail.arc.to.name.replace(/\s*\(.*?\)/, '')}
                     </div>
                     <div className={styles.portMeta}>
-                      {activeRouteDetail.arc.from.country} → {activeRouteDetail.arc.to.country}
+                      {activeRouteDetail.arc.from.country} ↔ {activeRouteDetail.arc.to.country}
                       {activeRouteDetail.arc.viaNoteEn
                         ? ` · ${
                             lang === 'en'
@@ -1002,7 +1043,6 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
                 </div>
 
                 <div className={styles.cardScrollBody}>
-                  {/* 4 Key Shipping KPIs */}
                   <div className={styles.kpiGrid} id="globe-route-kpis">
                     <div className={styles.kpiTile}>
                       <div className={styles.kpiLabel}>
@@ -1043,7 +1083,6 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
                       : activeRouteDetail.arc.vesselModesId}
                   </div>
 
-                  {/* Reference Shipping Lines / Carriers */}
                   <div className={styles.corridorBox} id="globe-route-carriers">
                     <div className={styles.corridorHeadRow}>
                       <span className={styles.corridorHead} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem' }}>
@@ -1077,7 +1116,6 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
                     </div>
                   </div>
 
-                  {/* Documentation Checklist */}
                   <div className={styles.corridorBox}>
                     <div className={styles.corridorHead}>
                       {lang === 'en' ? 'Typical Trade Documents' : 'Dokumen Utama Rute'}
@@ -1093,42 +1131,50 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
 
                   <div className={styles.portNote}>
                     {lang === 'en'
-                      ? 'Indicative market benchmark & independent carrier references only — final freight, schedule & nomination are subject to cargo specs, space, bunker/BAF, contract & verification.'
-                      : 'Estimasi referensi pasar & daftar pelayaran independen (bukan tarif mengikat) — tarif akhir, jadwal & armada tunduk pada spesifikasi kargo, ruang kapal, BAF, kontrak & verifikasi.'}
+                      ? 'Indicative global market benchmark & independent carrier references — final freight, schedule & nomination are subject to cargo specs, space, BAF, contract & verification.'
+                      : 'Estimasi referensi pasar global & pelayaran independen (bukan tarif mengikat) — tarif akhir, jadwal & armada tunduk pada kargo, ruang kapal, BAF, kontrak & verifikasi.'}
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', gap: '0.42rem', flexShrink: 0 }}>
-                  <Link href={inquireHref} className={styles.portCta} id="globe-port-inquire-cta" style={{ flex: 1 }}>
-                    {lang === 'en' ? 'Request RFQ' : 'Ajukan RFQ'}
-                    <ArrowRight size={12} />
+                {/* Neutral Dual-Role Action Bar (works for Buyer, Supplier, or CIF Calculator) */}
+                <div className={styles.dualCtaRow}>
+                  <Link
+                    href={`/contact/?role=buyer&${routeQueryBase}`}
+                    className={styles.portCta}
+                    id="globe-port-inquire-cta"
+                    style={{ flex: 1 }}
+                  >
+                    {lang === 'en' ? 'RFQ' : 'RFQ'}
+                    <ArrowRight size={11} />
+                  </Link>
+                  <Link
+                    href={`/contact/?role=supplier&${routeQueryBase}`}
+                    className={styles.portCtaSecondary}
+                    id="globe-route-supply-cta"
+                    style={{ flex: 1 }}
+                  >
+                    {lang === 'en' ? 'Supply' : 'Pasok'}
                   </Link>
                   <Link
                     href={`/tools/?tab=cost&routeKey=${encodeURIComponent(activeRouteDetail.arc.key)}`}
-                    className={styles.portCta}
+                    className={styles.portCtaCyan}
                     id="globe-route-estimate-cta"
-                    style={{
-                      background: 'rgba(147, 216, 250, 0.14)',
-                      color: '#bae6fd',
-                      border: '1px solid rgba(147, 216, 250, 0.4)',
-                    }}
                   >
                     {lang === 'en' ? 'CIF Calc' : 'Hitung CIF'}
                   </Link>
                 </div>
               </>
             ) : (
-              /* ---------- FULL PORT ROUTE LIST VIEW (ALL CORRIDORS) ---------- */
               <>
                 <div className={styles.portCardHead}>
                   <div style={{ minWidth: 0 }}>
                     <div className={styles.portBadgeRow}>
-                      <span className={`${styles.portKind} ${styles[`kind_${selectedPort.kind}`]}`}>
+                      <span className={`${styles.portKind} ${selectedPort.kind === 'hq' ? styles.kind_hq : selectedPort.region === 'id' ? styles.kind_pol : styles.kind_pod}`}>
                         {selectedPort.kind === 'hq'
-                          ? 'HQ · POL'
-                          : selectedPort.kind === 'pol'
-                          ? 'LOADING PORT'
-                          : 'DESTINATION HUB'}
+                          ? 'TRADEVANCE HQ · HUB'
+                          : selectedPort.region === 'id'
+                          ? 'INDONESIA HUB'
+                          : 'GLOBAL HUB'}
                       </span>
                       {localClock && (
                         <span className={styles.portClock} id="globe-port-local-clock">
@@ -1187,7 +1233,7 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
                         <span className={styles.corridorSubHint}>
                           {lang === 'en'
                             ? 'Tap route for carriers →'
-                            : 'Klik rute untuk lihat kapal →'}
+                            : 'Klik rute untuk kapal →'}
                         </span>
                       </div>
                       <div className={styles.routeList}>
@@ -1200,7 +1246,7 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
                           >
                             <div className={styles.routeRowLeft}>
                               <span className={styles.routePeer}>
-                                → {peer.name.replace(/\s*\(.*?\)/, '')}
+                                ↔ {peer.name.replace(/\s*\(.*?\)/, '')}
                               </span>
                               <span className={styles.routeCountry}>
                                 {peer.country} · {arc.incoterms}
@@ -1220,32 +1266,53 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
                   ) : (
                     <div className={styles.portNote}>
                       {lang === 'en'
-                        ? 'No routes match your filter.'
-                        : 'Tidak ada rute yang cocok dengan pencarian.'}
+                        ? 'No routes match your current filter or scope.'
+                        : 'Tidak ada rute yang cocok dengan filter atau cakupan saat ini.'}
                     </div>
                   )}
 
                   <div className={styles.portNote}>
                     {lang === 'en'
-                      ? 'Indicative USD/MT freight & transit benchmarks — non-binding, subject to cargo, vessel mode, contract & verification.'
-                      : 'Estimasi indikatif freight USD/MT & transit — tidak mengikat, tunduk pada kargo, moda kapal, kontrak & verifikasi.'}
+                      ? 'Indicative global USD/MT freight & transit benchmarks — non-binding, subject to cargo, vessel mode, contract & verification.'
+                      : 'Estimasi indikatif freight USD/MT & transit global — tidak mengikat, tunduk pada kargo, moda kapal, kontrak & verifikasi.'}
                   </div>
                 </div>
 
-                <Link href={inquireHref} className={styles.portCta} id="globe-port-inquire-cta">
-                  {selectedPort.kind === 'pod'
-                    ? lang === 'en'
-                      ? `Request RFQ · ${shortPortName}`
-                      : `Ajukan RFQ · ${shortPortName}`
-                    : lang === 'en'
-                    ? `Register Supply · ${shortPortName}`
-                    : `Daftar Pasokan · ${shortPortName}`}
-                  <ArrowRight size={12} />
-                </Link>
+                <div className={styles.dualCtaRow}>
+                  <Link href={portInquireBuyerHref} className={styles.portCta} id="globe-port-inquire-cta" style={{ flex: 1 }}>
+                    {lang === 'en' ? `RFQ · ${shortPortName}` : `RFQ · ${shortPortName}`}
+                    <ArrowRight size={11} />
+                  </Link>
+                  <Link href={portInquireSupplierHref} className={styles.portCtaSecondary} style={{ flex: 1 }}>
+                    {lang === 'en' ? 'Offer Supply' : 'Tawarkan Pasokan'}
+                  </Link>
+                </div>
               </>
             )}
           </div>
         )}
+      </div>
+
+      {/* Network Scope Filter (All Global / Cross-Trade / Indonesia) */}
+      <div className={styles.scopeBar} aria-label="Filter trade network scope">
+        {([
+          { id: 'all', en: 'All Global', idLabel: 'Semua Global' },
+          { id: 'cross', en: 'Cross-Trade', idLabel: 'Cross-Trade' },
+          { id: 'indonesia', en: 'Indonesia', idLabel: 'Indonesia' },
+        ] as const).map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            id={`globe-scope-${s.id}`}
+            onClick={() => {
+              setNetworkScope(s.id);
+              setSelectedRouteKey(null);
+            }}
+            className={`${styles.scopeBtn} ${networkScope === s.id ? styles.scopeBtnActive : ''}`}
+          >
+            {lang === 'en' ? s.en : s.idLabel}
+          </button>
+        ))}
       </div>
 
       {/* Commodity Division Route Filter */}
@@ -1320,12 +1387,12 @@ export function TradeGlobe3D({ onPortOpenChange }: TradeGlobe3DProps) {
 
       <div className={styles.legend}>
         <span className={styles.legendItem}>
-          <span className={styles.dotPol} />
-          POL (ID) · 11
+          <span className={styles.dotPod} />
+          {lang === 'en' ? `Global Hubs · ${GLOBAL_PORT_COUNT}` : `Hub Global · ${GLOBAL_PORT_COUNT}`}
         </span>
         <span className={styles.legendItem}>
-          <span className={styles.dotPod} />
-          POD Hubs · 34
+          <span className={styles.dotPol} />
+          {lang === 'en' ? `Indonesia · ${ID_PORT_COUNT} (HQ)` : `Indonesia · ${ID_PORT_COUNT} (HQ)`}
         </span>
         <span className={styles.legendItem}>
           {activeRouteCount} {lang === 'en' ? 'Active Routes' : 'Rute Aktif'}

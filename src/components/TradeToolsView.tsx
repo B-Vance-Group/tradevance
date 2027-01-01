@@ -408,7 +408,9 @@ function TradeToolsInner() {
                 <div className={styles.fieldGrid}>
                   <div className={`${styles.field} ${styles.fieldFull}`}>
                     <label htmlFor="tool-route" className={styles.label}>
-                      {lang === 'en' ? 'Shipping Corridor (47 Live Routes)' : 'Rute Pengiriman (47 Koridor)'}
+                      {lang === 'en'
+                        ? `Shipping Corridor (${routeOptions.length} Global Routes)`
+                        : `Rute Pengiriman (${routeOptions.length} Koridor Global)`}
                     </label>
                     <select
                       id="tool-route"
