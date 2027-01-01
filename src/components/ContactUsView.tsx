@@ -43,7 +43,7 @@ export function ContactUsView() {
       <section className="page-hero">
         <div className="page-hero-bg">
           <img
-            src="/images/jakarta-corporate.webp"
+            src="/images/jakarta-hq.webp"
             alt="South Jakarta business district skyline at blue hour"
           />
         </div>
