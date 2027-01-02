@@ -329,7 +329,7 @@ export function estimateSeaNm(from: Port, to: Port, seaFactor = 1.2): number {
   return rawNm < 200 ? Math.round(rawNm / 10) * 10 : Math.round(rawNm / 50) * 50;
 }
 
-const CARRIER_DB: Record<string, CarrierOption> = {
+export const CARRIER_DB: Record<string, CarrierOption> = {
   maersk: { name: 'Maersk', mode: 'Container', noteEn: 'Global mainline FCL & intermodal network', noteId: 'Jaringan mainline FCL & intermodal global', url: 'https://www.maersk.com/' },
   msc: { name: 'MSC', mode: 'Container', noteEn: 'Broadest global container & transshipment reach', noteId: 'Jaringan kontainer & transshipment terluas global', url: 'https://www.msc.com/' },
   cma: { name: 'CMA CGM', mode: 'Container', noteEn: 'Strong Mediterranean, Africa, EU & Americas lines', noteId: 'Kuat di Mediterania, Afrika, Eropa & Amerika', url: 'https://www.cma-cgm.com/' },

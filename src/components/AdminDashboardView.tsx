@@ -30,11 +30,19 @@ import {
   Plus,
   RefreshCw,
   Shield,
+  Ship,
   Trash2,
   X,
 } from 'lucide-react';
 import { SITE_CONFIG } from '@/lib/config';
 import { DIVISIONS } from '@/lib/i18n/content';
+import {
+  CARRIER_DB,
+  PORT_MAP,
+  PORTS,
+  ROUTES,
+  getCarriersForRoute,
+} from '@/lib/tradeRoutes';
 import {
   FIRESTORE_DATABASE_ID,
   FIREBASE_PROJECT_ID,
@@ -112,7 +120,10 @@ export function AdminDashboardView() {
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState('');
 
-  const [tab, setTab] = useState<'pipeline' | 'analytics'>('pipeline');
+  const [tab, setTab] = useState<'pipeline' | 'carriers' | 'analytics'>('pipeline');
+  const [carrierSearch, setCarrierSearch] = useState('');
+  const [carrierPortFilter, setCarrierPortFilter] = useState('all');
+  const [carrierModeFilter, setCarrierModeFilter] = useState('all');
   const [records, setRecords] = useState<CrmInquiryRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [dataError, setDataError] = useState('');
@@ -392,6 +403,114 @@ export function AdminDashboardView() {
     return { total, isNew, active, won };
   }, [records]);
 
+  const allCarriers = useMemo(() => Object.values(CARRIER_DB), []);
+
+  const sortedPorts = useMemo(
+    () =>
+      [...PORTS].sort((a, b) =>
+        `${a.name} (${a.country})`.localeCompare(`${b.name} (${b.country})`)
+      ),
+    []
+  );
+
+  const filteredCarriers = useMemo(() => {
+    const q = carrierSearch.trim().toLowerCase();
+    return allCarriers.filter((c) => {
+      if (carrierModeFilter !== 'all' && c.mode !== carrierModeFilter) return false;
+      if (!q) return true;
+      return `${c.name} ${c.mode} ${c.noteEn} ${c.noteId}`.toLowerCase().includes(q);
+    });
+  }, [allCarriers, carrierSearch, carrierModeFilter]);
+
+  const allRoutesWithCarriers = useMemo(
+    () =>
+      ROUTES.map((r) => {
+        const from = PORT_MAP.get(r.fromId);
+        const to = PORT_MAP.get(r.toId);
+        if (!from || !to) return null;
+        return {
+          key: `${r.fromId}__${r.toId}`,
+          route: r,
+          from,
+          to,
+          carriers: getCarriersForRoute(from, to, r.divisions),
+        };
+      }).filter((x): x is NonNullable<typeof x> => x !== null),
+    []
+  );
+
+  const filteredCarrierRoutes = useMemo(() => {
+    const q = carrierSearch.trim().toLowerCase();
+    return allRoutesWithCarriers.filter((item) => {
+      if (
+        carrierPortFilter !== 'all' &&
+        item.from.id !== carrierPortFilter &&
+        item.to.id !== carrierPortFilter
+      ) {
+        return false;
+      }
+      if (
+        carrierModeFilter !== 'all' &&
+        !item.carriers.some((c) => c.mode === carrierModeFilter)
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      const hay = [
+        item.from.name,
+        item.from.country,
+        item.to.name,
+        item.to.country,
+        item.route.divisions.join(' '),
+        item.route.incoterms,
+        ...item.carriers.map((c) => `${c.name} ${c.mode}`),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }, [allRoutesWithCarriers, carrierSearch, carrierPortFilter, carrierModeFilter]);
+
+  const handleExportCarriersCsv = () => {
+    const esc = (v: string) => `"${String(v).replace(/"/g, '""')}"`;
+    const header = [
+      'POL',
+      'POL Country',
+      'POD',
+      'POD Country',
+      'Divisions',
+      'Transit',
+      'Ref Freight / MT',
+      'Incoterms',
+      'Matched Carriers',
+      'Carrier Websites',
+    ].join(',');
+    const rows = filteredCarrierRoutes.map((item) =>
+      [
+        item.from.name,
+        item.from.country,
+        item.to.name,
+        item.to.country,
+        item.route.divisions.join(' / '),
+        item.route.transitDays,
+        item.route.freightUsdMt,
+        item.route.incoterms,
+        item.carriers.map((c) => `${c.name} (${c.mode})`).join(' | '),
+        item.carriers.map((c) => c.url).join(' | '),
+      ]
+        .map(esc)
+        .join(',')
+    );
+    const csv = [header, ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tradevance-carrier-directory-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const breakdowns = useMemo(() => {
     const byStatus: Record<string, number> = {};
     const byDivision: Record<string, number> = {};
@@ -585,6 +704,17 @@ export function AdminDashboardView() {
           <button
             type="button"
             role="tab"
+            id="crm-tab-carriers"
+            aria-selected={tab === 'carriers'}
+            onClick={() => setTab('carriers')}
+            className={`${styles.tabBtn} ${tab === 'carriers' ? styles.tabBtnActive : ''}`}
+          >
+            <Ship size={13} style={{ display: 'inline', verticalAlign: '-2px', marginRight: '6px' }} />
+            Carrier Directory ({allCarriers.length} · {allRoutesWithCarriers.length} Routes)
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={tab === 'analytics'}
             onClick={() => setTab('analytics')}
             className={`${styles.tabBtn} ${tab === 'analytics' ? styles.tabBtnActive : ''}`}
@@ -715,6 +845,195 @@ export function AdminDashboardView() {
                   </tbody>
                 </table>
               )}
+            </div>
+          </>
+        ) : tab === 'carriers' ? (
+          <>
+            <div className={styles.panelCard} style={{ marginBottom: '1rem' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '0.75rem',
+                  marginBottom: '0.85rem',
+                }}
+              >
+                <div>
+                  <h2 className={styles.panelTitle} style={{ marginBottom: '0.2rem' }}>
+                    Internal Carrier &amp; Route Directory
+                  </h2>
+                  <p className={styles.subLine}>
+                    Confidential team reference — hidden &amp; blurred on the public 3D Earth. Non-endorsed industry references only.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  id="btn-crm-export-carriers"
+                  onClick={handleExportCarriersCsv}
+                  className={`btn btn-secondary ${styles.btnSm}`}
+                  disabled={filteredCarrierRoutes.length === 0}
+                >
+                  <Download size={14} /> Export Routes CSV
+                </button>
+              </div>
+
+              <div className={styles.filterRow} style={{ marginBottom: 0 }}>
+                <input
+                  type="search"
+                  id="crm-carrier-search"
+                  placeholder="Search port, country, carrier name (e.g. Rotterdam, Maersk, UCO)…"
+                  className={styles.controlInput}
+                  value={carrierSearch}
+                  onChange={(e) => setCarrierSearch(e.target.value)}
+                />
+                <select
+                  id="crm-carrier-port"
+                  className={styles.controlSelect}
+                  value={carrierPortFilter}
+                  onChange={(e) => setCarrierPortFilter(e.target.value)}
+                >
+                  <option value="all">All Ports ({sortedPorts.length} Hubs)</option>
+                  {sortedPorts.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} — {p.country}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  id="crm-carrier-mode"
+                  className={styles.controlSelect}
+                  value={carrierModeFilter}
+                  onChange={(e) => setCarrierModeFilter(e.target.value)}
+                >
+                  <option value="all">All Fleet Modes</option>
+                  <option value="Container">Container</option>
+                  <option value="Regional Feeder">Regional Feeder</option>
+                  <option value="Dry Bulk">Dry Bulk</option>
+                  <option value="Liquid Tanker">Liquid Tanker</option>
+                </select>
+              </div>
+            </div>
+
+            <div className={styles.panelCard} style={{ marginBottom: '1.25rem' }}>
+              <h2 className={styles.panelTitle}>
+                Master Shipping Lines ({filteredCarriers.length} / {allCarriers.length})
+              </h2>
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th>Operator</th>
+                      <th>Mode</th>
+                      <th>Primary Coverage</th>
+                      <th>Official Website</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredCarriers.map((c) => (
+                      <tr key={c.name}>
+                        <td>
+                          <span className={styles.companyName}>{c.name}</span>
+                        </td>
+                        <td>
+                          <span className={styles.badge}>{c.mode}</span>
+                        </td>
+                        <td>
+                          <span className={styles.subLine}>{c.noteId}</span>
+                        </td>
+                        <td>
+                          <a
+                            href={c.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`btn btn-secondary ${styles.btnSm}`}
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
+                          >
+                            Website <ExternalLink size={12} />
+                          </a>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className={styles.panelCard}>
+              <h2 className={styles.panelTitle}>
+                Route-by-Route Carrier Lookup ({filteredCarrierRoutes.length} / {allRoutesWithCarriers.length} Corridors)
+              </h2>
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th>Corridor (POL ↔ POD)</th>
+                      <th>Transit &amp; Ref. Freight</th>
+                      <th>Divisions</th>
+                      <th>Matched Reference Operators</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredCarrierRoutes.length === 0 ? (
+                      <tr>
+                        <td colSpan={4}>
+                          <span className={styles.subLine}>No matching corridors found.</span>
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredCarrierRoutes.map((item) => (
+                        <tr key={item.key}>
+                          <td>
+                            <span className={styles.companyName}>
+                              {item.from.name} ↔ {item.to.name}
+                            </span>
+                            <span className={styles.subLine}>
+                              {item.from.country} ↔ {item.to.country}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="font-mono" style={{ fontSize: '0.78rem' }}>
+                              {item.route.freightUsdMt} / MT
+                            </span>
+                            <span className={styles.subLine}>
+                              {item.route.transitDays} · {item.route.incoterms}
+                            </span>
+                          </td>
+                          <td>
+                            <span className={styles.subLine} style={{ textTransform: 'capitalize' }}>
+                              {item.route.divisions.join(', ')}
+                            </span>
+                          </td>
+                          <td>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                              {item.carriers.map((c) => (
+                                <a
+                                  key={c.name}
+                                  href={c.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={styles.badge}
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '0.28rem',
+                                    textDecoration: 'none',
+                                  }}
+                                  title={`${c.mode} — ${c.noteId}`}
+                                >
+                                  {c.name}
+                                  <ExternalLink size={10} />
+                                </a>
+                              ))}
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </>
         ) : (
